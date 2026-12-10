@@ -1259,6 +1259,7 @@
     if (!document.documentElement.classList.contains('pv-boot')) {
       try { await import('./engine/main.js'); } catch (err) { console.error('3D engine failed to load:', err); }
       await import('./site/site.js');
+      await import('./site/register-portal-3d.js');
     }
   </script>
 </body>

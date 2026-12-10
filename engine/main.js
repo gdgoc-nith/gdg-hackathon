@@ -340,6 +340,19 @@ async function boot() {
   }
   function layoutPageComposition() {
     if (!pageCharacterStations.has(panel.dataset.station)) return;
+    if (panel.dataset.station === 'register') {
+      if (innerWidth <= 900) { panel.style.left = ''; updatePanelRect(); return; }
+      const width = panel.getBoundingClientRect().width;
+      const depth = 3.6;
+      const halfHeight = Math.tan(stage.camera.fov * Math.PI / 360);
+      const characterWidth = 0.72 * innerHeight / (2 * halfHeight * depth);
+      const gap = 18;
+      const groupWidth = width + characterWidth + gap;
+      const margin = Math.max(12, (innerWidth - groupWidth) / 2);
+      panel.style.left = `${Math.round(margin + characterWidth + gap)}px`;
+      updatePanelRect();
+      return;
+    }
     if (innerWidth <= 900) { panel.style.left = ''; updatePanelRect(); return; }
     const width = panel.getBoundingClientRect().width;
     const depth = 3.6;
@@ -383,7 +396,7 @@ async function boot() {
     // On a phone the radar and switches step aside while a page is open.
     document.body.classList.add('reading');
     document.body.classList.toggle('page-reading', pageCharacterStations.has(id));
-    if (!pageCharacterStations.has(id)) pageCharacterProgress = 0;
+    if (!pageCharacterStations.has(id) || (id === 'register' && innerWidth <= 900)) pageCharacterProgress = 0;
     if (!panel.open) panel.showModal();
     layoutPageComposition();
     input.clear();
@@ -986,7 +999,8 @@ async function boot() {
 
     const move = paused || rig.introActive || portal?.busy ? { x: 0, z: 0, run: false, up: false, down: false } : input.read();
     const fp = rig.firstPerson && !rig.introActive;
-    const showPageCharacter = panel.open && pageCharacterStations.has(panel.dataset.station);
+    const registerCharacterOnNarrowScreen = panel.dataset.station === 'register' && innerWidth <= 900;
+    const showPageCharacter = panel.open && pageCharacterStations.has(panel.dataset.station) && !registerCharacterOnNarrowScreen;
     pageCharacterProgress = THREE.MathUtils.clamp(pageCharacterProgress + (showPageCharacter ? dt : -dt) / 0.3, 0, 1);
     const renderPageCharacter = pageCharacterProgress > 0;
     player.update(dt, move, rig.yaw, fp);
@@ -1000,7 +1014,10 @@ async function boot() {
       const halfHeight = Math.tan(stage.camera.fov * Math.PI / 360);
       const characterWidth = 0.72 * innerHeight / (2 * halfHeight * depth);
       const overlap = panelRect.width * 0.16;
-      const centerX = mobile ? innerWidth / 2 : panelRect.left + overlap - characterWidth / 2;
+      const registerBesidePanel = panel.dataset.station === 'register' && !mobile;
+      const centerX = registerBesidePanel
+        ? panelRect.left - characterWidth / 2 - 18
+        : mobile ? innerWidth / 2 : panelRect.left + overlap - characterWidth / 2;
       const footY = mobile ? panelRect.top - 8 : panelRect.bottom - 24;
       const ndcX = centerX / innerWidth * 2 - 1;
       const ndcY = 1 - footY / innerHeight * 2;
