@@ -37,12 +37,27 @@ export function initPageView() {
   new ResizeObserver(() => { measure(); kick(); }).observe(root);
   document.fonts?.ready.then(() => dispatchEvent(new Event('resize')));
 
+  // Preload after the first paint. Neither the page nor its links wait for
+  // Three.js, fonts or the lower sections' artwork.
+  const firstPaint = new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const skins = firstPaint.then(async () => {
+    const { preloadSkin } = await import('@engine/world/avatar.js');
+    const urls = new Set([config.skin, 'assets/me.png'].filter(Boolean));
+    await Promise.all([...urls].map(preloadSkin));
+  }).catch(err => console.warn('Page view skin:', err));
+  firstPaint.then(() => preloadPageAssets(root, skins));
+
   if (reduced) return;
   // On short hero layouts the first character is already on screen. Give the
   // title and buttons their entrance before starting the runner's GPU work.
   const introEnd = performance.now() + 800;
-  const startRunner = () => import('./pv/mascot.js')
-    .then(m => m.initMascot(root, { skin: config.skin }))
+  // Use the cached skin on frame one, but allow the avatar's built-in
+  // fallback when the skin request stalls.
+  const startRunner = () => Promise.all([
+    import('./pv/mascot.js'),
+    Promise.race([skins, new Promise(resolve => setTimeout(resolve, 1500))]),
+  ])
+    .then(([m]) => m.initMascot(root, { skin: config.skin }))
     .then(api => { (window.__pv ??= {}).mascot = api; })
     .catch(err => console.warn('Page view runner:', err));
 
@@ -54,4 +69,40 @@ export function initPageView() {
     setTimeout(startRunner, delay);
   }, { rootMargin: '64px 0px' });
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
+}
+
+// Preload one responsive variant per section. Contact and the title are
+// already in the DOM, so decode those images directly.
+async function preloadPageAssets(root, skins) {
+  const heroMobile = matchMedia('(max-aspect-ratio: 4/5)').matches;
+  const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
+  const backgrounds = [
+    `assets/hero-${heroMobile ? 'mobile' : 'bg'}.webp`,
+    `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    'assets/end-nebula-bg.jpg',
+  ];
+  const images = new Map();
+  for (const img of root.querySelectorAll('img[src]:not([loading="lazy"])')) {
+    if (img.src) images.set(img.src, img);
+  }
+  for (const src of backgrounds) {
+    const url = new URL(src, document.baseURI).href;
+    if (images.has(url)) continue;
+    const img = new Image();
+    img.fetchPriority = 'low';
+    img.src = url;
+    images.set(url, img);
+  }
+
+  const bar = root.querySelector('.pv-progress');
+  const assets = [skins, document.fonts.ready, ...Array.from(images.values(), img => img.decode())];
+  let done = 0;
+  const bump = () => bar.style.setProperty('--loaded', String(++done / assets.length));
+  // A missing image or slow font must not leave the progress indicator up.
+  const timeout = setTimeout(() => bar.classList.add('is-loaded'), 15000);
+  await Promise.all(assets.map(asset => asset.then(bump, bump)));
+  clearTimeout(timeout);
+  bar.classList.add('is-loaded');
+  measure(); kick();
 }

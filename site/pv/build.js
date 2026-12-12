@@ -39,6 +39,7 @@ function read() {
       rank: ['gold', 'silver', 'bronze'].find(c => p.classList.contains(c)) || '',
       ore: p.dataset.ore || 'gold',
       rarity: p.dataset.rarity || 'RARE',
+      category: p.dataset.category || '',
       value: Number(amount.replace(/[^\d]/g, '')) || 0,
       amount,
       title: noEmoji(txt(p.querySelector('h3'))),
@@ -334,6 +335,7 @@ function awardsHTML(c) {
   const card = (p, cls, label) => p ? `
     <div class="pv-prize ${cls}" data-ore="${esc(p.ore)}" data-val="${p.value}">
       <div class="pv-prize-card">
+        <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <p class="pv-prize-top"><span class="pv-prize-rank">${label}</span><span class="pv-prize-rarity">${esc(p.rarity)}</span></p>
         <p class="pv-prize-amt" data-count>${esc(p.amount)}</p>
         <p class="pv-prize-title">${esc(p.title)}</p>
@@ -350,8 +352,16 @@ function awardsHTML(c) {
   const poolText = c.pool.headline || c.pool.short;
   return `
   <section class="pv-sec pv-awards" id="awards" data-sect="awards">
+    <div class="pv-awards-wrap-bg" aria-hidden="true">
+      <div class="pv-awards-bg">
+        <div class="pv-awards-media"></div>
+        <div class="pv-awards-glow"></div>
+        <canvas class="pv-awards-fx"></canvas>
+        <div class="pv-awards-shade"></div>
+      </div>
+    </div>
     <div class="pv-pin pv-awards-pin"><div class="pv-stage">
-      ${head(4, 'Prizes', 'THE HOARD', `${poolText} Scroll to unlock every tier, then crack open the loot chest.`, 'center')}
+      ${head(4, 'Prizes', 'THE HOARD', `${poolText} Scroll to unlock every tier, then crack open the loot chest.`, 'center pv-awards-head')}
       <div class="pv-xp-hud" aria-label="Prize pool scroll progress" data-pool-total="${c.pool.total}" data-pool-label="${esc(c.pool.short)}">
         <div class="pv-xp-meta">
           <span class="pv-xp-status">Scroll to unlock vault</span>
@@ -374,6 +384,7 @@ function awardsHTML(c) {
     <div class="pv-wrap pv-awards-below">
       ${lootItems.length ? `
       <div class="pv-card pv-loot-zone" data-r="up">
+        <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="pv-chest-stage">
           <button type="button" class="pv-chest-btn" aria-expanded="false" aria-controls="pvChestPanel" aria-label="Toggle PeakHacks loot chest">
             <span class="pv-chest-aura" aria-hidden="true"></span>
@@ -383,6 +394,7 @@ function awardsHTML(c) {
               <span class="pv-chest-box"><span class="pv-chest-latch"></span></span>
             </span>
           </button>
+          <span class="pv-chest-hint" aria-hidden="true"></span>
         </div>
 
         <div class="pv-chest-inspector">
@@ -412,9 +424,11 @@ function awardsHTML(c) {
         <div class="pv-specials" data-stagger>
           ${specials.map((p, idx) => `
           <article class="pv-card pv-special" data-r="up" data-tilt data-ore="${esc(p.ore)}" data-val="${p.value}" style="--i:${idx}">
+            <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <div class="pv-special-head">
               <span class="pv-special-ore">${ORE_ICON[p.ore] || ORE_ICON.gold}</span>
               <span class="pv-special-rarity">${esc(p.rarity)}</span>
+              ${p.category ? `<span class="pv-special-cat">${esc(p.category === 'team' ? 'Team' : 'Build')}</span>` : ''}
               <p class="pv-prize-amt" data-count>${esc(p.amount)}</p>
             </div>
             <h3>${esc(p.title)}</h3>
@@ -786,7 +800,7 @@ function contactHTML(c) {
   <section class="pv-sec pv-contact" id="contact" data-sect="contact">
     <div class="pv-contact-bg" aria-hidden="true">
       <div class="pv-contact-media">
-        <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async" loading="lazy">
+        <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async" fetchpriority="low">
       </div>
       <div class="pv-contact-portal-glow"></div>
       <div class="pv-contact-lava-glow"></div>

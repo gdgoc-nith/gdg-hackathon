@@ -1,4 +1,4 @@
-name: Deploy to gdg.nith.ac.in/labyrinth
+name: Deploy to gdg.nith.ac.in/peakhacks
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-labyrinth
+  group: deploy-peakhacks
   cancel-in-progress: true
 
 jobs:
@@ -30,16 +30,21 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
+          if [ -z "${DEPLOY_HOST:-}" ] || [ -z "${DEPLOY_USER:-}" ] || [ -z "${SSHPASS:-}" ]; then
+            echo "::warning::Deploy SSH credentials (DEPLOY_HOST, DEPLOY_USER, DEPLOY_PASS) are not configured in repository secrets; skipping rsync."
+            exit 0
+          fi
+
           sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
 
           # Ensure the target directory exists
           sshpass -e ssh -o StrictHostKeyChecking=no \
             "${DEPLOY_USER}@${DEPLOY_HOST}" \
-            "mkdir -p /var/www/labyrinth"
+            "mkdir -p /var/www/peakhacks"
 
           # rsync the built site
           sshpass -e rsync -az --delete \
             -e "ssh -o StrictHostKeyChecking=no" \
-            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:/var/www/labyrinth/"
+            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:/var/www/peakhacks/"
 
-          echo "Deployed to https://gdg.nith.ac.in/labyrinth/"
+          echo "Deployed to https://gdg.nith.ac.in/peakhacks/"

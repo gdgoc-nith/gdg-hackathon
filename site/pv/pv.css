@@ -22,7 +22,7 @@ body.pv-on {
   --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --wrap: 1180px;
   --gut: clamp(16px, 4vw, 32px);
-  --bar: 64px;
+  --bar: 54px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   margin: 0;
@@ -175,8 +175,7 @@ body.pv-on [data-to] {
 
 /* ---------- Section atmospheres & smooth biome blends ---------- */
 /* Cool tones are local to the landing area. Fade back to the timeline's warm palette. */
-.pv-hero,
-.pv-about {
+.pv-hero {
   color: var(--text);
   --soul: #98c8ca;
   --lava: #81accc;
@@ -187,19 +186,22 @@ body.pv-on [data-to] {
 }
 
 .pv-about {
+  --card: rgba(8, 20, 38, .82);
+  --line: rgba(96, 165, 250, .24);
+  --line2: rgba(103, 232, 249, .42);
+  --soul: #8bc9f5;
+  --lava: #79bdf2;
+  --gold: #a4d8f0;
+  --text: #e2f2ef;
+  --muted: #b6d2cf;
   background:
-    radial-gradient(58% 66% at 22% 48%, rgba(31, 102, 106, .27), transparent 75%),
-    radial-gradient(56% 54% at 82% 33%, rgba(53, 89, 151, .19), transparent 78%),
+    radial-gradient(62% 52% at 18% 46%, rgba(37, 99, 175, .18), transparent 72%),
+    radial-gradient(50% 48% at 78% 58%, rgba(34, 173, 175, .10), transparent 72%),
     linear-gradient(180deg, transparent, #0a1929 180px, #0b1c29 72%, transparent);
 }
 
 .pv-about .pv-h {
   filter: drop-shadow(0 2px 0 #132c40);
-}
-
-.pv-about .pv-h:not([data-split-done]),
-.pv-about .pv-h .pv-ch {
-  background-image: linear-gradient(#e8f2f8 0 70%, #bed6e0 70%);
 }
 
 .pv-timeline {
@@ -690,21 +692,21 @@ body.pv-on [data-split].in .pv-ch {
   z-index: 60;
   top: 12px;
   left: 50%;
-  width: min(var(--wrap), calc(100% - 24px));
+  width: min(1040px, calc(100% - 32px));
   height: var(--bar);
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 10px 0 16px;
   transform: translate3d(-50%, 0, 0);
-  background: rgba(9, 16, 26, .82);
-  border: 1px solid rgba(92, 174, 182, .36);
-  border-radius: 14px;
+  background: rgba(9, 16, 26, .68);
+  border: 1px solid rgba(92, 174, 182, .28);
+  border-radius: 12px;
   backdrop-filter: blur(18px) saturate(1.35);
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
   box-shadow: inset 0 1px 0 rgba(167, 243, 208, .14), 0 16px 38px -18px rgba(0, 0, 0, .92), 0 0 26px -10px rgba(56, 140, 153, .42);
-  transition: transform .5s var(--ease), background-color .4s, border-color .4s, box-shadow .4s;
-  animation: pv-bar-in 1s .2s var(--ease) both;
+  transition: transform .5s var(--ease), opacity .35s var(--ease), background-color .4s, border-color .4s, box-shadow .4s;
+  animation: pv-bar-in 1s .2s var(--ease) backwards;
 }
 
 @keyframes pv-bar-in {
@@ -715,13 +717,15 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar.is-top {
-  background: rgba(8, 15, 25, .64);
-  border-color: rgba(92, 174, 182, .32);
-  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 0 28px -10px rgba(56, 140, 153, .38);
+  background: rgba(8, 15, 25, .54);
+  border-color: rgba(92, 174, 182, .24);
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 0 24px -10px rgba(56, 140, 153, .3);
 }
 
 .pv-bar.is-hidden {
   transform: translate3d(-50%, calc(-100% - 24px), 0);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .pv-brand {
@@ -731,7 +735,7 @@ body.pv-on [data-split].in .pv-ch {
   min-height: 44px;
   color: #f0fdf4;
   text-decoration: none;
-  font: 700 17px/1 var(--f-pixel);
+  font: 700 15px/1 var(--f-pixel);
   letter-spacing: -.01em;
   flex: none;
 }
@@ -757,11 +761,11 @@ body.pv-on [data-split].in .pv-ch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 11px 9px;
+  gap: 5px;
+  padding: 10px 6px;
   color: rgba(219, 234, 232, .8);
   text-decoration: none;
-  font: 500 13.5px/1 var(--f-body);
+  font: 500 12px/1 var(--f-body);
   border-radius: 8px;
   transition: color .25s, background-color .25s;
   white-space: nowrap;
@@ -862,6 +866,22 @@ body.pv-on [data-split].in .pv-ch {
   pointer-events: none;
 }
 
+/* At the top, report background loading without covering the page.
+   Once the visitor scrolls, the same track shows reading progress. */
+.pv-bar.is-top ~ .pv-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--loaded, 0));
+  background: linear-gradient(90deg, #538baa, #86d1c8);
+  transition: transform .2s, opacity .3s;
+}
+
+.pv-progress.is-loaded::before {
+  opacity: 0;
+}
+
 .pv-progress i {
   display: block;
   height: 100%;
@@ -929,8 +949,6 @@ body.pv-in-contact .pv-nav a:hover .pv-nav-ico {
 
 body.pv-in-contact .pv-nav a[aria-current="true"] {
   color: #ffe27a;
-  background: linear-gradient(180deg, rgba(168, 107, 46, .34), rgba(96, 56, 22, .42));
-  box-shadow: inset 0 0 0 1px rgba(245, 185, 66, .72), 0 0 16px -4px rgba(245, 185, 66, .52);
 }
 
 body.pv-in-contact .pv-nav a[aria-current="true"] .pv-nav-ico {
@@ -1026,8 +1044,6 @@ body.pv-in-void .pv-nav a:hover .pv-nav-ico {
 
 body.pv-in-void .pv-nav a[aria-current="true"] {
   color: #f5d0fe;
-  background: linear-gradient(180deg, rgba(147, 51, 234, .28), rgba(76, 29, 149, .36));
-  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, .68), 0 0 16px -4px rgba(168, 85, 247, .55);
 }
 
 body.pv-in-void .pv-nav a[aria-current="true"] .pv-nav-ico {
@@ -1573,6 +1589,21 @@ body.pv-in-void .pv-progress i {
 /* ---------- About ---------- */
 .pv-about {
   position: relative;
+}
+
+.pv-about .pv-h,
+.pv-about .pv-h .pv-ch,
+.pv-about .pv-kicker,
+.pv-about .pv-kicker span,
+.pv-about .pv-lead,
+.pv-about .pv-body,
+.pv-about .pv-facts dt,
+.pv-about .pv-facts dd {
+  background: linear-gradient(90deg, #d5f7ed 0%, #7ddbcf 54%, #a4edf0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .pv-about-grid {
@@ -2578,13 +2609,154 @@ body.pv-in-void .pv-progress i {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 
-/* ---------- Prizes ---------- */
+/* ---------- Prizes (Ancient Minecraft Treasure Vault) ---------- */
 .pv-awards {
+  position: relative;
   padding: 0 0 clamp(70px, 10vh, 120px);
 }
 
+.pv-awards::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 209, 102, .6), rgba(52, 211, 153, .65), rgba(255, 209, 102, .6), transparent);
+}
+
+.pv-awards-wrap-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 4%, #000 11%, #000 88%, rgba(0, 0, 0, .55) 95%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 4%, #000 11%, #000 88%, rgba(0, 0, 0, .55) 95%, transparent 100%);
+}
+
+.pv-awards-bg {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pv-awards-media {
+  position: absolute;
+  inset: -4% 0;
+  z-index: 0;
+  background: #10130f url("../../assets/awards-bg.webp") center 50% / cover no-repeat;
+  transform-origin: 50% 42%;
+  will-change: transform;
+  transform: scale(calc(1.02 + var(--awards-p, 0) * .05)) translate3d(0, calc((var(--awards-p, .5) - .5) * -22px), 0);
+  filter: brightness(.84) contrast(1.08) saturate(1.14);
+}
+
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .pv-awards-media {
+    background-image: url("../../assets/awards-mobile.webp");
+    background-position: center 44%;
+  }
+}
+
+.pv-awards-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(46% 36% at 50% 18%, rgba(255, 214, 102, .22), rgba(52, 211, 153, .08) 55%, transparent 78%),
+    radial-gradient(28% 36% at 10% 78%, rgba(255, 195, 70, .18), transparent 72%),
+    radial-gradient(28% 36% at 90% 78%, rgba(79, 209, 197, .16), transparent 72%);
+  animation: pv-vault-breathe 5.2s ease-in-out infinite;
+}
+
+@keyframes pv-vault-breathe {
+  0%, 100% { opacity: .76; }
+  50% { opacity: 1; }
+}
+
+.pv-awards-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pv-awards-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse 64% 56% at 50% 50%, rgba(12, 15, 12, .56), rgba(12, 15, 12, .32) 66%, rgba(10, 12, 10, .62) 100%),
+    linear-gradient(180deg, rgba(16, 20, 16, .48) 0%, transparent 18%, transparent 78%, rgba(16, 20, 16, .62) 100%);
+}
+
 .pv-awards-pin {
+  position: relative;
+  z-index: 1;
   height: 290vh;
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .pv-awards::before,
+  .pv-awards::after {
+    content: none;
+  }
+
+  .pv-awards-pin .pv-stage {
+    justify-content: flex-start;
+    padding-top: clamp(22px, 3.4vh, 38px);
+    padding-bottom: clamp(12px, 2vh, 22px);
+  }
+
+  .pv-awards-pin .pv-head {
+    margin-bottom: 4px;
+  }
+
+  .pv-awards-pin .pv-awards-head .pv-kicker {
+    margin-bottom: 8px;
+    padding: 5px 12px;
+  }
+
+  .pv-awards-pin .pv-awards-head .pv-sub {
+    margin-top: 8px;
+  }
+
+  .pv-awards-pin .pv-podium {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 840px) and (min-height: 560px) {
+  .pv-awards-pin .pv-awards-head .pv-h {
+    font-size: clamp(28px, 3.6vw, 44px);
+  }
+
+  .pv-awards-pin .pv-awards-head .pv-sub {
+    font-size: clamp(13.5px, 1.25vw, 15.5px);
+  }
+
+  .pv-awards-pin .pv-xp-hud {
+    margin: 4px auto 2px;
+    padding: 6px 12px;
+  }
+
+  .pv-awards-pin .pv-slot-trophy {
+    height: min(29vh, 250px);
+    margin-bottom: 1.5vh;
+  }
+
+  .pv-awards-pin .pv-prize.p1 {
+    margin-top: 4px;
+  }
+
+  .pv-awards-pin .pv-prize.p2,
+  .pv-awards-pin .pv-prize.p3 {
+    margin-bottom: 1.5vh;
+  }
+
+  .pv-awards-pin .pv-prize-card {
+    padding: 10px 14px;
+  }
 }
 
 .pv-stage {
@@ -2604,10 +2776,59 @@ body.pv-in-void .pv-progress i {
   padding: 0 var(--gut);
 }
 
+.pv-awards-head .pv-kicker {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 209, 102, .45);
+  background: rgba(12, 15, 12, .76);
+  backdrop-filter: blur(8px);
+  color: #fde68a;
+  box-shadow: inset 0 1px 0 rgba(255, 243, 196, .16), 0 8px 20px -8px rgba(0, 0, 0, .85);
+}
+
+.pv-awards-head .pv-kicker span {
+  color: #fbbf24;
+}
+
+.pv-awards-head .pv-kicker i {
+  background: linear-gradient(90deg, #fbbf24, #34d399);
+}
+
+.pv-awards-head .pv-h {
+  font-family: 'Pixelify Sans', 'Silkscreen', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 4.6vw, 56px);
+  line-height: 1.04;
+  letter-spacing: .01em;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 52%, #d99b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #261a08) drop-shadow(0 0 22px rgba(255, 209, 102, .42));
+}
+
+.pv-awards-head .pv-h .pv-ch {
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 52%, #d99b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pv-awards-head .pv-sub {
+  color: #e6e3d3;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .88);
+}
+
 /* Minecraft XP & Prize Pool Scroll Bar */
 .pv-xp-hud {
   width: min(560px, calc(100% - var(--gut) * 2));
   margin: 6px auto 4px;
+  padding: 8px 12px;
+  background: rgba(12, 15, 12, .76);
+  border: 1px solid rgba(255, 209, 102, .28);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 184, .08), 0 12px 26px -12px rgba(0, 0, 0, .85);
   position: relative;
   z-index: 3;
 }
@@ -2790,26 +3011,38 @@ body.pv-in-void .pv-progress i {
 
 .pv-prize-card {
   position: relative;
-  padding: 12px 16px;
-  max-width: 260px;
-  background: rgba(24, 27, 23, .84);
-  border: 2px solid rgba(178, 184, 156, .28);
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .06), inset -2px -2px 0 rgba(0, 0, 0, .55), 0 12px 28px rgba(0, 0, 0, .5);
+  padding: 13px 16px;
+  max-width: 266px;
+  border-radius: 8px;
+  background: rgba(17, 20, 17, .84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid color-mix(in srgb, var(--ore, #d6bd86) 36%, rgba(178, 184, 156, .24));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -2px 0 rgba(0, 0, 0, .6), 0 16px 32px -10px rgba(0, 0, 0, .72);
+}
+
+.pv-prize-card .pv-mc-corners i {
+  background: color-mix(in srgb, var(--ore, #ffd166) 78%, #fff);
+  opacity: .72;
 }
 
 .pv-prize.p1 .pv-prize-card {
-  max-width: 390px;
-  border-color: rgba(255, 209, 102, .55);
-  background: linear-gradient(180deg, rgba(42, 34, 22, .9), rgba(22, 18, 14, .92));
-  box-shadow: inset 2px 2px 0 rgba(255, 225, 140, .18), inset -2px -2px 0 rgba(0, 0, 0, .6), 0 0 32px -8px rgba(255, 195, 70, .45);
+  max-width: 396px;
+  border-color: rgba(255, 209, 102, .68);
+  background: linear-gradient(180deg, rgba(44, 34, 18, .88), rgba(18, 15, 11, .92));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 160, .24), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 0 38px -8px rgba(255, 195, 70, .52), 0 18px 36px -12px rgba(0, 0, 0, .78);
 }
 
 .pv-prize.p2 .pv-prize-card {
-  border-color: rgba(79, 209, 197, .42);
+  border-color: rgba(79, 209, 197, .55);
+  background: linear-gradient(180deg, rgba(18, 34, 35, .86), rgba(13, 18, 19, .92));
+  box-shadow: inset 0 1px 0 rgba(159, 246, 236, .16), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 0 28px -10px rgba(79, 209, 197, .4), 0 16px 32px -10px rgba(0, 0, 0, .74);
 }
 
 .pv-prize.p3 .pv-prize-card {
-  border-color: rgba(214, 134, 86, .45);
+  border-color: rgba(235, 160, 113, .55);
+  background: linear-gradient(180deg, rgba(38, 25, 19, .86), rgba(18, 14, 12, .92));
+  box-shadow: inset 0 1px 0 rgba(255, 213, 184, .16), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 0 28px -10px rgba(235, 160, 113, .38), 0 16px 32px -10px rgba(0, 0, 0, .74);
 }
 
 .pv-prize-top {
@@ -3025,8 +3258,10 @@ body.pv-in-void .pv-progress i {
   }
 }
 
-/* Below Podium: Loot Chest + Bounty Crafter + Special Bounties */
+/* Below Podium: Loot Chest + Special Bounties */
 .pv-awards-below {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: clamp(28px, 4.5vh, 48px);
   margin-top: clamp(20px, 4vh, 40px);
@@ -3034,14 +3269,46 @@ body.pv-in-void .pv-progress i {
 
 /* Loot Chest Interactive Showcase */
 .pv-loot-zone {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(250px, 340px) 1fr;
   gap: clamp(20px, 3.5vw, 40px);
   align-items: center;
   padding: clamp(22px, 3vw, 34px);
-  background: linear-gradient(145deg, rgba(35, 38, 32, .94), rgba(20, 22, 19, .96));
-  border: 2px solid var(--line2);
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .06), 0 24px 60px -28px rgba(0, 0, 0, .9);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(24, 28, 22, .88), rgba(14, 16, 14, .94));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 209, 102, .32);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 160, .14), 0 24px 60px -24px rgba(0, 0, 0, .92);
+}
+
+.pv-loot-zone .pv-mc-corners i {
+  background: rgba(255, 209, 102, .75);
+}
+
+.pv-chest-hint {
+  font: 500 10px/1.2 var(--f-label);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 209, 102, .32);
+  background: rgba(16, 18, 14, .75);
+}
+
+.pv-chest-hint::before {
+  content: "Click chest to open";
+}
+
+.pv-loot-zone.is-open .pv-chest-hint {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, .38);
+}
+
+.pv-loot-zone.is-open .pv-chest-hint::before {
+  content: "Unlocked · Press 1–2";
 }
 
 .pv-chest-stage {
@@ -3325,6 +3592,11 @@ body.pv-in-void .pv-progress i {
 
 .pv-specials-kicker {
   margin: 0;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(52, 211, 153, .35);
+  background: rgba(12, 15, 12, .76);
+  width: fit-content;
 }
 
 .pv-specials {
@@ -3341,12 +3613,41 @@ body.pv-in-void .pv-progress i {
   gap: 10px;
   color: inherit;
   font: inherit;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(24, 28, 24, .88), rgba(14, 16, 14, .94));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid color-mix(in srgb, var(--ore, #adbf96) 34%, rgba(178, 184, 156, .22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 40px -20px rgba(0, 0, 0, .88);
+}
+
+.pv-special:hover,
+.pv-special:focus-within {
+  border-color: color-mix(in srgb, var(--ore, #adbf96) 68%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 28px -10px color-mix(in srgb, var(--ore, #adbf96) 45%, transparent), 0 18px 40px -20px rgba(0, 0, 0, .9);
+}
+
+.pv-special .pv-mc-corners i {
+  background: color-mix(in srgb, var(--ore, #adbf96) 80%, #fff);
+  opacity: .7;
+}
+
+.pv-special-cat {
+  font: 600 9px/1 var(--f-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 4px 7px;
+  border-radius: 4px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
 }
 
 .pv-special-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
 }
 
 .pv-special-ore {
@@ -6631,7 +6932,7 @@ body.pv-in-void .pv-progress i {
   }
 
   .pv-bar {
-    background: rgba(9, 16, 26, .95);
+    background: rgba(9, 16, 26, .82);
   }
 
   .pv-embers {
@@ -6639,7 +6940,7 @@ body.pv-in-void .pv-progress i {
   }
 
   body.pv-on {
-    --bar: 58px;
+    --bar: 54px;
   }
 
   .pv-bar {
@@ -7646,6 +7947,11 @@ body.pv-on .counted {
 html.pv-lite .pv-bar,
 html.pv-lite .pv-btn-ghost,
 html.pv-lite .pv-eyebrow,
+html.pv-lite .pv-awards-head .pv-kicker,
+html.pv-lite .pv-xp-hud,
+html.pv-lite .pv-prize-card,
+html.pv-lite .pv-loot-zone,
+html.pv-lite .pv-special,
 html.pv-lite .pv-contact .pv-nether-card,
 html.pv-lite .pv-faq details {
   backdrop-filter: none;
@@ -7653,7 +7959,11 @@ html.pv-lite .pv-faq details {
 }
 
 html.pv-lite .pv-bar {
-  background: rgba(10, 24, 38, .96);
+  background: rgba(9, 16, 26, .76);
+}
+
+html.pv-lite .pv-bar.is-top {
+  background: rgba(8, 15, 25, .62);
 }
 
 html.pv-lite body.pv-in-contact .pv-bar {
@@ -7677,6 +7987,7 @@ html.pv-lite .pv-tl-card,
 html.pv-lite .pv-void-copy,
 html.pv-lite .pv-quest-orb,
 html.pv-lite .pv-orbit::after,
+html.pv-lite .pv-awards-head .pv-h,
 html.pv-lite .pv-contact-head .pv-h {
   filter: none;
 }
