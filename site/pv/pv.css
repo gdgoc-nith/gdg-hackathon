@@ -8003,3 +8003,22 @@ html.pv-lite body.pv-on [data-r="fade"].in {
 html.pv-lite body.pv-on [data-r="scale"].in {
   animation-name: pv-scale;
 }
+
+
+/* Tracks quest-board autumn biome backdrop. */
+.pv-quests-stage {
+  background:
+    linear-gradient(180deg, rgba(8, 13, 12, .84) 0%, rgba(11, 18, 14, .58) 36%, rgba(9, 15, 13, .76) 78%, #181b17 100%),
+    linear-gradient(90deg, rgba(9, 15, 13, .42), rgba(9, 15, 13, .12) 48%, rgba(9, 15, 13, .38)),
+    url("../../assets/tracks-autumn-bg.jpg") center / cover no-repeat;
+}
+
+@media (max-width: 760px) {
+  .pv-quests-stage {
+    background-image:
+      linear-gradient(180deg, rgba(8, 13, 12, .9) 0%, rgba(11, 18, 14, .72) 38%, rgba(9, 15, 13, .82) 82%, #181b17 100%),
+      linear-gradient(90deg, rgba(9, 15, 13, .32), rgba(9, 15, 13, .08) 48%, rgba(9, 15, 13, .28)),
+      url("../../assets/tracks-autumn-bg.jpg");
+    background-position: center, center, 54% center;
+  }
+}
