@@ -2802,8 +2802,8 @@ body.pv-in-void .pv-progress i {
 
   .pv-awards-pin .pv-stage {
     justify-content: flex-start;
-    padding-top: clamp(22px, 3.4vh, 38px);
-    padding-bottom: clamp(12px, 2vh, 22px);
+    padding-top: clamp(18px, 2.8vh, 34px);
+    padding-bottom: clamp(10px, 1.6vh, 20px);
   }
 
   .pv-awards-pin .pv-head {
@@ -2811,49 +2811,192 @@ body.pv-in-void .pv-progress i {
   }
 
   .pv-awards-pin .pv-awards-head .pv-kicker {
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     padding: 5px 12px;
   }
 
   .pv-awards-pin .pv-awards-head .pv-sub {
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   .pv-awards-pin .pv-podium {
     min-height: 0;
+    max-height: 620px;
+    padding-bottom: 22px;
+    gap: 6px 16px;
+  }
+
+  .pv-awards-pin .pv-podium-dais {
+    height: 20px;
+  }
+
+  .pv-awards-pin .pv-prize-crest {
+    width: clamp(138px, 15vw, 192px);
+    margin-bottom: -4px;
+  }
+
+  .pv-awards-pin .pv-prize.p1 .pv-prize-crest {
+    width: clamp(160px, 17.5vw, 220px);
+    margin-bottom: -5px;
+  }
+
+  .pv-awards-pin .pv-prize.p2 .pv-pedestal-face {
+    height: 40px;
+  }
+
+  .pv-awards-pin .pv-prize.p3 .pv-pedestal-face {
+    height: 28px;
+  }
+
+  .pv-awards-pin .pv-awards-hint {
+    margin: 4px auto 4px;
+  }
+
+  .pv-awards .pv-awards-below {
+    margin-top: clamp(44px, 6.2vh, 72px);
   }
 }
 
-@media (min-width: 900px) and (max-height: 840px) and (min-height: 560px) {
+@media (min-width: 900px) and (max-height: 880px) and (min-height: 560px) {
+  .pv-awards-pin .pv-stage {
+    padding-top: clamp(14px, 2vh, 24px);
+    padding-bottom: clamp(8px, 1.2vh, 14px);
+  }
+
+  .pv-awards-pin .pv-awards-head .pv-kicker {
+    margin-bottom: 5px;
+    padding: 4px 10px;
+  }
+
   .pv-awards-pin .pv-awards-head .pv-h {
-    font-size: clamp(28px, 3.6vw, 44px);
+    font-size: clamp(26px, 3.4vw, 40px);
   }
 
   .pv-awards-pin .pv-awards-head .pv-sub {
-    font-size: clamp(13.5px, 1.25vw, 15.5px);
+    margin-top: 4px;
+    font-size: clamp(13px, 1.15vw, 15px);
   }
 
   .pv-awards-pin .pv-xp-hud {
     margin: 4px auto 2px;
-    padding: 6px 12px;
+    padding: 5px 10px;
+  }
+
+  .pv-awards-pin .pv-xp-meta {
+    margin-bottom: 3px;
+  }
+
+  .pv-awards-pin .pv-xp-bar i {
+    height: 6px;
+  }
+
+  .pv-awards-pin .pv-podium {
+    gap: 4px 14px;
+    padding-bottom: 18px;
+  }
+
+  .pv-awards-pin .pv-podium-dais {
+    height: 16px;
   }
 
   .pv-awards-pin .pv-slot-trophy {
-    height: min(29vh, 250px);
-    margin-bottom: 1.5vh;
+    height: min(27vh, 220px);
+    margin-bottom: 6px;
+  }
+
+  .pv-awards-pin .pv-prize-crest {
+    width: clamp(118px, 12.8vw, 156px);
+    margin-bottom: -4px;
+  }
+
+  .pv-awards-pin .pv-prize.p1 .pv-prize-crest {
+    width: clamp(140px, 15vw, 182px);
+    margin-bottom: -4px;
   }
 
   .pv-awards-pin .pv-prize.p1 {
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   .pv-awards-pin .pv-prize.p2,
   .pv-awards-pin .pv-prize.p3 {
-    margin-bottom: 1.5vh;
+    margin-bottom: 0;
   }
 
   .pv-awards-pin .pv-prize-card {
-    padding: 10px 14px;
+    padding: 9px 12px 8px;
+    border-width: 3px;
+  }
+
+  .pv-awards-pin .pv-prize.p1 .pv-prize-card {
+    padding: 9px 15px 8px;
+    max-width: 376px;
+  }
+
+  .pv-awards-pin .pv-prize-top {
+    margin: 1px 0 4px;
+  }
+
+  .pv-awards-pin .pv-prize-amt {
+    font-size: clamp(22px, 2.3vw, 31px);
+  }
+
+  .pv-awards-pin .pv-prize.p1 .pv-prize-amt {
+    font-size: clamp(27px, 3vw, 38px);
+  }
+
+  .pv-awards-pin .pv-prize-title {
+    margin-top: 3px;
+    font-size: 13px;
+  }
+
+  .pv-awards-pin .pv-prize-perks {
+    margin-top: 3px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .pv-awards-pin .pv-pedestal-top {
+    height: 5px;
+  }
+
+  .pv-awards-pin .pv-prize.p1 .pv-pedestal-face {
+    height: 12px;
+  }
+
+  .pv-awards-pin .pv-prize.p2 .pv-pedestal-face {
+    height: 28px;
+  }
+
+  .pv-awards-pin .pv-prize.p3 .pv-pedestal-face {
+    height: 20px;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 750px) and (min-height: 560px) {
+  .pv-awards-pin .pv-stage {
+    padding-top: 12px;
+    padding-bottom: 6px;
+  }
+
+  .pv-awards-pin .pv-prize-crest {
+    width: clamp(110px, 11.5vw, 138px);
+  }
+
+  .pv-awards-pin .pv-prize.p1 .pv-prize-crest {
+    width: clamp(130px, 13.5vw, 164px);
+  }
+
+  .pv-awards-pin .pv-prize-card {
+    padding: 7px 11px 7px;
+  }
+
+  .pv-awards-pin .pv-prize.p2 .pv-pedestal-face {
+    height: 22px;
+  }
+
+  .pv-awards-pin .pv-prize.p3 .pv-pedestal-face {
+    height: 15px;
   }
 }
 
