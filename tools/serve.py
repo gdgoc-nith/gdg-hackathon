@@ -14,20 +14,6 @@ chosen = int(args[0]) if args else 0
 root = pathlib.Path(__file__).resolve().parent.parent
 url_file = root / 'tools' / '.serve-url'
 
-# /api/chat is proxied to tools/dev-api.mjs (started below), which loads .env
-# and runs the real api/chat.js handler — the same code Vercel deploys, not a
-# separate reimplementation here. DEV_API_PORT must match dev-api.mjs's default.
-DEV_API_PORT = 8788
-dev_api_proc = None
-node_bin = shutil.which('node')
-if node_bin:
-    dev_api_proc = subprocess.Popen(
-        [node_bin, str(root / 'tools' / 'dev-api.mjs')],
-        cwd=str(root), env={**os.environ, 'DEV_API_PORT': str(DEV_API_PORT)},
-    )
-else:
-    print('node not found on PATH — /api/chat will be unavailable locally.', flush=True)
-
 class Handler(http.server.SimpleHTTPRequestHandler):
     left = None  # bytes still to send for a range reply
 
@@ -96,13 +82,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             length = int(self.headers.get('Content-Length', 0))
             body_bytes = self.rfile.read(length) if length > 0 else b'{}'
 
-            # Proxy to tools/dev-api.mjs, which runs the real api/chat.js
-            # handler. Not reachable only if Node is missing or the adapter
-            # hasn't finished starting yet (it's spawned right before this
-            # server starts listening, so that's normally just a brief window).
+            # Only forward to the adapter started by this preview.
             try:
+                if not dev_api_port or dev_api_proc.poll() is not None:
+                    raise ConnectionError('Local chat adapter unavailable')
                 fwd = urllib.request.Request(
-                    f'http://127.0.0.1:{DEV_API_PORT}/api/chat',
+                    f'http://127.0.0.1:{dev_api_port}/api/chat',
                     data=body_bytes,
                     headers={'Content-Type': 'application/json'},
                     method='POST',
@@ -148,6 +133,26 @@ try:
     server = http.server.ThreadingHTTPServer((host, chosen), functools.partial(Handler, directory=str(root)))
 except OSError:
     raise SystemExit(f'Port {chosen} is already in use.')
+
+# Let Node bind a free loopback port and report it once it is listening.
+# Start it after binding the site so a busy site port cannot orphan an adapter.
+dev_api_proc = None
+dev_api_port = None
+node_bin = shutil.which('node')
+if node_bin:
+    dev_api_proc = subprocess.Popen(
+        [node_bin, str(root / 'tools' / 'dev-api.mjs')],
+        cwd=str(root), env={**os.environ, 'DEV_API_PORT': '0'},
+        stdout=subprocess.PIPE, text=True,
+    )
+    with dev_api_proc.stdout as output:
+        dev_api_port = output.readline().strip()
+    if not dev_api_port.isdecimal():
+        dev_api_port = None
+        print('Local chat adapter failed to start. Serving the site without chat.', file=sys.stderr)
+else:
+    print('node not found on PATH — /api/chat will be unavailable locally.', flush=True)
+
 port = server.server_address[1]
 url = f'http://127.0.0.1:{port}/'
 print(url, flush=True)
