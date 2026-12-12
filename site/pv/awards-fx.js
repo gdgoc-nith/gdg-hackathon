@@ -47,7 +47,10 @@ export function initAwardsFx(sec) {
     gold: makeGlowSprite('255, 250, 210', '255, 198, 64'),
     emerald: makeGlowSprite('220, 255, 236', '52, 211, 153'),
     diamond: makeGlowSprite('224, 252, 255', '79, 209, 197'),
-    amethyst: makeGlowSprite('245, 224, 255', '179, 136, 255'),
+    amethyst: makeGlowSprite('248, 224, 255', '192, 132, 252'),
+    nether: makeGlowSprite('255, 216, 150', '255, 92, 28'),
+    sulfur: makeGlowSprite('246, 255, 175', '190, 242, 36'),
+    sift: makeGlowSprite('255, 226, 244', '236, 72, 153'),
   };
 
   let w = 0, h = 0, visible = false, t = 0, acc = 0;
@@ -57,7 +60,7 @@ export function initAwardsFx(sec) {
   function spawnParticle(p, randomY = false) {
     const depth = 0.25 + Math.random() * 0.75;
     const roll = Math.random();
-    const kind = roll < 0.52 ? 'gold' : roll < 0.74 ? 'emerald' : roll < 0.9 ? 'diamond' : 'amethyst';
+    const kind = roll < 0.28 ? 'gold' : roll < 0.44 ? 'amethyst' : roll < 0.58 ? 'nether' : roll < 0.72 ? 'emerald' : roll < 0.84 ? 'diamond' : roll < 0.92 ? 'sift' : 'sulfur';
 
     p.depth = depth;
     p.sprite = sprites[kind];

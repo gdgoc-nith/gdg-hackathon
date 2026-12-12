@@ -251,7 +251,7 @@ function awards(root) {
   const xpTotal = $('.pv-xp-total', sec);
   const xpLvl = $('.pv-xp-lvl b', sec);
   const xpSegs = $$('.pv-xp-bar i', sec);
-  const specials = $$('.pv-special[data-val]', sec);
+  const specials = $$('.pv-bounty-board[data-val], .pv-special[data-val]', sec);
   const specialsVal = specials.reduce((sum, el) => sum + (Number(el.dataset.val) || 0), 0);
   const tiersTotal = order.reduce((sum, el) => sum + (Number(el.dataset.val) || 0), 0) + specialsVal;
   const poolTotal = Number(xpHud?.dataset.poolTotal) || tiersTotal;
