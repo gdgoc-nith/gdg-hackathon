@@ -12,11 +12,7 @@ import { initRegistration } from './register.js';
 
 export function initPageView() {
   initRegistration();
-  if (document.getElementById('pv')) return;
-  // As the landing page (?plain) the page sits under a loading screen until it is
-  // ready; as the 3D view's fallback it shows at once.
-  const booting = document.documentElement.classList.contains('pv-boot');
-  if (booting) document.documentElement.classList.add('pv-loading');
+  if (document.getElementById('pvBar')) return;
   const { root } = build({ mail: config.mailbox?.email || '' });
   document.body.classList.add('pv-on');
   // pv.css styles <html> by this class; html:has(body.pv-on) made every DOM
@@ -41,28 +37,13 @@ export function initPageView() {
   new ResizeObserver(() => { measure(); kick(); }).observe(root);
   document.fonts?.ready.then(() => dispatchEvent(new Event('resize')));
 
-  // Wait until hero artwork, eager page images, and fonts finish loading & decoding so
-  // the loading screen stays until everything reaches 100% cleanly.
-  if (booting) {
-    const setPct = p => document.documentElement.style.setProperty('--pct', String(p));
-    setPct(14);
-    waitForPageAssets(root, setPct).then(() => {
-      measure(); kick();
-      setTimeout(() => {
-        document.documentElement.classList.remove('pv-loading');
-        document.body.classList.add('pv-ready');
-        setTimeout(() => document.body.classList.add('pv-done'), 360);
-      }, 150);
-    });
-  }
-
   if (reduced) return;
   // On short hero layouts the first character is already on screen. Give the
   // title and buttons their entrance before starting the runner's GPU work.
   const introEnd = performance.now() + 800;
   const startRunner = () => import('./pv/mascot.js')
     .then(m => m.initMascot(root, { skin: config.skin }))
-    .then(api => { window.__pv = { mascot: api }; })
+    .then(api => { (window.__pv ??= {}).mascot = api; })
     .catch(err => console.warn('Page view runner:', err));
 
   // Observe every station, including the one just below the fold after the hero intro.
@@ -71,38 +52,6 @@ export function initPageView() {
     nearStage.disconnect();
     const delay = scrollY === 0 ? Math.max(0, introEnd - performance.now()) : 0;
     setTimeout(startRunner, delay);
-  }, { rootMargin: '260px 0px' });
+  }, { rootMargin: '64px 0px' });
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
-}
-
-// Wait for the active hero artwork, all eager page images, and fonts before hiding the loader.
-async function waitForPageAssets(root, onProgress) {
-  const heroSrc = `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.webp`;
-  const eagerImgs = [...root.querySelectorAll('img')].filter(img => img.loading !== 'lazy' && img.getAttribute('src'));
-  const total = eagerImgs.length + 2; // +1 hero CSS background, +1 web fonts
-  let done = 0;
-  const bump = () => {
-    done += 1;
-    onProgress(Math.min(98, Math.round(14 + (done / total) * 84)));
-  };
-
-  const waitImg = img => new Promise(resolve => {
-    const finish = () => { bump(); resolve(); };
-    const decodeAndFinish = () => (img.decode ? img.decode().catch(() => {}).finally(finish) : finish());
-    if (img.complete) return decodeAndFinish();
-    img.addEventListener('load', decodeAndFinish, { once: true });
-    img.addEventListener('error', finish, { once: true });
-  });
-
-  const bg = new Image();
-  const bgPromise = waitImg(bg);
-  bg.src = heroSrc;
-
-  const fontPromise = (document.fonts?.ready || Promise.resolve()).catch(() => {}).finally(bump);
-
-  await Promise.race([
-    Promise.all([bgPromise, fontPromise, ...eagerImgs.map(waitImg)]),
-    new Promise(resolve => setTimeout(resolve, 10000)),
-  ]);
-  onProgress(100);
 }

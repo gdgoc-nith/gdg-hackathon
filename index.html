@@ -37,7 +37,7 @@
         const search = params.toString().replace(/=(?=&|$)/g, '');
         history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
       }
-      if (!params.has('3d')) {
+      if (!params.has('3d') && location.protocol !== 'file:') {
         document.documentElement.classList.add('pv-boot');
         // The hero poster & title artwork first; page-view modules follow the import map below.
         const poster = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.webp` });
@@ -680,16 +680,7 @@
   "@config":"./home.config.js"
 }}</script>
   <script>
-    // Page view only: fetch its own modules ahead of the 3D engine (after the import map, which must come first).
-    if (document.documentElement.classList.contains('pv-boot')) {
-      for (const href of ['site/pv/start.js', 'site/page.js', 'site/pv/build.js', 'site/pv/data.js', 'site/pv/fx.js',
-        'site/pv/scroll.js', 'site/pv/hero.js', 'site/pv/sections.js', 'site/pv/embers.js', 'engine/config.js',
-        'home.config.js', 'engine/world/pixel-text.js']) {
-        const l = Object.assign(document.createElement('link'), { rel: 'modulepreload', href });
-        l.setAttribute('fetchpriority', 'high');
-        document.head.append(l);
-      }
-    } else {
+    if (!document.documentElement.classList.contains('pv-boot')) {
       // 3D world: fetch the engine as early as the parser would have found it.
       for (const href of ['engine/main.js', 'site/site.js']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
     }
@@ -738,6 +729,72 @@
         </div>
       </div>
     </section>
+
+    <!-- Render the landing page and both links before the page modules arrive.
+         The template keeps the artwork out of the 3D world's network requests. -->
+    <template id="pvTemplate">
+      <div id="pv">
+        <main class="pv-main" id="pvMain">
+          <section class="pv-hero" id="top" data-sect="top" aria-labelledby="pvTitle">
+            <div class="pv-hero-bg" aria-hidden="true">
+              <div class="pv-hero-media"></div>
+              <div class="pv-hero-shade"></div>
+            </div>
+            <div class="pv-hero-inner">
+              <p class="pv-eyebrow pv-intro"><img class="pv-eyebrow-icon" src="assets/favicon.png" alt="" width="16" height="16"><span data-scramble></span></p>
+              <h1 class="pv-wordmark pv-intro" id="pvTitle">
+                <span class="sr">PeakHacks</span>
+                <img class="pv-wordmark-img" src="assets/hero-title.webp" alt="" width="1200" height="400"
+                  decoding="async" fetchpriority="high" onload="this.parentElement.classList.add('has-art')">
+                <!-- The nine stone faces follow the original artwork, including the counters in P and A. -->
+                <svg class="pv-letters" viewBox="0 0 1480 493" aria-hidden="true" fill-rule="evenodd">
+                  <defs>
+                    <linearGradient id="pvStone" x2="0" y2="1">
+                      <stop stop-color="#f9fcff"/>
+                      <stop offset=".12" stop-color="#d7d2d4"/>
+                      <stop offset=".7" stop-color="#c8b9ba"/>
+                      <stop offset="1" stop-color="#90a3b5"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M99 336 149 189H267L251 269H228L224 282H169L152 336ZM176 249H211L220 210H186Z"/>
+                  <path d="M275 336 265 309 290 211 310 199 393 194 390 225H327L322 250H374L369 277H314L309 302H372L367 336Z"/>
+                  <path d="M388 338 421 226H432L439 193H510L519 338H473L475 294H442L434 338ZM450 272H476L472 225H462Z"/>
+                  <path d="M537 338 552 190H596L593 236H608V221H620V208H631V190H656L653 236H640V251H625V266H639V282H655V303H671V338H625V318H613V298H602V281H587L585 338Z"/>
+                  <path d="M695 339 698 185H742V245H776V187H817L821 336H777V278H742V339Z"/>
+                  <path d="M838 339 859 199H935L973 339H926L920 298H886V339ZM888 274H915L905 226H893Z"/>
+                  <path d="M995 339 980 219 1001 205H1079L1084 230H1024L1036 307H1101L1106 339Z"/>
+                  <path d="M1132 341 1109 202H1151L1160 248H1173V233H1184V218H1194L1191 204H1227L1234 228H1221V246H1206V259H1193V275H1218L1223 293H1238L1243 310H1256L1266 342H1221L1214 325H1202L1197 307H1182L1177 289H1166L1178 341Z"/>
+                  <path d="M1290 342 1280 310H1347L1339 283H1302L1299 268H1266L1249 209H1269L1265 196H1353L1360 225H1299L1306 251H1357L1362 268H1380L1397 342Z"/>
+                </svg>
+              </h1>
+              <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts"></div>
+              <div class="pv-hero-cta pv-intro">
+                <div class="pv-devfolio-wrap">
+                  <a class="pv-devfolio-fallback" href="https://peakhacks-2027.devfolio.co/" target="_blank" rel="noopener"><svg viewBox="0 0 115.46 123.46" fill="#fff" width="18" height="19" aria-hidden="true"><path d="M115.46 68a55.43 55.43 0 0 1-50.85 55.11S28.12 124 16 123a12.6 12.6 0 0 1-10.09-7.5 15.85 15.85 0 0 0 5.36 1.5c4 .34 10.72.51 20.13.51 13.82 0 28.84-.38 29-.38h.26a60.14 60.14 0 0 0 54.72-52.47c.05 1.05.08 2.18.08 3.34z"/><path d="M110.93 55.87A55.43 55.43 0 0 1 60.08 111s-36.48.92-48.58-.12C5 110.29.15 104.22 0 97.52l.2-83.84C.38 7 5.26.94 11.76.41c12.11-1 48.59.12 48.59.12a55.41 55.41 0 0 1 50.58 55.34z"/></svg><span>Apply with Devfolio</span></a>
+                  <div class="apply-button" data-hackathon-slug="peakhacks-2027" data-button-theme="light" style="height: 44px; width: 312px"></div>
+                </div>
+                <a class="pv-btn pv-btn-ghost" href="?3d" data-3d><span>Explore our world</span><svg class="pv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg></a>
+              </div>
+            </div>
+            <a class="pv-cue" href="#about" data-to="about" aria-label="Scroll to About"><span class="pv-mouse"><i></i></span><span>Scroll to explore</span></a>
+          </section>
+        </main>
+      </div>
+    </template>
+    <script>
+      if (document.documentElement.classList.contains('pv-boot')) {
+        document.body.classList.add('plain', 'pv-on');
+        const landing = document.getElementById('pvTemplate').content.cloneNode(true);
+        landing.querySelector('.pv-eyebrow span').textContent = document.querySelector('#hero .hero-eyebrow').textContent;
+        document.getElementById('appShift').prepend(landing);
+        // Let the blocking stylesheets finish before sharing bandwidth with page modules.
+        for (const href of ['site/page.js', 'site/pv/build.js', 'site/pv/data.js', 'site/pv/fx.js',
+          'site/pv/scroll.js', 'site/pv/hero.js', 'site/pv/sections.js', 'site/pv/embers.js', 'engine/config.js',
+          'home.config.js', 'site/register.js', 'site/achievement.js', 'site/pv/contact-fx.js']) {
+          document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
+        }
+      }
+    </script>
 
     <div id="siteTags"></div>
     <div id="siteHint" role="status" hidden><span></span><button type="button" aria-label="Got it">×</button></div>
@@ -1326,22 +1383,23 @@
       });
     })();
   </script>
-  <script type="module" src="site/pv/start.js" async></script>
-  <!-- The 3D engine and its website layer load only for ?3d.
-     The default 2D page view runs from site/pv/start.js alone, so phones skip about 60 engine files. -->
   <script type="module">
-    if (!document.documentElement.classList.contains('pv-boot')) {
+    if (document.documentElement.classList.contains('pv-boot')) {
+      document.getElementById('loading')?.remove();
+      try {
+        const { initPageView } = await import('./site/page.js');
+        initPageView();
+      } catch (err) {
+        // Keep the hero links and expose the original cards if a module fails.
+        console.error('Page view:', err);
+        document.body.classList.add('pv-fallback');
+        document.querySelector('.pv-cue').href = '#welcome';
+        const apply = document.querySelector('.pv-devfolio-fallback');
+        document.querySelector('#register form')?.replaceWith(apply.cloneNode(true));
+      }
+    } else if (location.protocol !== 'file:') {
       try { await import('./engine/main.js'); } catch (err) { console.error('3D engine failed to load:', err); }
       await import('./site/site.js');
-    }
-  </script>
-  <script>
-    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname.endsWith('.localhost')) {
-      const s = document.createElement('script');
-      s.defer = true;
-      s.async = true;
-      s.src = 'https://apply.devfolio.co/v2/sdk.js';
-      document.body.appendChild(s);
     }
   </script>
 </body>

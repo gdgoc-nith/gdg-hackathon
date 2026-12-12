@@ -88,8 +88,7 @@ function read() {
     travel: $$('#venue .travel-item').map(t => ({ title: noEmoji(txt(t.querySelector('h3'))), text: txt(t.querySelector('p')) })),
   };
   return {
-    eyebrow: txt($('.hero-eyebrow', hero)), tag: txt($('.hero-tag', hero)), facts,
-    starts: hero?.dataset.starts || '', ends: hero?.dataset.ends || '',
+    facts,
     schedule, prizes, pool, swag, sponsors, tracks, roles, stats, welcome, venue,
   };
 }
@@ -103,38 +102,6 @@ const head = (n, label, title, sub = '', cls = '') => `
 
 const slot = (name, pose, face = 'front', extra = '') =>
   `<div class="pv-slot pv-slot-${name}" data-slot="${name}" data-pose="${pose}" data-face="${face}" ${extra} aria-hidden="true"><i class="pv-slot-glow"></i></div>`;
-
-const DEVFOLIO_PORTAL_URL = 'https://peakhacks-2027.devfolio.co/';
-const DEVFOLIO_MARK_WHITE = '<svg viewBox="0 0 115.46 123.46" fill="#fff" width="18" height="19" aria-hidden="true"><path d="M115.46 68a55.43 55.43 0 0 1-50.85 55.11S28.12 124 16 123a12.6 12.6 0 0 1-10.09-7.5 15.85 15.85 0 0 0 5.36 1.5c4 .34 10.72.51 20.13.51 13.82 0 28.84-.38 29-.38h.26a60.14 60.14 0 0 0 54.72-52.47c.05 1.05.08 2.18.08 3.34z"/><path d="M110.93 55.87A55.43 55.43 0 0 1 60.08 111s-36.48.92-48.58-.12C5 110.29.15 104.22 0 97.52l.2-83.84C.38 7 5.26.94 11.76.41c12.11-1 48.59.12 48.59.12a55.41 55.41 0 0 1 50.58 55.34z"/></svg>';
-
-function devfolioButtonHTML() {
-  return `
-        <div class="pv-devfolio-wrap">
-          <a class="pv-devfolio-fallback" href="${DEVFOLIO_PORTAL_URL}" target="_blank" rel="noopener">${DEVFOLIO_MARK_WHITE}<span>Apply with Devfolio</span></a>
-          <div class="apply-button" data-hackathon-slug="peakhacks-2027" data-button-theme="light" style="height: 44px; width: 312px"></div>
-        </div>`;
-}
-
-function heroHTML(c) {
-  const cubeIcon = '<svg class="pv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>';
-  return `
-  <section class="pv-hero" id="top" data-sect="top" aria-labelledby="pvTitle">
-    <div class="pv-hero-bg" aria-hidden="true">
-      <div class="pv-hero-media"><video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video></div>
-      <div class="pv-hero-shade"></div>
-    </div>
-    <div class="pv-hero-inner">
-      <p class="pv-eyebrow pv-intro"><img class="pv-eyebrow-icon" src="assets/favicon.png" alt="" width="16" height="16"><span data-scramble>${esc(c.eyebrow || 'GDG on Campus · NIT Hamirpur presents')}</span></p>
-      <h1 class="pv-wordmark pv-intro" id="pvTitle"><span class="sr">PeakHacks</span><img class="pv-wordmark-img" src="assets/hero-title.webp" alt="" width="1480" height="493" decoding="async" fetchpriority="high" aria-hidden="true"></h1>
-      <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts" data-starts="${esc(c.starts)}" data-ends="${esc(c.ends)}"></div>
-      <div class="pv-hero-cta pv-intro">
-        ${devfolioButtonHTML()}
-        <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d><span>Explore our world</span>${cubeIcon}</a>
-      </div>
-    </div>
-    <a class="pv-cue" href="#about" data-to="about" aria-label="Scroll to About"><span class="pv-mouse"><i></i></span><span>Scroll to explore</span></a>
-  </section>`;
-}
 
 function aboutHTML(c) {
   const [lead = '', body = ''] = c.welcome;
@@ -243,12 +210,12 @@ function partnersHTML(c) {
         <article class="pv-card pv-devfolio-banner" data-r="up" data-tilt aria-label="Devfolio Ridge Sponsor">
           <div class="pv-devfolio-top">
             <span class="pv-devfolio-tier">
-              <img class="pv-devfolio-emblem" src="assets/devfolio-icon.svg" alt="" width="20" height="22" decoding="async" aria-hidden="true">
+              <img class="pv-devfolio-emblem" loading="lazy" src="assets/devfolio-icon.svg" alt="" width="20" height="22" decoding="async" aria-hidden="true">
               <span>Ridge Sponsor</span>
             </span>
           </div>
           <a class="pv-devfolio-plate" href="https://devfolio.co" target="_blank" rel="noopener" aria-label="Visit Devfolio website">
-            <img class="pv-devfolio-lockup" src="assets/devfolio-logo.svg" alt="DEVFOLIO LOGO" width="621" height="129" decoding="async">
+            <img class="pv-devfolio-lockup" loading="lazy" src="assets/devfolio-logo.svg" alt="DEVFOLIO LOGO" width="621" height="129" decoding="async">
           </a>
           <p class="pv-devfolio-copy">
             At the forefront of the hacker movement — helping organizers host community hackathons and enabling a thriving developer ecosystem.
@@ -872,7 +839,7 @@ function voidHTML() {
         <p class="pv-kicker"><span>∞</span><i></i>The way in</p>
         <h2 class="pv-h">See you inside PeakHacks</h2>
         <div class="pv-hero-cta">
-          ${devfolioButtonHTML()}
+          <div class="pv-devfolio-wrap"></div>
           <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d><span>Explore our world</span><b aria-hidden="true">◈</b></a>
         </div>
       </div>
@@ -923,12 +890,21 @@ function barHTML() {
 
 export function build({ mail = '' } = {}) {
   const c = read();
-  const root = document.createElement('div');
-  root.id = 'pv';
-  root.innerHTML = barHTML() + `<main class="pv-main" id="pvMain">` +
-    heroHTML(c) + aboutHTML(c) + timelineHTML(c) + partnersHTML(c) + awardsHTML(c) +
-    crewHTML(c) + pastHTML() + legacyHTML() + questsHTML(c) + numbersHTML(c) + contactHTML(c) + `</main>` + voidHTML();
-  ($('#appShift') || document.body).prepend(root);
+  // The landing page already painted the hero. Use the same template on 3D fallback.
+  const template = $('#pvTemplate');
+  const root = $('#pv') || template.content.firstElementChild.cloneNode(true);
+  const main = $('#pvMain', root);
+  root.insertAdjacentHTML('afterbegin', barHTML());
+  main.insertAdjacentHTML('beforeend', aboutHTML(c) + timelineHTML(c) + partnersHTML(c) + awardsHTML(c) +
+    crewHTML(c) + pastHTML() + legacyHTML() + questsHTML(c) + numbersHTML(c) + contactHTML(c));
+  root.insertAdjacentHTML('beforeend', voidHTML());
+  $('.pv-hero [data-3d]', root).href = threeDHref();
+  $('.pv-eyebrow span', root).textContent = txt($('#hero .hero-eyebrow'));
+  const apply = $('.pv-devfolio-wrap', template.content);
+  $('.pv-void .pv-devfolio-wrap', root).replaceWith(apply.cloneNode(true));
+  const portalUrl = $('a', apply).href;
+  const mark = $('svg', apply).outerHTML;
+  if (!root.isConnected) ($('#appShift') || document.body).prepend(root);
 
   // Number the timeline cards.
   $$('.pv-tl-item .pv-num', root).forEach((el, i) => { el.textContent = pad(i + 1) + '.'; });
@@ -937,12 +913,12 @@ export function build({ mail = '' } = {}) {
   const form = $('#register form.signup');
   if (form) {
     const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.innerHTML = `${DEVFOLIO_MARK_WHITE}<span>Apply with Devfolio</span><b aria-hidden="true">↗</b>`;
+    if (submitBtn) submitBtn.innerHTML = `${mark}<span>Apply with Devfolio</span><b aria-hidden="true">↗</b>`;
     const foot = form.querySelector('.mailbox-foot');
     if (foot && !foot.querySelector('.pv-devfolio-direct')) {
       const note = document.createElement('p');
       note.className = 'pv-devfolio-note';
-      note.innerHTML = `Registrations run on Devfolio · <a class="pv-devfolio-direct" href="${DEVFOLIO_PORTAL_URL}" target="_blank" rel="noopener">Open portal directly ↗</a>`;
+      note.innerHTML = `Registrations run on Devfolio · <a class="pv-devfolio-direct" href="${portalUrl}" target="_blank" rel="noopener">Open portal directly ↗</a>`;
       foot.after(note);
     }
     $('#pvPanelReg', root).append(form);
@@ -982,6 +958,12 @@ function initDevfolioFallback(root) {
       tryReveal();
     }
   });
+
+  // Both buttons and the message listener must exist before the SDK runs.
+  const sdk = document.createElement('script');
+  sdk.async = true;
+  sdk.src = 'https://apply.devfolio.co/v2/sdk.js';
+  document.body.append(sdk);
 
   if (!isLocal) {
     fetch('https://api.devfolio.co/api/hackathons/peakhacks-2027', { mode: 'cors' })

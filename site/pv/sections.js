@@ -5,7 +5,6 @@ import { track, onFrame, onRead, state, reduced, goTo, measure } from './scroll.
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initContactFx } from './contact-fx.js';
-import { initEndDimensionScene } from './end/EndDimensionScene.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -672,14 +671,19 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   const over = $('.pv-void-over', sec);
   let endScene = null, want = false, shown = false, pendingP = 0;
 
-  // Lazy-mount the Three.js End Dimension renderer once visitor nears #contact / #void.
-  const io = new IntersectionObserver(entries => {
-    if (!entries[0]?.isIntersecting || endScene) return;
+  // Keep the entire Three.js graph out of the landing page's startup path.
+  const io = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
     io.disconnect();
-    endScene = initEndDimensionScene(sec, { skinUrl: skin });
-    if (endScene) {
-      endScene.setProgress(pendingP);
-      if (window.__pv) window.__pv.endScene = endScene;
+    try {
+      const { initEndDimensionScene } = await import('./end/EndDimensionScene.js');
+      endScene = initEndDimensionScene(sec, { skinUrl: skin });
+      if (endScene) {
+        endScene.setProgress(pendingP);
+        (window.__pv ??= {}).endScene = endScene;
+      }
+    } catch (err) {
+      console.warn('End Dimension unavailable:', err);
     }
   }, { rootMargin: '1200px 0px' });
   io.observe(sec);
@@ -775,7 +779,10 @@ function drift(root) {
 // Looping decorations pause while their section is off screen (.pv-off in pv.css).
 function pauseOffscreen(root) {
   const io = new IntersectionObserver(entries => {
-    for (const e of entries) e.target.classList.toggle('pv-off', !e.isIntersecting);
+    for (const e of entries) {
+      e.target.classList.toggle('pv-off', !e.isIntersecting);
+      if (e.isIntersecting) e.target.classList.add('pv-near');
+    }
   }, { rootMargin: '60% 0px' });
   for (const el of root.querySelectorAll('[data-sect]')) io.observe(el);
 }

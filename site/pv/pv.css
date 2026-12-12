@@ -1,6 +1,5 @@
-/* Page view: a dark, Nether-themed single-page site (site/pv/*.js builds #pv).
-   Everything is scoped to body.pv-on, which page.js sets once #pv is built;
-   the 3D view never has it. Motion is skipped for prefers-reduced-motion. */
+/* Page view. The landing template renders first, then site/pv/ builds the
+   other sections. The 3D world never sets body.pv-on. */
 
 body.pv-on {
   --bg: #181b17;
@@ -37,105 +36,26 @@ body.pv-on {
 }
 
 html.pv-page {
-  background: #181b17;
+  background: #091524;
   scroll-padding-top: 80px;
 }
 
-/* Loading screen (?plain): the hero poster, dimmed, with "Entering PeakHacks", a progress bar and
-   a percentage (--pct on <html>, set by site/page.js). It stays until body.pv-ready, then fades out and is
-   removed (body.pv-done), so the page appears fully rendered. */
 html.pv-boot,
 html.pv-boot body {
-  background: #181b17;
-}
-
-html.pv-loading {
-  overflow: hidden;
+  background: #091524;
 }
 
 html.pv-boot body:not(.pv-on) :is(#siteBar, #hero, #pages, #loading, #world, #hud, #startupNotice, #agentChat) {
   display: none !important;
 }
 
-html.pv-boot body:not(.pv-done)::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  transition: opacity .32s ease;
-  background:
-    radial-gradient(ellipse 58% 46% at 50% 52%, rgba(7, 14, 24, .82), rgba(7, 14, 24, .46) 62%, rgba(7, 14, 24, .28) 82%),
-    linear-gradient(180deg, rgba(6, 12, 22, .72) 0, transparent 20%, transparent 62%, rgba(10, 17, 29, .78) 86%, #181b17 100%),
-    #08101c url("../../assets/hero-bg.webp") center 42% / cover no-repeat;
-}
-
-/* Progress bar: a dim track with a glowing emerald fill that grows with --pct. */
-html.pv-boot body:not(.pv-done)::after {
-  content: "";
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  z-index: 1001;
-  width: 200px;
-  height: 4px;
-  margin-left: -100px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #10b981, #6ee7b7) 0 0 / calc(var(--pct, 10) * 1%) 100% no-repeat, rgba(167, 243, 208, .14);
-  box-shadow: 0 0 12px rgba(16, 185, 129, .35);
-  transition: opacity .25s ease, background-size .45s ease;
-}
-
-html.pv-boot body:not(.pv-done) #appShift::before {
-  content: "Entering PeakHacks";
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: calc(50% - 46px);
-  z-index: 1001;
-  text-align: center;
-  font: 600 13px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: #d1fae5;
-  transition: opacity .25s ease;
-}
-
-html.pv-boot body:not(.pv-done) #appShift::after {
-  counter-reset: pct var(--pct, 10);
-  content: counter(pct) "%";
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: calc(50% + 22px);
-  z-index: 1001;
-  text-align: center;
-  font: 700 14px/1 "JetBrains Mono", ui-monospace, monospace;
-  color: #6ee7b7;
-  transition: opacity .25s ease;
-}
-
-body.pv-ready::before,
-body.pv-ready::after,
-body.pv-ready #appShift::before,
-body.pv-ready #appShift::after {
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-aspect-ratio: 4/5) {
-  html.pv-boot body:not(.pv-done)::before {
-    background-image: radial-gradient(ellipse 58% 46% at 50% 52%, rgba(7, 14, 24, .82), rgba(7, 14, 24, .46) 62%, rgba(7, 14, 24, .28) 82%), linear-gradient(180deg, rgba(6, 12, 22, .72) 0, transparent 20%, transparent 62%, rgba(10, 17, 29, .78) 86%, #181b17 100%), url("../../assets/hero-mobile.webp");
-    background-position: center 40%;
-  }
+body.pv-on.pv-fallback #pages {
+  display: block !important;
+  color: #20252b;
 }
 
 html.pv-lock {
   overflow: hidden;
-}
-
-body.pv-done::before,
-body.pv-done::after {
-  content: none;
 }
 
 /* The 3D view's layers stay in the DOM but are not part of the page view. */
@@ -254,11 +174,32 @@ body.pv-on [data-to] {
 }
 
 /* ---------- Section atmospheres & smooth biome blends ---------- */
+/* Cool tones are local to the landing area. Fade back to the timeline's warm palette. */
+.pv-hero,
+.pv-about {
+  color: var(--text);
+  --soul: #98c8ca;
+  --lava: #81accc;
+  --text: #e5eef4;
+  --muted: #b1c6d2;
+  --line: rgba(141, 192, 207, .2);
+  --card: rgba(15, 35, 51, .8);
+}
+
 .pv-about {
   background:
-    radial-gradient(62% 52% at 18% 46%, rgba(69, 109, 56, .18), transparent 72%),
-    radial-gradient(50% 48% at 78% 58%, rgba(214, 189, 134, .09), transparent 72%),
-    linear-gradient(180deg, transparent 0%, rgba(28, 36, 24, .55) 22%, rgba(26, 33, 22, .52) 78%, transparent 100%);
+    radial-gradient(58% 66% at 22% 48%, rgba(31, 102, 106, .27), transparent 75%),
+    radial-gradient(56% 54% at 82% 33%, rgba(53, 89, 151, .19), transparent 78%),
+    linear-gradient(180deg, transparent, #0a1929 180px, #0b1c29 72%, transparent);
+}
+
+.pv-about .pv-h {
+  filter: drop-shadow(0 2px 0 #132c40);
+}
+
+.pv-about .pv-h:not([data-split-done]),
+.pv-about .pv-h .pv-ch {
+  background-image: linear-gradient(#e8f2f8 0 70%, #bed6e0 70%);
 }
 
 .pv-timeline {
@@ -757,11 +698,11 @@ body.pv-on [data-split].in .pv-ch {
   padding: 0 10px 0 16px;
   transform: translate3d(-50%, 0, 0);
   background: rgba(9, 16, 26, .82);
-  border: 1px solid rgba(52, 211, 153, .36);
+  border: 1px solid rgba(92, 174, 182, .36);
   border-radius: 14px;
   backdrop-filter: blur(18px) saturate(1.35);
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
-  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .14), 0 16px 38px -18px rgba(0, 0, 0, .92), 0 0 26px -10px rgba(16, 185, 129, .42);
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .14), 0 16px 38px -18px rgba(0, 0, 0, .92), 0 0 26px -10px rgba(56, 140, 153, .42);
   transition: transform .5s var(--ease), background-color .4s, border-color .4s, box-shadow .4s;
   animation: pv-bar-in 1s .2s var(--ease) both;
 }
@@ -775,8 +716,8 @@ body.pv-on [data-split].in .pv-ch {
 
 .pv-bar.is-top {
   background: rgba(8, 15, 25, .64);
-  border-color: rgba(52, 211, 153, .32);
-  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 0 28px -10px rgba(16, 185, 129, .38);
+  border-color: rgba(92, 174, 182, .32);
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 0 28px -10px rgba(56, 140, 153, .38);
 }
 
 .pv-bar.is-hidden {
@@ -842,7 +783,7 @@ body.pv-on [data-split].in .pv-ch {
 .pv-nav a:hover .pv-nav-ico,
 .pv-nav a[aria-current="true"] .pv-nav-ico {
   opacity: 1;
-  color: #6ee7b7;
+  color: #86d1c8;
 }
 
 .pv-nav-ink {
@@ -854,8 +795,8 @@ body.pv-on [data-split].in .pv-ch {
   border-radius: 2px;
   opacity: 0;
   transform-origin: left;
-  background: linear-gradient(90deg, #34d399, #6ee7b7);
-  box-shadow: 0 0 12px rgba(52, 211, 153, .75);
+  background: linear-gradient(90deg, #609abb, #86d1c8);
+  box-shadow: 0 0 12px rgba(92, 174, 182, .75);
   transition: transform .5s var(--ease), opacity .3s;
 }
 
@@ -867,13 +808,19 @@ body.pv-on [data-split].in .pv-ch {
   flex: none;
 }
 
+.pv-bar-end .pv-btn-fire {
+  background: linear-gradient(120deg, #19677c, #137468);
+  border-color: rgba(136, 211, 204, .48);
+  box-shadow: inset 0 1px rgba(201, 246, 244, .19), 0 5px 18px -7px rgba(37, 152, 159, .42);
+}
+
 .pv-burger {
   display: none;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(52, 211, 153, .36);
+  border: 1px solid rgba(92, 174, 182, .36);
   border-radius: 10px;
-  background: rgba(16, 185, 129, .08);
+  background: rgba(56, 140, 153, .08);
   position: relative;
 }
 
@@ -920,8 +867,8 @@ body.pv-on [data-split].in .pv-ch {
   height: 100%;
   transform-origin: left;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #10b981, #6ee7b7);
-  box-shadow: 0 0 10px rgba(52, 211, 153, .7);
+  background: linear-gradient(90deg, #538baa, #86d1c8);
+  box-shadow: 0 0 10px rgba(92, 174, 182, .7);
   transition: background .4s, box-shadow .4s;
 }
 
@@ -1191,6 +1138,15 @@ body.pv-in-void .pv-progress i {
 
 /* Extend the masked hero backdrop softly below the fold so hero-bg dissolves
    into the page backdrop with zero hard seam when scrolling on any screen. */
+.pv-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -200px;
+  z-index: -2;
+  pointer-events: none;
+  background: #091524;
+}
+
 .pv-hero-bg {
   position: absolute;
   top: 0;
@@ -1211,10 +1167,6 @@ body.pv-in-void .pv-progress i {
   transform-origin: 50% 38%;
   will-change: transform;
   background: #08101c url("../../assets/hero-bg.webp") center 42% / cover no-repeat;
-}
-
-.pv-hero-media video {
-  display: none;
 }
 
 /* hero.js fades this in gently as the page scrolls away. */
@@ -1283,24 +1235,68 @@ body.pv-in-void .pv-progress i {
 }
 
 .pv-wordmark {
-  margin: clamp(10px, 2vh, 18px) 0 clamp(14px, 2.6vh, 24px);
-  line-height: 0;
   position: relative;
   isolation: isolate;
-}
-
-.pv-wordmark canvas,
-.pv-wordmark-img {
   width: min(740px, 82vw);
-  height: auto;
-  display: block;
-  margin: 0 auto;
-  filter: drop-shadow(0 0 26px rgba(16, 185, 129, .38)) drop-shadow(0 14px 24px rgba(4, 9, 18, .88));
+  aspect-ratio: 3;
+  margin: clamp(10px, 2vh, 18px) auto clamp(14px, 2.6vh, 24px);
 }
 
-.pv-wordmark canvas {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+.pv-wordmark-img,
+.pv-letters {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pv-wordmark-img {
+  opacity: 0;
+  filter: drop-shadow(0 0 24px rgba(57, 159, 160, .28)) drop-shadow(0 14px 24px rgba(4, 9, 18, .88));
+}
+
+.has-art .pv-wordmark-img {
+  opacity: 1;
+}
+
+/* Paint the same silhouettes while the detailed texture is in flight. */
+.pv-wordmark:not(.has-art) .pv-letters {
+  filter: drop-shadow(0 3px #22374b) drop-shadow(0 5px #132239) drop-shadow(0 2px #478c94);
+}
+
+.pv-wordmark:not(.has-art) path {
+  fill: url(#pvStone);
+  stroke: #1b273c;
+  stroke-width: 3;
+  opacity: 1;
+}
+
+/* Only the stone catches the light. Leave the snow, mountain and shadows still. */
+.pv-letters path {
+  fill: #d8fcff;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-art .pv-letters path {
+    animation: pv-glint 6.8s ease-in-out infinite;
+    animation-delay: calc(.55s + var(--letter, 0) * 95ms);
+  }
+
+  .pv-letters path:nth-of-type(2) { --letter: 1; }
+  .pv-letters path:nth-of-type(3) { --letter: 2; }
+  .pv-letters path:nth-of-type(4) { --letter: 3; }
+  .pv-letters path:nth-of-type(5) { --letter: 4; }
+  .pv-letters path:nth-of-type(6) { --letter: 5; }
+  .pv-letters path:nth-of-type(7) { --letter: 6; }
+  .pv-letters path:nth-of-type(8) { --letter: 7; }
+  .pv-letters path:nth-of-type(9) { --letter: 8; }
+}
+
+@keyframes pv-glint {
+  0%, 9%, 100% { opacity: 0; }
+  4% { opacity: .4; }
 }
 
 .pv-wordmark::before {
@@ -1330,6 +1326,10 @@ body.pv-in-void .pv-progress i {
   justify-content: center;
   gap: 12px;
   margin: 0 0 28px;
+}
+
+.pv-count:empty {
+  min-height: 74px;
 }
 
 .pv-unit {
@@ -1519,31 +1519,27 @@ body.pv-in-void .pv-progress i {
 }
 
 /* Hero intro: pieces rise in, one after another. */
-.pv-intro {
-  opacity: 0;
-}
-
-.pv-hero.is-ready .pv-intro {
+.pv-hero .pv-intro {
   animation: pv-up .55s var(--ease) both;
 }
 
-.pv-hero.is-ready .pv-eyebrow {
+.pv-hero .pv-eyebrow {
   animation-delay: .06s;
 }
 
-.pv-hero.is-ready .pv-wordmark {
+.pv-hero .pv-wordmark {
   animation-delay: .12s;
 }
 
-.pv-hero.is-ready .pv-count {
+.pv-hero .pv-count {
   animation-delay: .2s;
 }
 
-.pv-hero.is-ready .pv-hero-cta {
+.pv-hero .pv-hero-cta {
   animation-delay: .28s;
 }
 
-.pv-hero.is-ready .pv-cue {
+.pv-hero .pv-cue {
   animation: pv-fade .6s .65s both;
 }
 
@@ -1599,7 +1595,7 @@ body.pv-in-void .pv-progress i {
   aspect-ratio: 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(16, 185, 129, .24), rgba(56, 189, 248, .08) 52%, transparent 72%);
+  background: radial-gradient(closest-side, rgba(57, 157, 151, .19), rgba(61, 126, 176, .09) 52%, transparent 72%);
 }
 
 .pv-lead {
@@ -3553,7 +3549,7 @@ body.pv-in-void .pv-progress i {
   isolation: isolate;
 }
 
-.pv-past-bg {
+.pv-past.pv-near .pv-past-bg {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -3579,7 +3575,7 @@ body.pv-in-void .pv-progress i {
 }
 
 @media (max-aspect-ratio: 4/5), (max-width: 760px) {
-  .pv-past-bg {
+  .pv-past.pv-near .pv-past-bg {
     background-image: url("../../assets/echoes-mobile.png");
     background-image: image-set(url("../../assets/echoes-mobile.webp") type("image/webp"), url("../../assets/echoes-mobile.png") type("image/png"));
     background-position: center 46%;
@@ -5258,7 +5254,11 @@ body.pv-in-void .pv-progress i {
   justify-content: flex-start;
   align-items: center;
   padding-top: calc(var(--bar) + 4vh);
-  background: #04020a url("../../assets/end-nebula-bg.jpg") center / cover no-repeat;
+  background: #04020a center / cover no-repeat;
+}
+
+.pv-void.pv-near .pv-void-stage {
+  background-image: url("../../assets/end-nebula-bg.jpg");
 }
 
 .pv-end-canvas {
@@ -6697,15 +6697,17 @@ body.pv-in-void .pv-progress i {
     padding: 7px 12px;
   }
 
-  .pv-wordmark canvas,
-  .pv-wordmark-img {
+  .pv-wordmark {
     width: min(92vw, 480px);
+    max-width: 100%;
   }
 
   .pv-count {
     gap: 8px;
     margin-bottom: 22px;
   }
+
+  .pv-count:empty { min-height: 60px; }
 
   .pv-unit {
     width: auto;
@@ -7342,7 +7344,7 @@ body.pv-in-void .pv-progress i {
     height: auto;
   }
 
-  .pv-wordmark canvas {
+  .pv-wordmark {
     width: min(560px, 70vw);
   }
 
@@ -7651,7 +7653,7 @@ html.pv-lite .pv-faq details {
 }
 
 html.pv-lite .pv-bar {
-  background: rgba(31, 35, 29, .96);
+  background: rgba(10, 24, 38, .96);
 }
 
 html.pv-lite body.pv-in-contact .pv-bar {
