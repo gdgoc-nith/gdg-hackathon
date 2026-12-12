@@ -337,10 +337,181 @@ function buildLootItems(names) {
   });
 }
 
+const SPECIAL_BIOME = {
+  emerald: 'overworld',
+  amethyst: 'sift',
+  redstone: 'nether',
+  lapis: 'sulfur',
+};
+
+const BIOME_TOPPERS = {
+  // End Dimension: obsidian spires, glowing magenta End Crystal, dragon wings & chorus sprigs
+  end: `<svg class="pv-biome-svg" viewBox="0 0 160 40" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Obsidian end-towers -->
+    <rect x="8" y="12" width="14" height="28" fill="#180d29"/><rect x="10" y="14" width="4" height="12" fill="#2e194d"/>
+    <rect x="12" y="8" width="6" height="4" fill="#a855f7"/><rect x="14" y="6" width="2" height="2" fill="#f5d0fe"/>
+    <rect x="138" y="12" width="14" height="28" fill="#180d29"/><rect x="140" y="14" width="4" height="12" fill="#2e194d"/>
+    <rect x="142" y="8" width="6" height="4" fill="#a855f7"/><rect x="144" y="6" width="2" height="2" fill="#f5d0fe"/>
+    <!-- Chorus stalks -->
+    <rect x="30" y="24" width="3" height="16" fill="#7e22ce"/><rect x="26" y="26" width="4" height="3" fill="#a855f7"/>
+    <rect x="30" y="20" width="5" height="4" fill="#e879f9"/>
+    <rect x="127" y="24" width="3" height="16" fill="#7e22ce"/><rect x="130" y="26" width="4" height="3" fill="#a855f7"/>
+    <rect x="125" y="20" width="5" height="4" fill="#e879f9"/>
+    <!-- Dragon wing crown & floating End Crystal -->
+    <rect x="46" y="18" width="14" height="4" fill="#1f1235"/><rect x="42" y="14" width="8" height="4" fill="#2d1a4b"/>
+    <rect x="58" y="22" width="10" height="18" fill="#180e29"/>
+    <rect x="100" y="18" width="14" height="4" fill="#1f1235"/><rect x="110" y="14" width="8" height="4" fill="#2d1a4b"/>
+    <rect x="92" y="22" width="10" height="18" fill="#180e29"/>
+    <rect x="68" y="26" width="24" height="14" fill="#251342"/><rect x="72" y="24" width="16" height="2" fill="#9333ea"/>
+    <!-- Central End Crystal -->
+    <g class="pv-biome-pulse">
+      <rect x="76" y="4" width="8" height="2" fill="#f5d0fe"/>
+      <rect x="74" y="6" width="12" height="10" fill="#d946ef"/>
+      <rect x="76" y="8" width="8" height="6" fill="#fdf4ff"/>
+      <rect x="78" y="10" width="4" height="2" fill="#ffffff"/>
+      <rect x="76" y="16" width="8" height="2" fill="#a21caf"/>
+    </g>
+    <!-- Twinkling void motes -->
+    <rect x="52" y="8" width="2" height="2" fill="#e879f9"/><rect x="106" y="7" width="2" height="2" fill="#c084fc"/>
+    <rect x="64" y="12" width="2" height="2" fill="#f5d0fe"/><rect x="94" y="11" width="2" height="2" fill="#f5d0fe"/>
+  </svg>`,
+
+  // Nether Dimension: gilded blackstone bastion battlements, molten lava veins, crimson vines & blaze lanterns
+  nether: `<svg class="pv-biome-svg" viewBox="0 0 160 40" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Gilded blackstone bastions -->
+    <rect x="6" y="14" width="12" height="26" fill="#231618"/><rect x="24" y="18" width="10" height="22" fill="#2c1b1d"/>
+    <rect x="142" y="14" width="12" height="26" fill="#231618"/><rect x="126" y="18" width="10" height="22" fill="#2c1b1d"/>
+    <rect x="8" y="20" width="4" height="4" fill="#f59e0b"/><rect x="148" y="20" width="4" height="4" fill="#f59e0b"/>
+    <rect x="26" y="24" width="4" height="3" fill="#d97706"/><rect x="130" y="24" width="4" height="3" fill="#d97706"/>
+    <!-- Crimson nether vines & glowing shroomlights -->
+    <g class="pv-biome-pulse">
+      <rect x="38" y="24" width="3" height="10" fill="#dc2626"/><rect x="41" y="28" width="2" height="8" fill="#ef4444"/>
+      <rect x="119" y="24" width="3" height="10" fill="#dc2626"/><rect x="117" y="28" width="2" height="8" fill="#ef4444"/>
+      <rect x="18" y="26" width="5" height="6" fill="#fb923c"/><rect x="19" y="27" width="3" height="4" fill="#fef08a"/>
+      <rect x="137" y="26" width="5" height="6" fill="#fb923c"/><rect x="138" y="27" width="3" height="4" fill="#fef08a"/>
+    </g>
+    <!-- Central Nether Crown Gate & Molten Core -->
+    <rect x="52" y="18" width="56" height="22" fill="#1d1112"/>
+    <rect x="54" y="12" width="10" height="6" fill="#3a2122"/><rect x="96" y="12" width="10" height="6" fill="#3a2122"/>
+    <rect x="68" y="8" width="24" height="10" fill="#3a2122"/><rect x="72" y="6" width="16" height="4" fill="#f59e0b"/>
+    <rect x="74" y="14" width="12" height="16" fill="#120808"/>
+    <rect x="76" y="17" width="8" height="11" fill="#ea580c"/><rect x="78" y="19" width="4" height="7" fill="#fde047"/>
+    <rect x="56" y="22" width="6" height="4" fill="#fbbf24"/><rect x="98" y="22" width="6" height="4" fill="#fbbf24"/>
+  </svg>`,
+
+  // Overworld Lush Biome: mossy oak & cobblestone battlements, flowering azalea blossoms, emerald crest & lanterns
+  overworld: `<svg class="pv-biome-svg" viewBox="0 0 160 40" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Lush oak & mossy stone battlements -->
+    <rect x="8" y="18" width="26" height="22" fill="#465144"/><rect x="8" y="16" width="26" height="4" fill="#4f853c"/>
+    <rect x="126" y="18" width="26" height="22" fill="#465144"/><rect x="126" y="16" width="26" height="4" fill="#4f853c"/>
+    <rect x="14" y="12" width="12" height="6" fill="#639e4c"/><rect x="134" y="12" width="12" height="6" fill="#639e4c"/>
+    <!-- Flowering azalea pink blossoms -->
+    <rect x="16" y="14" width="3" height="3" fill="#f472b6"/><rect x="23" y="17" width="3" height="3" fill="#fbcfe8"/>
+    <rect x="136" y="14" width="3" height="3" fill="#f472b6"/><rect x="142" y="17" width="3" height="3" fill="#fbcfe8"/>
+    <!-- Hanging warm Overworld lanterns -->
+    <g class="pv-biome-pulse">
+      <rect x="38" y="20" width="2" height="4" fill="#2d332c"/>
+      <rect x="36" y="24" width="6" height="7" fill="#1f2922"/><rect x="37" y="25" width="4" height="5" fill="#fbbf24"/><rect x="38" y="26" width="2" height="3" fill="#fef3c7"/>
+      <rect x="120" y="20" width="2" height="4" fill="#2d332c"/>
+      <rect x="118" y="24" width="6" height="7" fill="#1f2922"/><rect x="119" y="25" width="4" height="5" fill="#fbbf24"/><rect x="120" y="26" width="2" height="3" fill="#fef3c7"/>
+    </g>
+    <!-- Central Carved Oak & Emerald Crest -->
+    <rect x="52" y="20" width="56" height="20" fill="#5e3c20"/><rect x="54" y="18" width="52" height="3" fill="#845630"/>
+    <rect x="64" y="10" width="32" height="12" fill="#465144"/><rect x="64" y="8" width="32" height="3" fill="#589143"/>
+    <rect x="74" y="11" width="12" height="12" fill="#14532d"/><rect x="76" y="13" width="8" height="8" fill="#22c55e"/>
+    <rect x="78" y="14" width="4" height="4" fill="#86efac"/><rect x="78" y="14" width="2" height="2" fill="#ffffff"/>
+    <!-- Leaf vines -->
+    <rect x="46" y="22" width="4" height="10" fill="#4e803c"/><rect x="110" y="22" width="4" height="10" fill="#4e803c"/>
+  </svg>`,
+
+  // Sulfur Biome: volcanic dark basalt crags, jagged luminous acid-yellow sulfur crystals & rising steam wisps
+  sulfur: `<svg class="pv-biome-svg" viewBox="0 0 160 40" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Volcanic basalt rock ridges -->
+    <rect x="6" y="20" width="20" height="20" fill="#22241d"/><rect x="10" y="14" width="10" height="6" fill="#2f3328"/>
+    <rect x="134" y="20" width="20" height="20" fill="#22241d"/><rect x="140" y="14" width="10" height="6" fill="#2f3328"/>
+    <rect x="34" y="24" width="14" height="16" fill="#2b2e24"/><rect x="112" y="24" width="14" height="16" fill="#2b2e24"/>
+    <!-- Glowing acid-yellow sulfur crystal spires -->
+    <g class="pv-biome-pulse">
+      <rect x="18" y="8" width="4" height="14" fill="#bef264"/><rect x="22" y="12" width="3" height="10" fill="#eab308"/>
+      <rect x="19" y="9" width="2" height="5" fill="#fef9c3"/>
+      <rect x="136" y="8" width="4" height="14" fill="#bef264"/><rect x="133" y="12" width="3" height="10" fill="#eab308"/>
+      <rect x="137" y="9" width="2" height="5" fill="#fef9c3"/>
+      <!-- Central grand sulfur spire & fumarole core -->
+      <rect x="77" y="2" width="6" height="18" fill="#d9f99d"/><rect x="72" y="8" width="5" height="14" fill="#a3e635"/>
+      <rect x="83" y="10" width="5" height="12" fill="#eab308"/><rect x="79" y="4" width="2" height="8" fill="#ffffff"/>
+    </g>
+    <!-- Central basalt crater plinth -->
+    <rect x="56" y="20" width="48" height="20" fill="#1c1e18"/><rect x="62" y="16" width="36" height="6" fill="#2d3126"/>
+    <rect x="66" y="24" width="28" height="4" fill="#a3e635"/><rect x="70" y="24" width="20" height="2" fill="#fef08a"/>
+    <!-- Rising sulfuric mist -->
+    <rect x="44" y="12" width="4" height="4" fill="#d9f99d" opacity=".45"/><rect x="64" y="6" width="3" height="3" fill="#bef264" opacity=".55"/>
+    <rect x="94" y="5" width="3" height="3" fill="#bef264" opacity=".55"/><rect x="112" y="11" width="4" height="4" fill="#d9f99d" opacity=".45"/>
+  </svg>`,
+
+  // The Sift Dimension: Resonant Deepslate & Turquoise Sculk arch, White Veilwillow trees, Singer's Meadow pink flora & golden Ichor shards
+  sift: `<svg class="pv-biome-svg" viewBox="0 0 160 40" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- White-barked Veilwillow trees & Singer's Meadow pink canopies -->
+    <rect x="14" y="20" width="5" height="20" fill="#e2e8f0"/><rect x="16" y="20" width="2" height="20" fill="#94a3b8"/>
+    <rect x="6" y="10" width="22" height="10" fill="#ec4899"/><rect x="10" y="6" width="14" height="5" fill="#f9a8d4"/>
+    <rect x="141" y="20" width="5" height="20" fill="#e2e8f0"/><rect x="143" y="20" width="2" height="20" fill="#94a3b8"/>
+    <rect x="132" y="10" width="22" height="10" fill="#ec4899"/><rect x="136" y="6" width="14" height="5" fill="#f9a8d4"/>
+    <!-- Resonant Deepslate & Soulshale gateway pillars -->
+    <rect x="40" y="16" width="14" height="24" fill="#16252d"/><rect x="44" y="12" width="8" height="4" fill="#233a47"/>
+    <rect x="106" y="16" width="14" height="24" fill="#16252d"/><rect x="108" y="12" width="8" height="4" fill="#233a47"/>
+    <rect x="54" y="22" width="52" height="18" fill="#101c24"/>
+    <!-- Turquoise Sculk & Golden Ichor resonance core -->
+    <g class="pv-biome-pulse">
+      <rect x="44" y="20" width="4" height="6" fill="#2dd4bf"/><rect x="112" y="20" width="4" height="6" fill="#2dd4bf"/>
+      <rect x="74" y="4" width="12" height="14" fill="#0d9488"/><rect x="76" y="6" width="8" height="10" fill="#5eead4"/>
+      <rect x="78" y="8" width="4" height="6" fill="#ffffff"/>
+      <rect x="66" y="24" width="28" height="6" fill="#f59e0b"/><rect x="70" y="25" width="20" height="4" fill="#fde047"/>
+      <rect x="30" y="28" width="4" height="6" fill="#2dd4bf"/><rect x="126" y="28" width="4" height="6" fill="#f59e0b"/>
+    </g>
+  </svg>`,
+};
+
+const BIOME_BASES = {
+  overworld: `<svg class="pv-biome-base-svg" viewBox="0 0 180 18" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="0" y="10" width="180" height="8" fill="#2b302a"/><rect x="0" y="8" width="180" height="3" fill="#4f853c"/>
+    <rect x="10" y="2" width="6" height="6" fill="#1f2328"/><rect x="11" y="3" width="4" height="4" fill="#fbbf24"/>
+    <rect x="26" y="5" width="3" height="3" fill="#f472b6"/><rect x="150" y="5" width="3" height="3" fill="#ef4444"/>
+    <rect x="158" y="3" width="12" height="7" fill="#7c4d26"/><rect x="163" y="5" width="2" height="2" fill="#fde68a"/>
+  </svg>`,
+  end: `<svg class="pv-biome-base-svg" viewBox="0 0 180 18" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="0" y="10" width="180" height="8" fill="#1c1130"/><rect x="0" y="8" width="180" height="3" fill="#a855f7"/>
+    <rect x="10" y="3" width="4" height="5" fill="#d946ef"/><rect x="15" y="5" width="3" height="3" fill="#f5d0fe"/>
+    <rect x="162" y="2" width="4" height="6" fill="#c084fc"/><rect x="167" y="4" width="3" height="4" fill="#e879f9"/>
+  </svg>`,
+  nether: `<svg class="pv-biome-base-svg" viewBox="0 0 180 18" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="0" y="10" width="180" height="8" fill="#2a1111"/><rect x="0" y="8" width="180" height="3" fill="#7f1d1d"/>
+    <rect x="14" y="8" width="16" height="3" fill="#f97316"/><rect x="148" y="8" width="18" height="3" fill="#fb923c"/>
+    <rect x="10" y="3" width="3" height="5" fill="#451a03"/><rect x="10" y="1" width="3" height="3" fill="#fde047"/>
+    <rect x="164" y="3" width="3" height="5" fill="#451a03"/><rect x="164" y="1" width="3" height="3" fill="#38bdf8"/>
+  </svg>`,
+  sulfur: `<svg class="pv-biome-base-svg" viewBox="0 0 180 18" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="0" y="10" width="180" height="8" fill="#1b1d16"/><rect x="0" y="8" width="180" height="3" fill="#363a2a"/>
+    <rect x="20" y="8" width="22" height="3" fill="#a3e635"/><rect x="24" y="8" width="14" height="2" fill="#fef08a"/>
+    <rect x="136" y="8" width="22" height="3" fill="#a3e635"/><rect x="140" y="8" width="14" height="2" fill="#fef08a"/>
+    <rect x="11" y="2" width="3" height="6" fill="#bef264"/><rect x="15" y="4" width="2" height="4" fill="#eab308"/>
+    <rect x="164" y="2" width="3" height="6" fill="#d9f99d"/><rect x="168" y="4" width="2" height="4" fill="#eab308"/>
+  </svg>`,
+  sift: `<svg class="pv-biome-base-svg" viewBox="0 0 180 18" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="0" y="10" width="180" height="8" fill="#111d24"/><rect x="0" y="8" width="180" height="3" fill="#ec4899"/>
+    <rect x="24" y="8" width="30" height="3" fill="#0d9488"/><rect x="126" y="8" width="30" height="3" fill="#0d9488"/>
+    <rect x="74" y="8" width="32" height="4" fill="#f59e0b"/><rect x="78" y="8" width="24" height="2" fill="#fde047"/>
+    <rect x="10" y="2" width="4" height="6" fill="#2dd4bf"/><rect x="166" y="2" width="4" height="6" fill="#f9a8d4"/>
+  </svg>`,
+};
+
 function awardsHTML(c) {
   const [p1, p2, p3, ...specials] = c.prizes;
-  const card = (p, cls, label) => p ? `
-    <div class="pv-prize ${cls}" data-ore="${esc(p.ore)}" data-val="${p.value}">
+  const podiumBiomes = { p1: 'end', p2: 'nether', p3: 'overworld' };
+  const card = (p, cls, label) => {
+    if (!p) return '';
+    const biome = podiumBiomes[cls] || 'overworld';
+    return `
+    <div class="pv-prize ${cls}" data-biome="${biome}" data-ore="${esc(p.ore)}" data-val="${p.value}">
+      <div class="pv-prize-crest" aria-hidden="true">${BIOME_TOPPERS[biome]}</div>
       <div class="pv-prize-card">
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <p class="pv-prize-top"><span class="pv-prize-rank">${label}</span><span class="pv-prize-rarity">${esc(p.rarity)}</span></p>
@@ -352,7 +523,8 @@ function awardsHTML(c) {
         <i class="pv-pedestal-top"></i>
         <i class="pv-pedestal-face"><span class="pv-pedestal-ore">${ORE_ICON[p.ore] || ORE_ICON.gold}</span></i>
       </div>
-    </div>` : '';
+    </div>`;
+  };
   const shards = ['emerald', 'diamond', 'netherite', 'amethyst', 'redstone', 'diamond', 'lapis', 'emerald', 'netherite'];
   const lootItems = buildLootItems(c.swag.items || []);
   const firstLoot = lootItems[0];
@@ -368,7 +540,7 @@ function awardsHTML(c) {
       </div>
     </div>
     <div class="pv-pin pv-awards-pin"><div class="pv-stage">
-      ${head(4, 'Prizes', 'THE HOARD', `${poolText} Scroll to unlock every tier, then crack open the loot chest.`, 'center pv-awards-head')}
+      ${head(4, 'Prizes', 'THE HOARD', `${poolText} Scroll to unlock every realm, then crack open the loot chest.`, 'center pv-awards-head')}
       <div class="pv-xp-hud" aria-label="Prize pool scroll progress" data-pool-total="${c.pool.total}" data-pool-label="${esc(c.pool.short)}">
         <div class="pv-xp-meta">
           <span class="pv-xp-status">Scroll to unlock vault</span>
@@ -384,8 +556,9 @@ function awardsHTML(c) {
         <div class="pv-floaters" aria-hidden="true">${shards.map((ore, i) => `<i class="pv-cube pv-shard is-${ore}" style="--i:${i}">${ORE_ICON[ore] || ''}</i>`).join('')}</div>
         ${slot('trophy', 'fly', 'front', 'data-travel="fly" data-sticky data-move="orbit" data-scale="0.78"')}
         ${card(p1, 'p1', '1st place')}${card(p2, 'p2', '2nd place')}${card(p3, 'p3', '3rd place')}
+        <div class="pv-podium-dais" aria-hidden="true"></div>
       </div>
-      <p class="pv-awards-hint" aria-hidden="true">Scroll for Swag &amp; Special Prizes ↓</p>
+      <p class="pv-awards-hint" aria-hidden="true">Scroll for Swag &amp; Special Biome Bounties ↓</p>
     </div></div>
 
     <div class="pv-wrap pv-awards-below">
@@ -429,18 +602,26 @@ function awardsHTML(c) {
       <div class="pv-specials-wrap" data-r="up">
         <p class="pv-kicker pv-specials-kicker"><span>✦</span><i></i><b>Special Awards</b></p>
         <div class="pv-specials" data-stagger>
-          ${specials.map((p, idx) => `
-          <article class="pv-card pv-special" data-r="up" data-tilt data-ore="${esc(p.ore)}" data-val="${p.value}" style="--i:${idx}">
-            <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <div class="pv-special-head">
-              <span class="pv-special-ore">${ORE_ICON[p.ore] || ORE_ICON.gold}</span>
-              <span class="pv-special-rarity">${esc(p.rarity)}</span>
-              ${p.category ? `<span class="pv-special-cat">${esc(p.category === 'team' ? 'Team' : 'Build')}</span>` : ''}
-              <p class="pv-prize-amt" data-count>${esc(p.amount)}</p>
+          ${specials.map((p, idx) => {
+            const biome = SPECIAL_BIOME[p.ore] || ['overworld', 'sift', 'nether', 'sulfur'][idx % 4];
+            return `
+          <article class="pv-bounty-board pv-biome--${biome}" data-r="up" data-tilt data-biome="${biome}" data-ore="${esc(p.ore)}" data-val="${p.value}" style="--i:${idx}">
+            <div class="pv-bounty-crest" aria-hidden="true">${BIOME_TOPPERS[biome]}</div>
+            <div class="pv-bounty-frame">
+              <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <div class="pv-bounty-inner">
+                <div class="pv-special-head">
+                  <span class="pv-special-ore">${ORE_ICON[p.ore] || ORE_ICON.gold}</span>
+                  <span class="pv-special-rarity">${esc(p.rarity)}</span>
+                  <p class="pv-prize-amt" data-count>${esc(p.amount)}</p>
+                </div>
+                <h3>${esc(p.title)}</h3>
+                <p class="pv-special-desc">${esc(p.text)}</p>
+              </div>
             </div>
-            <h3>${esc(p.title)}</h3>
-            <p class="pv-special-desc">${esc(p.text)}</p>
-          </article>`).join('')}
+            <div class="pv-bounty-ground" aria-hidden="true">${BIOME_BASES[biome]}</div>
+          </article>`;
+          }).join('')}
         </div>
       </div>
     </div>
