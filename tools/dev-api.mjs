@@ -46,5 +46,9 @@ const server = createServer(async (req, httpRes) => {
   }
 });
 
-const port = Number(process.env.DEV_API_PORT) || 8788;
-server.listen(port, '127.0.0.1', () => console.log(`dev-api on :${port}`));
+// serve.py requests port zero and reads the OS-assigned port from stdout.
+const port = Number(process.env.DEV_API_PORT ?? 8788);
+server.listen(port, '127.0.0.1', () => {
+  const bound = server.address().port;
+  console.log(port === 0 ? bound : `dev-api on :${bound}`);
+});

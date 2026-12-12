@@ -37,27 +37,65 @@ export function readFace(skinUrl, onFace) {
   img.src = skinUrl;
 }
 
+const skinCache = new Map();
+
+// Preload and decode a 64×64 skin PNG into memory so `createAvatar` paints it
+// synchronously on frame 0 without flashing the fallback skin first.
+export function preloadSkin(skinUrl) {
+  if (!skinUrl) return Promise.resolve(null);
+  const abs = new URL(skinUrl, location.href).href;
+  if (skinCache.has(abs)) return Promise.resolve(skinCache.get(abs));
+  return new Promise(resolve => {
+    const img = new Image();
+    const finish = ok => {
+      if (ok && img.naturalWidth === 64 && img.naturalHeight === 64) {
+        skinCache.set(abs, img);
+        resolve(img);
+      } else {
+        resolve(null);
+      }
+    };
+    const onReady = () => (img.decode ? img.decode().catch(() => {}).finally(() => finish(true)) : finish(true));
+    img.onload = onReady;
+    img.onerror = () => { console.warn('Skin not found:', skinUrl); finish(false); };
+    img.src = skinUrl;
+    if (img.complete && img.naturalWidth > 0) onReady();
+  });
+}
+
 // `skinUrl` is a 64×64 Minecraft skin PNG; until it loads (or without one) the
 // default skin from skin.js is worn. `onFace` receives the skin's 8×8 face.
 export function createAvatar(skinUrl, { onFace } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  paintSkin(ctx);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.NearestFilter;
   texture.minFilter = THREE.NearestFilter;
   texture.generateMipmaps = false;
-  if (skinUrl) {
-    const img = new Image();
-    img.onload = () => {
-      if (img.naturalWidth !== 64 || img.naturalHeight !== 64) return;
-      ctx.clearRect(0, 0, 64, 64); ctx.drawImage(img, 0, 0); texture.needsUpdate = true;
-      onFace?.(faceOf(ctx));
-    };
-    img.onerror = () => console.warn('Skin not found:', skinUrl);
-    img.src = skinUrl;
+
+  const abs = skinUrl ? new URL(skinUrl, location.href).href : '';
+  const cached = abs ? skinCache.get(abs) : null;
+  if (cached && cached.naturalWidth === 64 && cached.naturalHeight === 64) {
+    ctx.drawImage(cached, 0, 0);
+    texture.needsUpdate = true;
+    onFace?.(faceOf(ctx));
+  } else {
+    paintSkin(ctx);
+    if (skinUrl) {
+      const img = new Image();
+      const applySkin = () => {
+        if (img.naturalWidth !== 64 || img.naturalHeight !== 64) return;
+        skinCache.set(abs, img);
+        ctx.clearRect(0, 0, 64, 64); ctx.drawImage(img, 0, 0); texture.needsUpdate = true;
+        onFace?.(faceOf(ctx));
+      };
+      img.onload = applySkin;
+      img.onerror = () => console.warn('Skin not found:', skinUrl);
+      img.src = skinUrl;
+      if (img.complete && img.naturalWidth === 64 && img.naturalHeight === 64) applySkin();
+    }
   }
   const material = new THREE.MeshLambertMaterial({ map: texture, alphaTest: 0.5 });
 
