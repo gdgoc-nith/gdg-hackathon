@@ -71,8 +71,7 @@ export function initPageView() {
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
 }
 
-// Preload one responsive variant per section. Contact and the title are
-// already in the DOM, so decode those images directly.
+// Preload one responsive variant per section plus lazy logos/backdrops.
 async function preloadPageAssets(root, skins) {
   const heroMobile = matchMedia('(max-aspect-ratio: 4/5)').matches;
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
@@ -81,13 +80,23 @@ async function preloadPageAssets(root, skins) {
     'assets/timeline-bg.webp',
     `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
     `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
+    'assets/tracks-autumn-bg.jpg',
     'assets/end-nebula-bg.jpg',
+    'assets/cursor/sword.png',
   ];
   const images = new Map();
-  for (const img of root.querySelectorAll('img[src]:not([loading="lazy"])')) {
-    if (img.src) images.set(img.src, img);
+  const extraUrls = new Set(backgrounds);
+  for (const img of root.querySelectorAll('img[src]')) {
+    const raw = img.getAttribute('src');
+    if (!raw) continue;
+    const url = new URL(raw, document.baseURI).href;
+    if (img.loading === 'lazy') {
+      extraUrls.add(raw);
+    } else {
+      images.set(url, img);
+    }
   }
-  for (const src of backgrounds) {
+  for (const src of extraUrls) {
     const url = new URL(src, document.baseURI).href;
     if (images.has(url)) continue;
     const img = new Image();
@@ -96,8 +105,15 @@ async function preloadPageAssets(root, skins) {
     images.set(url, img);
   }
 
+  const waitImg = img => new Promise(resolve => {
+    const finish = () => (img.decode ? img.decode().catch(() => {}).then(resolve) : resolve());
+    if (img.complete) return finish();
+    img.addEventListener('load', finish, { once: true });
+    img.addEventListener('error', resolve, { once: true });
+  });
+
   const bar = root.querySelector('.pv-progress');
-  const assets = [skins, document.fonts.ready, ...Array.from(images.values(), img => img.decode())];
+  const assets = [skins, document.fonts.ready, ...Array.from(images.values(), waitImg)];
   let done = 0;
   const bump = () => bar.style.setProperty('--loaded', String(++done / assets.length));
   // A missing image or slow font must not leave the progress indicator up.

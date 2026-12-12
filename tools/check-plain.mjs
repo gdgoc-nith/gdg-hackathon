@@ -53,7 +53,7 @@ try {
     await page.waitForSelector('.pv-progress.is-loaded', { state: 'attached' });
     assert.equal(await page.locator('.pv-progress').evaluate(el => el.style.getPropertyValue('--loaded')), '1');
     const variant = width < 500 ? 'mobile' : 'bg';
-    for (const asset of [`awards-${variant}.webp`, `echoes-${variant}.webp`, 'contact-nether-bg.jpg', 'end-nebula-bg.jpg', 'me.png']) {
+    for (const asset of [`awards-${variant}.webp`, `echoes-${variant}.webp`, 'tracks-autumn-bg.jpg', 'timeline-bg.webp', 'contact-nether-bg.jpg', 'end-nebula-bg.jpg', 'me.png']) {
       assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
