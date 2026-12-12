@@ -8138,3 +8138,164 @@ html.pv-lite body.pv-on [data-r="fade"].in {
 html.pv-lite body.pv-on [data-r="scale"].in {
   animation-name: pv-scale;
 }
+
+
+/* Tracks quest-board autumn biome backdrop. */
+.pv-quests-stage {
+  background:
+    linear-gradient(180deg, rgba(8, 13, 12, .84) 0%, rgba(11, 18, 14, .58) 36%, rgba(9, 15, 13, .76) 78%, #181b17 100%),
+    linear-gradient(90deg, rgba(9, 15, 13, .42), rgba(9, 15, 13, .12) 48%, rgba(9, 15, 13, .38)),
+    url("../../assets/tracks-autumn-bg.jpg") center / cover no-repeat;
+}
+
+@media (max-width: 760px) {
+  .pv-quests-stage {
+    background-image:
+      linear-gradient(180deg, rgba(8, 13, 12, .9) 0%, rgba(11, 18, 14, .72) 38%, rgba(9, 15, 13, .82) 82%, #181b17 100%),
+      linear-gradient(90deg, rgba(9, 15, 13, .32), rgba(9, 15, 13, .08) 48%, rgba(9, 15, 13, .28)),
+      url("../../assets/tracks-autumn-bg.jpg");
+    background-position: center, center, 54% center;
+  }
+}
+
+
+/* ---------- Minecraft quest-board polish ---------- */
+.pv-quests-head .pv-h,
+.pv-quests-head .pv-sub {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .8);
+}
+
+.pv-quest-front,
+.pv-quest-back {
+  border-radius: 5px;
+}
+
+.pv-quest-front {
+  border: 2px solid color-mix(in srgb, var(--c) 66%, #d8d2b7);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .075), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 8px),
+    #292d26;
+  box-shadow:
+    0 8px 0 rgba(0, 0, 0, .52),
+    0 28px 56px -30px color-mix(in srgb, var(--c) 40%, transparent),
+    inset 3px 3px 0 rgba(255, 255, 255, .12),
+    inset -3px -3px 0 rgba(0, 0, 0, .38);
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.pv-quest-front::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--c) 28%, rgba(255, 255, 255, .2));
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.pv-quest:hover .pv-quest-front,
+.pv-quest:focus-visible .pv-quest-front {
+  border-color: color-mix(in srgb, var(--c) 78%, #fff);
+  box-shadow:
+    0 8px 0 rgba(0, 0, 0, .52),
+    0 0 34px -10px color-mix(in srgb, var(--c) 74%, transparent),
+    inset 3px 3px 0 rgba(255, 255, 255, .16),
+    inset -3px -3px 0 rgba(0, 0, 0, .38);
+}
+
+.pv-quest:focus-visible .pv-quest-front {
+  outline: 3px solid #f3d36a;
+  outline-offset: 5px;
+}
+
+.pv-quest-k {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 18px 0 10px;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--c) 58%, rgba(255, 255, 255, .22));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--c) 20%, rgba(13, 16, 13, .92));
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .08), inset -2px -2px 0 rgba(0, 0, 0, .22);
+  color: color-mix(in srgb, var(--c) 48%, #fff);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: .09em;
+  text-wrap: pretty;
+}
+
+.pv-quest-k span {
+  margin: 0 3px;
+  color: rgba(255, 255, 255, .6);
+}
+
+.pv-quest h3 {
+  max-width: 18ch;
+  font-size: clamp(18px, 1.35vw, 21px);
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.pv-quest .pv-quest-d {
+  color: #dedfd3;
+  line-height: 1.62;
+  -webkit-line-clamp: 5;
+}
+
+.pv-quest-go {
+  border-radius: 3px;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .1), inset -2px -2px 0 rgba(0, 0, 0, .22);
+}
+
+.pv-quest-back {
+  border-radius: 5px;
+  border: 2px solid color-mix(in srgb, var(--c) 56%, #8b755c);
+  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, .08), inset -3px -3px 0 rgba(0, 0, 0, .48);
+}
+
+@media (max-width: 760px) {
+  .pv-quests-stage {
+    background-position: center, center, 54% center;
+  }
+
+  .pv-quests-head .pv-h {
+    max-width: 14ch;
+  }
+
+  .pv-quests.is-deck .pv-quest {
+    width: min(88vw, 400px);
+    height: min(64svh, 470px);
+  }
+
+  .pv-quest-front {
+    padding: 19px 18px 18px;
+  }
+
+  .pv-quest-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+  }
+
+  .pv-quest-n {
+    font-size: 36px;
+  }
+
+  .pv-quest-k {
+    margin-top: 14px;
+    font-size: 9px;
+  }
+
+  .pv-quest .pv-quest-d {
+    font-size: 13px;
+    -webkit-line-clamp: 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-quest-front,
+  .pv-quest-go,
+  .pv-quest-go b {
+    transition-duration: .01ms;
+  }
+}
