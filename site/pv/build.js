@@ -180,7 +180,14 @@ function timelineHTML(c) {
   }).join('');
   return `
   <section class="pv-sec pv-timeline" id="timeline" data-sect="timeline">
-    <div class="pv-wrap">${head(2, 'Timeline', 'Run of the night', 'Twenty-four hours, one maze. All times in IST.', 'center')}</div>
+    <div class="pv-timeline-wrap-bg" aria-hidden="true">
+      <div class="pv-timeline-bg">
+        <div class="pv-timeline-media"></div>
+        <div class="pv-timeline-aurora"></div>
+        <div class="pv-timeline-shade"></div>
+      </div>
+    </div>
+    <div class="pv-wrap pv-timeline-head">${head(2, 'Timeline', 'Run of the night', 'Twenty-four hours, one maze. All times in IST.', 'center')}</div>
     <div class="pv-tl">
       <div class="pv-tl-layer" aria-hidden="true"><div class="pv-tl-sticky">
         <div class="pv-tl-stage">

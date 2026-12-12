@@ -78,6 +78,7 @@ async function preloadPageAssets(root, skins) {
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
     `assets/hero-${heroMobile ? 'mobile' : 'bg'}.webp`,
+    'assets/timeline-bg.webp',
     `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
     `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
     'assets/end-nebula-bg.jpg',
