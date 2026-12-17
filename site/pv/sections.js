@@ -71,17 +71,20 @@ function bar(root) {
     for (const a of links.values()) linkBoxes.set(a, { left: a.offsetLeft, width: a.offsetWidth });
   };
   measureLinks();
-  addEventListener('resize', measureLinks);
-  document.fonts?.ready.then(measureLinks);
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureLinks).observe(nav);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { measureLinks(); resetInk(); }).observe(nav);
 
+  // The ink is the pill behind the active link. It changes width rather than
+  // scaleX so its rounded ends keep their shape; it moves once per section.
   const moveInk = a => {
     if (!a) { ink.style.opacity = '0'; return; }
     const box = linkBoxes.get(a) || { left: a.offsetLeft, width: a.offsetWidth };
-    const pad = Math.min(8, box.width * 0.16);
     ink.style.opacity = '1';
-    ink.style.transform = `translateX(${(box.left + pad * 0.5).toFixed(1)}px) scaleX(${(Math.max(12, box.width - pad) / 100).toFixed(4)})`;
+    ink.style.width = `${box.width}px`;
+    ink.style.transform = `translate3d(${box.left}px, 0, 0)`;
   };
+  const resetInk = () => { if (current) moveInk(current); };
+  document.fonts?.ready.then(() => { measureLinks(); resetInk(); });
+  const menuLinks = new Map($$('a[data-to]', menu).map(a => [a.dataset.to, a]));
   let current = null, activeSect = 'top', inContact = false, inVoid = false;
   const BIOMES = {
     top: 'snow',
@@ -110,9 +113,15 @@ function bar(root) {
       const key = links.has(id) ? id : id === 'numbers' ? 'quests' : id === 'legacy' ? 'past' : id === 'void' ? 'contact' : null;
       const a = key ? links.get(key) : null;
       if (a === current) continue;
-      current?.removeAttribute('aria-current');
+      if (current) {
+        current.removeAttribute('aria-current');
+        menuLinks.get(current.dataset.to)?.removeAttribute('aria-current');
+      }
       current = a;
-      a?.setAttribute('aria-current', 'true');
+      if (a) {
+        a.setAttribute('aria-current', 'true');
+        menuLinks.get(key)?.setAttribute('aria-current', 'true');
+      }
       moveInk(a);
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
@@ -145,6 +154,8 @@ function bar(root) {
     else setTimeout(() => menu.querySelector('a')?.focus(), 80);
   };
   burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  // The menu is a card over a dimmed page: a tap on the dimmed part closes it.
+  menu.addEventListener('click', e => { if (e.target === menu) setMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); } });
 
   // In-page links scroll smoothly and keep the URL hash.

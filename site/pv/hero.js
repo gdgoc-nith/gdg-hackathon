@@ -1,4 +1,5 @@
-// Page-view countdown, snow, scroll parallax and the living wordmark (logo.js).
+// Page-view countdown, the winter scene's depth (pointer, tilt and scroll),
+// snow, the hero's scroll fade and the living wordmark (logo.js).
 import { onFrame, onLite, reduced, state, kick } from './scroll.js';
 import { setText } from './fx.js';
 import { initLogo } from './logo.js';
@@ -35,23 +36,139 @@ export function initHero(root) {
   const hero = root.querySelector('.pv-hero');
   if (!hero) return { ready: Promise.resolve() };
   countdown(hero.querySelector('.pv-count'));
-  const ready = initAurora(hero);
+  const ready = initScene(hero);
   initParallax(hero);
+  initDepth(hero);
   initSnow(hero);
   initLogo(hero);
   return { ready };
 }
 
-// Decode and enable aurora layers immediately inside the initial loading gate
-// so no post-open flicker or decode happens on the user's first scroll.
-function initAurora(hero) {
-  if (reduced || !hero.querySelector('.pv-sky-art')) return Promise.resolve();
-  const base = matchMedia('(max-aspect-ratio: 4/5)').matches ? 'assets/hero-aurora-mobile' : 'assets/hero-aurora';
-  return Promise.all([`${base}-sky.webp`, `${base}.webp`].map(src => {
+// The pictures the winter scene shows on this screen. Wide screens get the
+// depth planes; tablet and phone shapes get one picture painted for that frame,
+// by the same queries as .pv-scene in pv.css and the boot script in index.html.
+export function sceneArt() {
+  const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile'
+    : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
+  const art = frame ? [`assets/new-bg-${frame}.webp`]
+    : ['sky', 'far', 'mid', 'near', 'aurora'].map(n => `assets/hero-winter/${n}.webp`);
+  return art.concat('assets/hero-winter/fog.webp');
+}
+
+// Decode the winter scene inside the initial loading gate, so the picture
+// never assembles itself plane by plane after the page opens.
+function initScene(hero) {
+  if (!hero.querySelector('.pv-scene')) return Promise.resolve();
+  return Promise.all(sceneArt().map(src => {
     const img = new Image();
     img.src = src;
-    return img.decode ? img.decode() : new Promise(res => { img.onload = res; img.onerror = res; });
-  })).then(() => hero.classList.add('pv-sky-aurora-on'), () => {});
+    return img.decode ? img.decode().catch(() => {}) : new Promise(res => { img.onload = img.onerror = res; });
+  }));
+}
+
+// ---------- Depth: pointer, tilt and scroll ----------
+// Each plane of the scene has two depths in index.html:
+// --d  how far it follows the pointer (0 = still, 1 = the nearest plane), in
+//      the manner of parallax.js: the pose eases towards the pointer, measured
+//      from the centre of the window, and each plane moves by its share of it.
+//      Phones that report their tilt (most Android browsers) use the tilt
+//      instead; other touch screens sway the planes in CSS (pv.css).
+// --s  how far it lags behind the page while the hero scrolls away, as a share
+//      of one screen of scroll: the sky sinks the most and the near cliffs
+//      move with the page, so the foreground rises over the castle and the
+//      castle over the sky before the scene hands over to the page below.
+//      Browsers with scroll-driven animations do this in CSS (pv-sink in
+//      pv.css), on the compositor; here it is only the fallback.
+// The pointer pose goes on `transform` and the scroll lag on `translate`, so
+// the CSS sway (which animates `transform`) never cancels the scroll lag.
+// Every plane is its own compositor layer; a frame only writes styles when
+// the pose or the scroll moved. This runs on slow devices too: lite mode does
+// not turn it off.
+// Share of the scene the nearest plane travels each way. Two limits hold it:
+// .pv-scene's overscan (scale 1.09 leaves 4.5% each side) and the mid plane,
+// painted 60 px of 1672 (3.6%) under the near one, which the near plane may
+// uncover by at most (1 - .55) * DEPTH_X.
+const DEPTH_X = 0.038, DEPTH_Y = 0.024;
+const TILT = 14;                          // degrees of tilt for a full swing
+const clamp1 = v => (v < -1 ? -1 : v > 1 ? 1 : v);
+const CSS_SCROLL = !!window.CSS?.supports?.('animation-timeline: scroll()');
+function initDepth(hero) {
+  const scene = hero.querySelector('.pv-scene');
+  const planes = [...hero.querySelectorAll('.pv-plane')];
+  if (reduced || !scene || !planes.length) return;
+  const n = planes.length;
+  const depth = new Float32Array(n), lag = new Float32Array(n);
+  // Read again on resize: pv.css gives the planes other depths on tablet and phone shapes.
+  const depths = () => planes.forEach((p, i) => {
+    const css = getComputedStyle(p);
+    depth[i] = parseFloat(css.getPropertyValue('--d')) || 0;
+    lag[i] = parseFloat(css.getPropertyValue('--s')) || 0;
+  });
+
+  let sw = 1, sh = 1, heroH = 1, vw = innerWidth, vh = innerHeight;
+  const size = () => {
+    depths();
+    sw = scene.offsetWidth; sh = scene.offsetHeight; heroH = hero.offsetHeight;
+    vw = innerWidth; vh = innerHeight;
+    dirty = true; kick();
+  };
+  let dirty = true;
+  new ResizeObserver(size).observe(hero);
+  size();
+
+  // Target pose (tx, ty) in -1…1 and the eased pose (x, y).
+  let tx = 0, ty = 0, x = 0, y = 0;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  // Capture on the window: nothing on the page can stop it from seeing the pointer.
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    tx = clamp1(e.clientX / vw * 2 - 1);
+    ty = clamp1(e.clientY / vh * 2 - 1);
+    kick();
+  }, { capture: true, passive: true });
+  // The pointer left the window: drift back to the centre.
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget) { tx = ty = 0; kick(); } });
+
+  // Tilt. The first reading is the rest pose; it follows the way the phone is
+  // held over a few seconds, so tilting leans the scene and holding still
+  // brings it back to the centre.
+  let b0 = null, g0 = 0;
+  addEventListener('deviceorientation', e => {
+    if (fine.matches || e.beta == null || e.gamma == null) return;
+    const turned = Math.abs((screen.orientation?.angle ?? window.orientation ?? 0) % 180) === 90;
+    const side = turned ? e.beta : e.gamma, tip = turned ? e.gamma : e.beta;
+    if (b0 === null) { b0 = tip; g0 = side; hero.classList.add('pv-tilt'); }
+    b0 += (tip - b0) * 0.004; g0 += (side - g0) * 0.004;
+    tx = clamp1((side - g0) / TILT);
+    ty = clamp1((tip - b0) / TILT);
+    kick();
+  }, { passive: true });
+
+  let shownX = NaN, shownY = NaN, shownS = NaN;
+  onFrame(dt => {
+    // The same range as pv-sink: one screen of scroll, then hold.
+    const scroll = CSS_SCROLL ? 0 : Math.min(Math.max(state.y, 0), vh);
+    const k = 1 - Math.exp(-dt * 5);
+    x += (tx - x) * k;
+    y += (ty - y) * k;
+    const easing = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005;
+    const posed = Math.abs(x - shownX) > 0.0003 || Math.abs(y - shownY) > 0.0003;
+    const scrolled = scroll !== shownS;
+    if (!posed && !scrolled && !dirty) return easing;
+    if (posed || dirty) {
+      shownX = x; shownY = y;
+      const px = -x * DEPTH_X * sw, py = -y * DEPTH_Y * sh;
+      for (let i = 0; i < n; i++) {
+        planes[i].style.transform = `translate3d(${(px * depth[i]).toFixed(2)}px, ${(py * depth[i]).toFixed(2)}px, 0)`;
+      }
+    }
+    if (!CSS_SCROLL && (scrolled || dirty)) {
+      shownS = scroll;
+      for (let i = 0; i < n; i++) planes[i].style.translate = `0 ${(scroll * lag[i]).toFixed(2)}px`;
+    }
+    dirty = false;
+    return easing;
+  });
 }
 
 function makeFlakeSprite(rgb) {
@@ -620,7 +737,8 @@ function initPiles(hero) {
 }
 
 function initParallax(hero) {
-  // Scrolling away zooms gently into the scene while keeping the background rock-steady on cursor moves.
+  // Scrolling away lifts and fades the hero's content and dims the scene;
+  // initDepth moves the scene's planes.
   const media = hero.querySelector('.pv-hero-media');
   const inner = hero.querySelector('.pv-hero-inner');
   const cue = hero.querySelector('.pv-cue');
@@ -642,7 +760,6 @@ function initParallax(hero) {
     pose.s = 1 - k * 0.06;
     pose.ty = k * -0.08 * vh;
     pose.alpha = Math.max(0, 1 - k * 1.45);
-    media.style.transform = `scale(${(1 + k * 0.14).toFixed(4)})`;
     dim.style.opacity = (k * 0.28).toFixed(3);
     inner.style.transform = `translate3d(0, ${pose.ty.toFixed(2)}px, 0) scale(${pose.s})`;
     inner.style.opacity = String(pose.alpha);

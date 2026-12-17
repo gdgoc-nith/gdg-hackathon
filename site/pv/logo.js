@@ -1,13 +1,12 @@
 // The Living Mountain: the PeakHacks wordmark as a small world.
 //
 // Idle (CSS only, nothing runs per frame): the island levitates, snow drifts
-// off the mountain, vines sway, the cyan underglow breathes and an aurora moves
-// behind the peak. Every so often a diamond sparkle shows inside one letter; a
+// off the mountain, vines sway and an aurora moves behind the peak. Every so often a diamond sparkle shows inside one letter; a
 // setTimeout schedules it, and it stops while the logo is off screen or the
 // tab is hidden. The decorations are added once the hero intro has settled.
 // Pointer near the logo (fine pointers): the island leans towards it in 3D
-// with the letters a little in front of the mountain, the underglow brightens
-// and the cursor becomes a pickaxe. The lean eases in a shared onFrame
+// with the letters a little in front of the mountain, and the cursor becomes a
+// pickaxe. The lean eases in a shared onFrame
 // callback that unregisters as soon as it settles.
 // Hover: the letter under the pointer rises 8 px and its neighbours 3 px,
 // shakes snow off its top, drops cubic debris, shows a faint cyan outline and
@@ -15,7 +14,7 @@
 // down; touches never block scrolling.
 //
 // Structure (index.html, inside h1.pv-wordmark): .pv-float (levitation) >
-// .pv-tilt (lean) > .pv-island (socket svg, base image, glow, snow, vines) and
+// .pv-tilt (lean) > .pv-island (socket svg, base image, snow, vines) and
 // .pv-front (the nine .pv-glyph letters). Each .pv-glyph sits on its letter's
 // box; its .pv-glyph-face shows the same image clipped to the letter (polygon,
 // evenodd for the counters in P and A). The base image has the letter faces
@@ -291,7 +290,7 @@ export function initLogo(hero) {
   }
 
   // ---------- Idle decorations (CSS animations) ----------
-  let spark = null, boost = null, alive = false;
+  let spark = null, alive = false;
   function wake() {
     if (alive) return;
     alive = true;
@@ -306,8 +305,6 @@ export function initLogo(hero) {
     const aurora = make('pv-aurora', h1, '<i></i><i></i><i></i>');
     aurora.setAttribute('aria-hidden', 'true');
     h1.insertBefore(aurora, float);
-    make('pv-underglow', island);
-    if (tiltOK) boost = make('pv-glowboost', island);
     const snow = make('pv-snowfall', island);
     FLAKES.slice(0, small ? 5 : FLAKES.length).forEach(([x, y], k) => {
       const f = make(k % 2 ? 'pv-flake b' : 'pv-flake', snow);
@@ -428,7 +425,6 @@ export function initLogo(hero) {
   }
   function paintTilt() {
     tiltEl.style.transform = tilt.p ? `rotateX(${tilt.x.toFixed(2)}deg) rotateY(${tilt.y.toFixed(2)}deg)` : '';
-    if (boost) boost.style.opacity = tilt.p ? tilt.p.toFixed(3) : '';
     if (!tilt.p) h1.classList.remove('pv-awake');
   }
   // Ease back to rest, or snap there (off screen, lite mode).

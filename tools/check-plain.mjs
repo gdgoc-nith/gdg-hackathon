@@ -76,7 +76,7 @@ try {
     assert.deepEqual(domAudit.badImgs, []);
     assert.deepEqual(domAudit.badSects, []);
 
-    await page.locator('.pv-bar .pv-btn[data-to=contact]').click({ timeout: 5000 });
+    await page.locator('.pv-bar .pv-pill[data-to=contact]').click({ timeout: 5000 });
     await page.locator('#pvTabMsg').click();
     await page.locator('#pvPanelMsg textarea').waitFor();
     await page.locator('.pv-faq summary').first().click();

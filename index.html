@@ -39,12 +39,15 @@
       }
       if (!params.has('3d') && location.protocol !== 'file:') {
         document.documentElement.classList.add('pv-boot', 'pv-loading');
-        // The hero poster & title artwork first; page-view modules follow the import map below.
-        const poster = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.webp` });
-        poster.setAttribute('fetchpriority', 'high');
-        const titleArt = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: 'assets/hero-title.webp' });
-        titleArt.setAttribute('fetchpriority', 'high');
-        document.head.append(poster, titleArt);
+        // The hero scene's depth layers & title artwork first; page-view modules follow the import map below.
+        // Tablet and phone shapes show one picture in place of the planes (see .pv-scene in site/pv/pv.css).
+        const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile' : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
+        const art = (frame ? [`assets/new-bg-${frame}.webp`] : ['sky', 'far', 'mid', 'near'].map(n => `assets/hero-winter/${n}.webp`)).concat('assets/hero-title.webp', 'assets/ui/peakhacks-crest.webp');
+        document.head.append(...art.map(href => {
+          const link = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href });
+          link.setAttribute('fetchpriority', 'high');
+          return link;
+        }));
         return;
       }
     })();
@@ -737,11 +740,21 @@
         <main class="pv-main" id="pvMain">
           <section class="pv-hero" id="top" data-sect="top" aria-labelledby="pvTitle">
             <div class="pv-hero-bg" aria-hidden="true">
-              <div class="pv-hero-media"><div class="pv-sky-art"><div class="pv-sky-aurora"><i></i><i></i><i></i><i></i><i></i></div></div><div class="pv-hero-art"><i class="pv-hero-cape"></i><i class="pv-hero-glow"></i><i class="pv-hero-glint"></i><i class="pv-hero-dragon"><i></i><i></i></i></div></div>
+              <!-- site/pv/hero.js: --d = how far a plane follows the pointer (1 = nearest), --s = how far it lags behind the page on scroll. -->
+              <div class="pv-hero-media"><div class="pv-scene">
+                <i class="pv-plane pv-p-sky" style="--d: .1; --s: .5"><i class="pv-lamp"></i><i class="pv-fall"><i></i></i></i>
+                <i class="pv-plane pv-p-aurora" style="--d: .16; --s: .46"><i class="pv-aur-glow"></i><i class="pv-aur"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i></i>
+                <i class="pv-plane pv-p-far" style="--d: .32; --s: .26"></i>
+                <i class="pv-plane pv-fog pv-fog-valley" style="--d: .44; --s: .26"><i></i></i>
+                <i class="pv-plane pv-p-mid" style="--d: .55; --s: .26"></i>
+                <i class="pv-plane pv-fog pv-fog-river" style="--d: .75; --s: .18"><i></i></i>
+                <i class="pv-plane pv-p-near" style="--d: 1; --s: 0"></i>
+              </div></div>
               <div class="pv-hero-shade"></div>
             </div>
             <div class="pv-hero-inner">
-              <p class="pv-eyebrow pv-intro"><span data-scramble></span></p>
+              <!-- The GDG mark as snow-capped blocks; site/pv/build.js keeps a copy (GDG_MARK) for the footer. -->
+              <p class="pv-eyebrow pv-intro"><span class="pv-gdg-plate"><svg class="pv-gdg" viewBox="0 0 64 44" aria-hidden="true"><rect transform="translate(0 3) translate(6 22) rotate(33)" y="-4.5" width="24" height="9" rx="1.5" fill="#1f4fae"/><g transform="translate(6 22) rotate(33)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#4285f4"/><rect x="1.5" y="-4.5" width="21" height="2" fill="#8ab4ff" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/></g><rect transform="translate(0 3) translate(6 22) rotate(-33)" y="-4.5" width="24" height="9" rx="1.5" fill="#a8261b"/><g transform="translate(6 22) rotate(-33)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#ea4335"/><rect x="1.5" y="-4.5" width="21" height="2" fill="#ff8a7e" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="3" y="-5.7" width="20.5" height="2.6" rx="1.4" fill="#f4fbff"/><rect x="8" y="-3.3" width="1.6" height="2.4" rx=".8" fill="#f4fbff"/><rect x="16" y="-3.3" width="1.6" height="1.8" rx=".8" fill="#f4fbff"/></g><rect transform="translate(0 3) translate(58 22) rotate(147)" y="-4.5" width="24" height="9" rx="1.5" fill="#b37f00"/><g transform="translate(58 22) rotate(147)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#fbbc04"/><rect x="1.5" y="2.5" width="21" height="2" fill="#ffe07a" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/></g><rect transform="translate(0 3) translate(58 22) rotate(-147)" y="-4.5" width="24" height="9" rx="1.5" fill="#1c6b33"/><g transform="translate(58 22) rotate(-147)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#34a853"/><rect x="1.5" y="2.5" width="21" height="2" fill="#7fd49a" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="3" y="3.1" width="20.5" height="2.6" rx="1.4" fill="#f4fbff"/><rect x="8" y="0.9" width="1.6" height="2.4" rx=".8" fill="#f4fbff"/><rect x="16" y="1.5" width="1.6" height="1.8" rx=".8" fill="#f4fbff"/></g></svg><span class="pv-gdg-txt"><b data-scramble>GDG on Campus</b><small>NIT Hamirpur · presents</small></span></span></p>
               <h1 class="pv-wordmark pv-intro" id="pvTitle">
                 <span class="sr">PeakHacks</span>
                 <!-- site/pv/logo.js: .pv-float levitates, .pv-tilt leans towards the pointer, .pv-island holds the art. -->
@@ -794,7 +807,6 @@
       if (document.documentElement.classList.contains('pv-boot')) {
         document.body.classList.add('plain', 'pv-on');
         const landing = document.getElementById('pvTemplate').content.cloneNode(true);
-        landing.querySelector('.pv-eyebrow span').textContent = document.querySelector('#hero .hero-eyebrow').textContent;
         document.getElementById('appShift').prepend(landing);
         // Let the blocking stylesheets finish before sharing bandwidth with page modules.
         for (const href of ['site/page.js', 'site/pv/build.js', 'site/pv/data.js', 'site/pv/fx.js',
@@ -819,7 +831,7 @@
 
     <main id="world" aria-label="PeakHacks"></main>
     <div id="loading" role="status" aria-live="polite">
-      <div class="pv-loading-brand" aria-hidden="true"><b>PEAKHACKS</b><small>NIT HAMIRPUR</small></div>
+      <div class="pv-loading-brand" aria-hidden="true"><img class="pv-loading-crest" src="assets/ui/peakhacks-crest.webp" alt="" width="64" height="64" loading="lazy" decoding="async" onload="this.classList.add('is-in')"><b>PEAKHACKS</b><small>NIT HAMIRPUR</small></div>
       <div class="bar"><i></i></div>
       <p class="loading-meta"><span class="loading-label">Loading PeakHacks…</span><b class="loading-pct">5%</b></p>
     </div>

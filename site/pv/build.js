@@ -1348,7 +1348,7 @@ function voidHTML() {
     </div>
     <div class="pv-foot">
       <div class="pv-wrap pv-foot-grid">
-        <p class="pv-foot-brand"><img src="assets/favicon.png" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by Google Developer Groups on Campus, NIT Hamirpur.</span></p>
+        <p class="pv-foot-brand"><img src="assets/favicon.png" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by ${GDG_MARK}Google Developer Groups on Campus, NIT Hamirpur.</span></p>
         <nav class="pv-foot-links" aria-label="Footer">${SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${esc(s.label)}</a>`).join('')}<a href="${esc(threeDHref())}" data-3d>3D world</a></nav>
         <button class="pv-top" type="button" data-to="top"><span>Back to top</span><b aria-hidden="true">↑</b></button>
       </div>
@@ -1356,90 +1356,31 @@ function voidHTML() {
   </footer>`;
 }
 
-const NAV_ICONS = {
-  about:
-    '<circle cx="12" cy="12" r="9.2" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.2"/>' +
-    '<circle cx="12" cy="12" r="6.8" fill="#6b3d07" opacity=".45"/>' +
-    '<polygon points="15.4 8.6 13.6 13.8 8.4 15.6 10.4 10.4" fill="#fff7cc" stroke="#2c1704" stroke-width=".9" stroke-linejoin="round"/>' +
-    '<circle cx="12" cy="12" r="1.2" fill="#231203"/>',
-  timeline:
-    '<rect x="9.5" y="2" width="5" height="2.4" rx=".8" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width=".9"/>' +
-    '<path d="M16.8 5.2 18.6 3.6l1.4 1.4-1.8 1.6z" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width=".8"/>' +
-    '<circle cx="12" cy="13.2" r="8.2" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.2"/>' +
-    '<circle cx="12" cy="13.2" r="5.6" fill="#2b1907" opacity=".78"/>' +
-    '<path d="M12 9.4v4l2.8 1.6" fill="none" stroke="#fde68a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-  partners:
-    '<path d="M7.5 4.2h9v5.2a4.5 4.5 0 0 1-9 0z" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.1"/>' +
-    '<path d="M7.5 5.4H4.2a2.2 2.2 0 0 0 0 4.2h3.3M16.5 5.4h3.3a2.2 2.2 0 0 1 0 4.2h-3.3" fill="none" stroke="url(#pvGoldMetal)" stroke-width="1.8"/>' +
-    '<rect x="10.4" y="13.8" width="3.2" height="4.2" fill="url(#pvGoldShade)" stroke="#231203" stroke-width=".9"/>' +
-    '<rect x="7" y="18" width="10" height="3" rx=".8" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1"/>',
-  awards:
-    '<path d="M12 7.5C9.2 7.5 7.4 5.9 7.4 4.3a1.9 1.9 0 0 1 3.8 0c0 .6.4 1.6.8 3.2zM12 7.5c2.8 0 4.6-1.6 4.6-3.2a1.9 1.9 0 0 0-3.8 0c0 .6-.4 1.6-.8 3.2z" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1"/>' +
-    '<rect x="3.4" y="7.8" width="17.2" height="4" rx=".8" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.1"/>' +
-    '<rect x="4.8" y="11.8" width="14.4" height="8.8" rx="1" fill="url(#pvGoldShade)" stroke="#231203" stroke-width="1.1"/>' +
-    '<rect x="10.4" y="7.8" width="3.2" height="12.8" fill="#5b3205" stroke="#231203" stroke-width=".8"/>',
-  crew:
-    '<circle cx="15.8" cy="7.8" r="3" fill="url(#pvGoldShade)" stroke="#231203" stroke-width="1"/>' +
-    '<path d="M11.6 19.8v-1.6a4.2 4.2 0 0 1 8.4 0v1.6z" fill="url(#pvGoldShade)" stroke="#231203" stroke-width="1"/>' +
-    '<circle cx="9.2" cy="7" r="3.4" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.1"/>' +
-    '<path d="M3.2 20.4v-2.2a5.8 5.8 0 0 1 11.6 0v2.2z" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.1"/>',
-  past:
-    '<polygon points="12 2.4 14.9 8.3 21.4 9.2 16.7 13.8 17.8 20.3 12 17.2 6.2 20.3 7.3 13.8 2.6 9.2 9.1 8.3" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.1" stroke-linejoin="round"/>' +
-    '<polygon points="12 4.6 13.8 8.8 18.2 9.4 15 12.6 15.8 17 12 14.9" fill="#fff7cc" opacity=".32"/>',
-  quests:
-    '<path d="M6.4 17.6C6.4 14 10 13.2 12 12s5.6-2 5.6-5.6" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<path d="M6.4 17.6C6.4 14 10 13.2 12 12s5.6-2 5.6-5.6" fill="none" stroke="#bbf7d0" stroke-width="1" stroke-linecap="round"/>' +
-    '<circle cx="6.4" cy="17.6" r="3" fill="url(#pvEmeraldFill)" stroke="#052e16" stroke-width="1"/>' +
-    '<circle cx="17.6" cy="6.4" r="3" fill="url(#pvEmeraldFill)" stroke="#052e16" stroke-width="1"/>' +
-    '<circle cx="12" cy="12" r="2.2" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width=".9"/>',
-  contact:
-    '<rect x="2.8" y="4.8" width="18.4" height="14.4" rx="1.5" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.1"/>' +
-    '<path d="m3.4 5.6 8.6 6.8 8.6-6.8" fill="none" stroke="#532d04" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<path d="m3.8 18.2 5.4-5.2M20.2 18.2l-5.4-5.2" fill="none" stroke="#754308" stroke-width="1.2"/>',
-};
-const navIcon = id => `<svg class="pv-nav-ico" viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[id] || ''}</svg>`;
+// The GDG mark as snow-capped blocks, the same drawing as the hero plate in index.html.
+const GDG_MARK = '<svg class="pv-gdg pv-gdg-sm" viewBox="0 0 64 44" aria-hidden="true"><rect transform="translate(0 3) translate(6 22) rotate(33)" y="-4.5" width="24" height="9" rx="1.5" fill="#1f4fae"/><g transform="translate(6 22) rotate(33)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#4285f4"/><rect x="1.5" y="-4.5" width="21" height="2" fill="#8ab4ff" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/></g><rect transform="translate(0 3) translate(6 22) rotate(-33)" y="-4.5" width="24" height="9" rx="1.5" fill="#a8261b"/><g transform="translate(6 22) rotate(-33)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#ea4335"/><rect x="1.5" y="-4.5" width="21" height="2" fill="#ff8a7e" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="3" y="-5.7" width="20.5" height="2.6" rx="1.4" fill="#f4fbff"/><rect x="8" y="-3.3" width="1.6" height="2.4" rx=".8" fill="#f4fbff"/><rect x="16" y="-3.3" width="1.6" height="1.8" rx=".8" fill="#f4fbff"/></g><rect transform="translate(0 3) translate(58 22) rotate(147)" y="-4.5" width="24" height="9" rx="1.5" fill="#b37f00"/><g transform="translate(58 22) rotate(147)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#fbbc04"/><rect x="1.5" y="2.5" width="21" height="2" fill="#ffe07a" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/></g><rect transform="translate(0 3) translate(58 22) rotate(-147)" y="-4.5" width="24" height="9" rx="1.5" fill="#1c6b33"/><g transform="translate(58 22) rotate(-147)"><rect y="-4.5" width="24" height="9" rx="1.5" fill="#34a853"/><rect x="1.5" y="2.5" width="21" height="2" fill="#7fd49a" opacity=".8"/><rect x="5" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="10" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="15" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="20" y="-1" width="2" height="2" fill="#000" opacity=".1"/><rect x="3" y="3.1" width="20.5" height="2.6" rx="1.4" fill="#f4fbff"/><rect x="8" y="0.9" width="1.6" height="2.4" rx=".8" fill="#f4fbff"/><rect x="16" y="1.5" width="1.6" height="1.8" rx=".8" fill="#f4fbff"/></g></svg>';
+
+// The top bar: a soft pill that takes the active section's biome colours
+// (data-biome, set in sections.js). Hover and active states move only
+// transforms; the labels carry a copy of their text (data-t) for the roll-up.
+const pill = label => `<span class="pv-pill-lbl" data-t="${esc(label)}">${esc(label)}</span>`;
 
 function barHTML() {
-  const cubeIcon = '<svg class="pv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>';
-  const boltIcon = '<svg class="pv-ico pv-bolt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.6H11L9.8 22l9.7-12H12.8z" fill="url(#pvGoldMetal)" stroke="#231203" stroke-width="1.1" stroke-linejoin="round"/></svg>';
-  const svgDefs = `
-    <svg class="pv-bar-defs" width="0" height="0" aria-hidden="true">
-      <defs>
-        <linearGradient id="pvGoldMetal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style="stop-color:var(--ico-hi, #fff4b8)"/>
-          <stop offset="35%" style="stop-color:var(--ico-mid, #f2c043)"/>
-          <stop offset="78%" style="stop-color:var(--ico-lo, #c4821a)"/>
-          <stop offset="100%" style="stop-color:var(--ico-sh, #7c4b08)"/>
-        </linearGradient>
-        <linearGradient id="pvGoldShade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style="stop-color:var(--ico-s0, #e5aa32)"/>
-          <stop offset="60%" style="stop-color:var(--ico-s1, #a86a12)"/>
-          <stop offset="100%" style="stop-color:var(--ico-s2, #5d3605)"/>
-        </linearGradient>
-        <linearGradient id="pvEmeraldFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" style="stop-color:var(--track-hi, #bbf7d0)"/>
-          <stop offset="45%" style="stop-color:var(--track-mid, #22c55e)"/>
-          <stop offset="100%" style="stop-color:var(--track-lo, #065f46)"/>
-        </linearGradient>
-      </defs>
-    </svg>`;
-  const links = SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${navIcon(s.id)}<span>${esc(s.label)}</span></a>`).join('');
+  const links = SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${pill(s.label)}</a>`).join('');
   return `
   <header class="pv-bar is-top" id="pvBar" data-biome="snow">
-    ${svgDefs}
-    <i class="pv-bar-frame" aria-hidden="true"></i>
-    <i class="pv-bar-trim" aria-hidden="true"></i>
-    <a class="pv-brand" href="#top" data-to="top"><img class="pv-crest" src="assets/ui/peakhacks-crest.webp" alt="" width="38" height="38"><span class="pv-brand-word" data-text="PeakHacks">PeakHacks</span></a>
-    <nav class="pv-nav" aria-label="Sections">${links}<i class="pv-nav-ink" aria-hidden="true"></i></nav>
+    <a class="pv-brand" href="#top" data-to="top" aria-label="PeakHacks, back to top"><img class="pv-crest" src="assets/ui/peakhacks-crest.webp" alt="" width="38" height="38"><span class="pv-brand-word">PeakHacks</span></a>
+    <nav class="pv-nav" aria-label="Sections"><i class="pv-nav-ink" aria-hidden="true"></i>${links}</nav>
     <div class="pv-bar-end">
-      <a class="pv-btn pv-btn-ghost pv-btn-sm pv-hide-sm" href="${esc(threeDHref())}" data-3d><i class="pv-btn-frame" aria-hidden="true"></i><span>Explore 3D</span></a>
-      <a class="pv-btn pv-btn-fire pv-btn-sm" href="#contact" data-to="contact"><i class="pv-reg-bg" aria-hidden="true"></i><i class="pv-btn-frame" aria-hidden="true"></i><i class="pv-reg-prong pv-reg-prong-t" aria-hidden="true"></i><i class="pv-reg-prong pv-reg-prong-b" aria-hidden="true"></i><i class="pv-reg-sheen" aria-hidden="true"></i>${boltIcon}<span>Register</span></a>
+      <a class="pv-pill pv-pill-ghost pv-hide-sm" href="${esc(threeDHref())}" data-3d>${pill('Explore 3D')}</a>
+      <a class="pv-pill pv-pill-cta" href="#contact" data-to="contact">${pill('Register')}</a>
       <button class="pv-burger" type="button" aria-expanded="false" aria-controls="pvMenu" aria-label="Open menu"><i></i><i></i></button>
     </div>
   </header>
   <div class="pv-menu" id="pvMenu" hidden>
-    <nav aria-label="Menu">${SECTIONS.map((s, i) => `<a href="#${s.id}" data-to="${s.id}" style="--i:${i}">${navIcon(s.id)}<span>${pad(i + 1)}</span><b>${esc(s.label)}</b></a>`).join('')}</nav>
-    <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d style="--i:${SECTIONS.length}"><span>Explore our world in 3D</span>${cubeIcon}</a>
+    <div class="pv-menu-card">
+      <nav aria-label="Menu">${SECTIONS.map((s, i) => `<a href="#${s.id}" data-to="${s.id}" style="--i:${i}"><span>${pad(i + 1)}</span><b>${esc(s.label)}</b></a>`).join('')}</nav>
+      <a class="pv-menu-3d" href="${esc(threeDHref())}" data-3d style="--i:${SECTIONS.length}"><span>Explore our world in 3D</span><b aria-hidden="true">◈</b></a>
+    </div>
   </div>
   <div class="pv-progress" aria-hidden="true"><i></i></div>`;
 }
@@ -1455,7 +1396,6 @@ export function build({ mail = '' } = {}) {
     crewHTML(c) + pastHTML() + legacyHTML() + questsHTML(c) + numbersHTML(c) + contactHTML(c));
   root.insertAdjacentHTML('beforeend', voidHTML());
   $('.pv-hero [data-3d]', root).href = threeDHref();
-  $('.pv-eyebrow span', root).textContent = txt($('#hero .hero-eyebrow'));
   const apply = $('.pv-devfolio-wrap', template.content);
   $('.pv-void .pv-devfolio-wrap', root).replaceWith(apply.cloneNode(true));
   const portalUrl = $('a', apply).href;
