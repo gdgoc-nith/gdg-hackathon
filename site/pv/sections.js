@@ -657,6 +657,8 @@ function quests(root) {
       c.classList.toggle('is-flipped', p > 0.45 + i * 0.09);
     });
   };
+  // Phones show the cards face up from the start, without waiting for the first tracked frame.
+  if (phone) lay(0);
   track(sec, lay);
   addEventListener('resize', () => lay(signals.questP));
 }
