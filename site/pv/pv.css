@@ -8679,6 +8679,24 @@ html.pv-lite .pv-boss-souls {
   margin-inline: auto;
 }
 
+/* A closed book covers half of a landscape spread: centre that half. */
+.pv-phone .pv-journal-frame[data-orientation="landscape"]:is([data-view="front"], [data-view="back"]) .pv-journal-binding {
+  margin-inline: auto;
+  width: 50%;
+}
+
+.pv-phone .pv-journal-mount {
+  transition: transform .3s ease;
+}
+
+.pv-phone .pv-journal-frame[data-orientation="landscape"][data-view="front"] .pv-journal-mount {
+  transform: translateX(-25%);
+}
+
+.pv-phone .pv-journal-frame[data-orientation="landscape"][data-view="back"] .pv-journal-mount {
+  transform: translateX(25%);
+}
+
 .pv-phone .pv-void-pin {
   position: relative;
   height: auto;
@@ -9624,6 +9642,13 @@ html.pv-lite .pv-boss-souls {
 
   .pv-bldg .pv-event-text {
     -webkit-line-clamp: 2;
+  }
+}
+
+/* The smallest phones: keep the cards clear of the counter below them. */
+@media (max-height: 600px) and (max-width: 899px) {
+  .pv-bldg-svg {
+    max-height: 40px;
   }
 }
 

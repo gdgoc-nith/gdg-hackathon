@@ -79,7 +79,7 @@ Every attendee gets a PeakHacks T-shirt and a holographic sticker pack. More pri
 
 All times are IST.
 
-**Friday, 16 January 2027**
+**Saturday, 16 January 2027**
 
 | Time | Event | Where |
 |---|---|---|
@@ -89,7 +89,7 @@ All times are IST.
 | 12:00 | Lunch | Dining Hall |
 | 15:00 | Workshop: modern WebGL and the 3D web | Workshop Hall |
 
-**Saturday, 17 January 2027**
+**Sunday, 17 January 2027**
 
 | Time | Event | Where |
 |---|---|---|

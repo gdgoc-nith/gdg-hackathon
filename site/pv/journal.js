@@ -52,8 +52,12 @@ export function initJournal(root) {
         prev.disabled = cur === 0;
         next.disabled = cur === last;
         const pageTotal = sources.length - 2;
-        const label = cur === 0 ? 'Front cover' : cur === last ? 'Back cover' : `Page ${cur} of ${pageTotal}`;
+        const orientation = mBook.getOrientation();
+        const lastVisible = Math.min(cur + Number(orientation === 'landscape'), pageTotal);
+        const label = cur === 0 ? 'Front cover' : cur === last ? 'Back cover'
+          : lastVisible > cur ? `Pages ${cur}–${lastVisible} of ${pageTotal}` : `Page ${cur} of ${pageTotal}`;
         if (status.textContent !== label) status.textContent = label;
+        frame.dataset.orientation = orientation;
         frame.dataset.view = cur === 0 ? 'front' : cur === last ? 'back' : 'open';
       };
       const pages = sources.map((source, index) => createElement('article', {
@@ -84,6 +88,7 @@ export function initJournal(root) {
           next.addEventListener('click', () => mBook.flipNext());
         },
         onFlip: sync,
+        onChangeOrientation: sync,
       }, pages));
     }
   }

@@ -16,7 +16,10 @@ function countdown(el) {
   const tick = () => {
     const now = Date.now();
     if (now >= starts) {
-      el.innerHTML = `<p class="pv-live">${!Number.isNaN(ends) && now >= ends ? 'That’s a wrap. Thanks for building with us!' : '● Hacking is live right now'}</p>`;
+      const over = !Number.isNaN(ends) && now >= ends;
+      el.innerHTML = `<p class="pv-live">${over ? 'That’s a wrap. Thanks for building with us!' : '● Hacking is live right now'}</p>`;
+      // Check again each minute: a single long timer drifts while a device sleeps.
+      if (!over && !Number.isNaN(ends)) setTimeout(tick, Math.min(ends - now, 60000));
       return;
     }
     let s = Math.floor((starts - now) / 1000);

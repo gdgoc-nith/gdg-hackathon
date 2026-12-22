@@ -45,11 +45,13 @@ export function drawLogo(plain) {
 export function initHero({ onExplore, onDismiss }) {
   drawLogo(false);
 
+  let shown = '';
+  const show = html => { if (html !== shown) count.innerHTML = shown = html; };
   function tick() {
     if (!count || Number.isNaN(starts)) return;
     const now = Date.now();
     if (now >= starts) {
-      count.innerHTML = `<p>${!Number.isNaN(ends) && now >= ends ? 'That’s a wrap. Thanks for building with us!' : 'Hacking is live right now.'}</p>`;
+      show(`<p>${!Number.isNaN(ends) && now >= ends ? 'That’s a wrap. Thanks for building with us!' : 'Hacking is live right now.'}</p>`);
       return;
     }
     const s = Math.floor((starts - now) / 1000);
@@ -59,10 +61,10 @@ export function initHero({ onExplore, onDismiss }) {
       [Math.floor(s / 60) % 60, 'min'],
       [s % 60, 'sec'],
     ];
-    count.innerHTML = parts.map(([n, l]) => `<div><b>${String(n).padStart(2, '0')}</b>${l}</div>`).join('');
+    show(parts.map(([n, l]) => `<div><b>${String(n).padStart(2, '0')}</b>${l}</div>`).join(''));
   }
   tick();
-  setInterval(tick, 1000);
+  setInterval(() => { if (heroOn) tick(); }, 1000);
 
   go?.addEventListener('click', () => {
     if (body.classList.contains('plain')) {
