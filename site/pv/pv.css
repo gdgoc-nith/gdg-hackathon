@@ -11285,8 +11285,3 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 .pv-phone #quests { contain-intrinsic-size: auto 1845px; }
 .pv-phone #numbers { contain-intrinsic-size: auto 535px; }
 .pv-phone #contact { contain-intrinsic-size: auto 2680px; }
-
-/* Phones that skip the End Dimension's WebGL (sections.js) show a still of it. */
-.pv-phone .pv-void.is-still .pv-void-stage {
-  background: #04020a url("../../assets/end-still-mobile.webp") center / cover no-repeat;
-}
