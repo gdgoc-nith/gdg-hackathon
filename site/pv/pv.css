@@ -11180,7 +11180,8 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   content: none;
 }
 
-/* Hero: one still picture, with the title and the countdown over it. */
+/* Hero: one picture, with the title and the countdown over it. Its few
+   motions are below ("Hero motion on phones"). */
 .pv-phone .pv-scene {
   animation: none !important;
   scale: 1.02;
@@ -11193,7 +11194,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   will-change: auto;
 }
 
-.pv-phone :is(.pv-p-aurora, .pv-fog, .pv-lamp, .pv-fall, .pv-aur-glow, .pv-hero-snow, .pv-hero-pile, .pv-snowfall) {
+.pv-phone :is(.pv-aur, .pv-fog, .pv-hero-snow, .pv-hero-pile, .pv-snowfall) {
   display: none !important;
 }
 
@@ -11260,14 +11261,42 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   animation-fill-mode: backwards;
 }
 
-/* Phones scroll the past-events rail natively (sections.js). */
+/* Phones scroll the past-events rail natively: a finger swipes it, and the
+   page scroll walks it along (sections.js past()). */
+.pv-phone .pv-past-rail {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.pv-phone .pv-past-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* The street under the buildings runs the full length of the row. */
+.pv-phone .pv-past-rail::before {
+  content: none;
+}
+
+.pv-phone .pv-past-rail {
+  background:
+    linear-gradient(rgba(233, 213, 255, .44), rgba(233, 213, 255, .44)) 0 calc(100% - 24px) / 100% 1px no-repeat local,
+    repeating-linear-gradient(90deg, rgba(14, 6, 26, .42) 0 2px, transparent 2px 24px) 0 calc(100% - 4px) / 100% 20px no-repeat local,
+    linear-gradient(180deg, rgba(216, 180, 254, .46) 0 2px, #3b2f50 2px 10px, #271e38 10px 16px, #140d20 16px 20px) 0 calc(100% - 4px) / 100% 20px no-repeat local,
+    linear-gradient(transparent, rgba(192, 132, 252, .16)) 0 calc(100% - 25px) / 100% 22px no-repeat local;
+}
+
 .pv-phone .pv-past-track {
   will-change: auto;
+  transform: none !important;
 }
 
 /* Sections off screen are not styled, laid out or painted until they come
    near, and their background art is not fetched before then. Until a section
-   has been drawn once, it holds the height it has on a 390 px phone; after
+   has been drawn once, it holds the height it has on a 390 px phone (less
+   its padding, which is added to it); after
    that the browser remembers its real height (auto). goTo() in scroll.js
    settles on its target if a section on the way turns out taller or shorter. */
 .pv-phone #pvMain > .pv-sec {
@@ -11275,13 +11304,137 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   contain-intrinsic-size: auto 900px;
 }
 
-.pv-phone #about { contain-intrinsic-size: auto 760px; }
-.pv-phone #timeline { contain-intrinsic-size: auto 690px; }
-.pv-phone #partners { contain-intrinsic-size: auto 1670px; }
-.pv-phone #awards { contain-intrinsic-size: auto 2470px; }
-.pv-phone #crew { contain-intrinsic-size: auto 840px; }
-.pv-phone #past { contain-intrinsic-size: auto 945px; }
-.pv-phone #legacy { contain-intrinsic-size: auto 850px; }
-.pv-phone #quests { contain-intrinsic-size: auto 1845px; }
-.pv-phone #numbers { contain-intrinsic-size: auto 535px; }
-.pv-phone #contact { contain-intrinsic-size: auto 2680px; }
+.pv-phone #pvMain > #about { contain-intrinsic-size: auto 686px; }
+.pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 592px; }
+.pv-phone #pvMain > #partners { contain-intrinsic-size: auto 1320px; }
+.pv-phone #pvMain > #awards { contain-intrinsic-size: auto 2310px; }
+.pv-phone #pvMain > #crew { contain-intrinsic-size: auto 558px; }
+.pv-phone #pvMain > #past { contain-intrinsic-size: auto 595px; }
+.pv-phone #pvMain > #legacy { contain-intrinsic-size: auto 749px; }
+.pv-phone #pvMain > #quests { contain-intrinsic-size: auto 1630px; }
+.pv-phone #pvMain > #numbers { contain-intrinsic-size: auto 302px; }
+.pv-phone #pvMain > #contact { contain-intrinsic-size: auto 2371px; }
+
+/* Drawn once, kept drawn (sections.js pauseOffscreen). */
+.pv-phone #pvMain > .pv-sec.pv-drawn {
+  content-visibility: visible;
+}
+
+/* Phones: stills of the About figure (in config.skin; remake it when the
+   skin changes) and the Prizes trophy hold their places while the one live
+   3D canvas is loading or showing the other (mobile3d.js adds .is-live). */
+.pv-phone .pv-slot-about:not(.is-live) {
+  background: url("../../assets/about-figure-still.png") center / auto 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.pv-phone .pv-slot-trophy:not(.is-live) {
+  background:
+    url("../../assets/awards-trophy-still.webp") center / auto 100% no-repeat,
+    radial-gradient(ellipse closest-side, rgba(255, 186, 74, .16), transparent);
+}
+
+/* Phones have no running figure (mascot.js is desktop only): the spots kept
+   free for it in each section close up. About keeps its figure and Prizes
+   its trophy (mobile3d.js). */
+.pv-phone :is(.pv-slot-partners, .pv-slot-crew, .pv-slot-quests, .pv-slot-numbers, .pv-slot-contact, .pv-past .pv-ledge) {
+  display: none;
+}
+
+/* Phone stages are in the page flow, not pinned under the bar, so they drop
+   the bar's clearance and their full-screen height. */
+.pv-phone .pv-awards .pv-stage {
+  padding-top: 12px;
+}
+
+.pv-phone .pv-past-stage {
+  position: relative;
+  height: auto;
+  padding-top: 12px;
+  padding-bottom: 0;
+}
+
+.pv-phone .pv-past-foot {
+  position: static;
+  margin: 18px var(--gut) 0;
+}
+
+.pv-phone .pv-quests:not(.is-fan):not(.is-deck) .pv-quests-stage {
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+
+/* The film strip sat low to leave the runner room above it. */
+.pv-phone .pv-film {
+  margin-top: 56px;
+}
+
+.pv-phone .pv-ticker {
+  margin-top: 28px;
+}
+
+.pv-phone #pvMain > .pv-sec:not(#about, #timeline) {
+  padding-top: 34px;
+  padding-bottom: 34px;
+}
+
+/* ---------- Hero motion on phones ----------
+   A few slow loops over the still picture, each on transform or opacity only,
+   so the compositor plays them without repainting and without script: the
+   picture leans in, the aurora glow breathes, the lantern flickers, light runs
+   down the icefall (pv-lamp and pv-fall above) and snow falls as one tiled
+   layer sliding down by a tile. They start when the loader lifts and pause
+   when the hero is off screen (.pv-off, sections.js). */
+@media (prefers-reduced-motion: no-preference) {
+  html.pv-phone:not(.pv-loading) .pv-hero .pv-scene {
+    animation: pv-phone-lean 28s ease-in-out infinite alternate !important;
+  }
+
+  html.pv-phone:not(.pv-loading) .pv-hero .pv-aur-glow {
+    animation: pv-aur-glow 6.5s ease-in-out infinite alternate;
+  }
+
+  .pv-phone .pv-hero-media::after {
+    content: "";
+    position: absolute;
+    inset: -220px 0 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 8% 12%, rgba(246, 250, 255, .9) 0 1.6px, transparent 2.4px),
+      radial-gradient(circle at 31% 64%, rgba(214, 240, 255, .7) 0 1.1px, transparent 1.9px),
+      radial-gradient(circle at 54% 27%, rgba(246, 250, 255, .85) 0 2px, transparent 2.8px),
+      radial-gradient(circle at 77% 81%, rgba(246, 250, 255, .6) 0 1.2px, transparent 2px),
+      radial-gradient(circle at 92% 44%, rgba(214, 240, 255, .8) 0 1.5px, transparent 2.3px),
+      radial-gradient(circle at 19% 88%, rgba(246, 250, 255, .55) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 66% 6%, rgba(209, 250, 229, .6) 0 1.3px, transparent 2.1px),
+      radial-gradient(circle at 42% 95%, rgba(246, 250, 255, .75) 0 1.8px, transparent 2.6px);
+    background-size: 220px 220px;
+    opacity: 0;
+  }
+
+  html.pv-phone:not(.pv-loading) .pv-hero-media::after {
+    opacity: .85;
+    transition: opacity 1.2s ease-out;
+    animation: pv-phone-snow 11s linear infinite, pv-phone-sway 5s ease-in-out infinite alternate;
+  }
+
+  .pv-phone .pv-hero.pv-off :is(.pv-scene, .pv-aur-glow, .pv-lamp, .pv-fall i),
+  .pv-phone .pv-hero.pv-off .pv-hero-media::after {
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes pv-phone-lean {
+  from { scale: 1.02; }
+  to { scale: 1.07; }
+}
+
+@keyframes pv-phone-snow {
+  to { translate: 0 220px; }
+}
+
+@keyframes pv-phone-sway {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}

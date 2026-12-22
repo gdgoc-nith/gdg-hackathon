@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, phone, reduced, resetGovernor, whenQuiet } from './pv/scroll.js';
+import { measure, phone, reduced, resetGovernor } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -149,15 +149,20 @@ export async function initPageView() {
     const sections = initSections(root, { skin: config.skin });
     new ResizeObserver(measure).observe(root);
     await Promise.race([hero.ready, wait(PHONE_LOADER_CAP)]);
+    // The hero's bytes are in: download the inline 3D (the About figure and
+    // the trophy) while the loader finishes, and build it as soon as the page
+    // opens, so the figure is there by the time About scrolls in. Until then
+    // About shows a still of it (pv.css).
+    const mobile3d = reduced ? null : import('./pv/mobile3d.js')
+      .then(m => { m.warmMobile3D(config.skin); return m; })
+      .catch(err => { console.warn('Mobile 3D:', err); return null; });
     setLoader(0.94, 'Opening PeakHacks…');
     await finishLoader(setLoader, sections.land, { fontWait: 1200 });
-    if (!reduced) {
-      whenQuiet(() => {
-        import('./pv/mobile3d.js')
-          .then(({ initMobile3D }) => { (window.__pv ??= {}).mobile3d = initMobile3D(root, { skin: config.skin }); })
-          .catch(err => console.warn('Mobile 3D:', err));
-      }, { after: performance.now() + 1500 });
-    }
+    mobile3d?.then(m => {
+      if (!m) return;
+      const start = () => { (window.__pv ??= {}).mobile3d = m.initMobile3D(root, { skin: config.skin }); };
+      if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 300 }); else setTimeout(start, 50);
+    });
     return;
   }
   setLoader(0.32, 'Loading artwork & skins…');

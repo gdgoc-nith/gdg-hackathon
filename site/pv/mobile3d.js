@@ -25,6 +25,25 @@ function loadAvatarMod() {
   return (avatarPromise ??= import('@engine/world/avatar.js'));
 }
 
+// Download the renderer, the avatar code, the skin and the trophy model without
+// building anything: page.js calls this while the loader is finishing.
+export function warmMobile3D(skin = 'assets/me.png') {
+  if (reduced) return;
+  loadThree().catch(() => {});
+  loadAvatarMod().catch(() => {});
+  loadTrophyBytes().catch(() => {});
+  if (skin) new Image().src = skin;
+}
+
+// Each slot shows a still (pv.css) while the shared canvas is elsewhere or
+// still loading: the figure once it has drawn with its skin, the trophy at once.
+let avatarDrawn = false;
+function markLive() {
+  const ok = !!shared && !shared.lost;
+  slotRegistry?.get('about')?.classList.toggle('is-live', ok && avatarDrawn && currentSlotId === 'about');
+  slotRegistry?.get('trophy')?.classList.toggle('is-live', ok && currentSlotId === 'trophy');
+}
+
 function loadTrophyBytes() {
   return (trophyBytesPromise ??= fetch('assets/models/trophy.bin').then(r => {
     if (!r.ok) throw new Error('Trophy HTTP ' + r.status);
@@ -152,9 +171,13 @@ async function ensureShared(skin) {
     let raf = 0, last = 0, acc = 0, t = 0, stopped = false, lastW = 0, lastH = 0;
 
     const avatarScene = buildAvatarScene(THREE, createAvatar, skin, () => {
+      avatarDrawn = true;
       if (shared && !shared.lost && currentSlotId === 'about') renderNow();
+      markLive();
     });
     const trophyScene = buildTrophyScene(THREE, bytes);
+    // A skin that never arrives leaves the default skin on: show that one.
+    setTimeout(() => { if (!avatarDrawn) { avatarDrawn = true; markLive(); } }, 4000);
 
     // Pre-compile both scenes on this single context, yielding one macrotask
     // between shaders so #about -> #awards switching performs zero shader
@@ -278,6 +301,7 @@ async function ensureShared(skin) {
         }
         sizeToSlot(slot);
         renderNow();
+        markLive();
         kick();
       },
       pause() {
@@ -321,6 +345,8 @@ export function releaseMobile3D() {
   try { shared.dispose(); } catch {}
   shared = null;
   currentSlotId = null;
+  avatarDrawn = false;
+  markLive();
 }
 
 export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
@@ -361,7 +387,7 @@ export function initMobile3D(root, { skin = 'assets/me.png' } = {}) {
         if (other && shared) shared.attach(other.id, other.el);
         else shared?.pause();
       }
-    }, { rootMargin: '360px 0px' });
+    }, { rootMargin: '40px 0px' }); // Stills (pv.css) cover the slot until it arrives.
     io.observe(s.el);
   }
 
