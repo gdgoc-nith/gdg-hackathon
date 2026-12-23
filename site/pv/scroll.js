@@ -175,21 +175,23 @@ export function whenQuiet(fn, { after = 0, quiet = 450 } = {}) {
 export function goTo(target, { instant = false } = {}) {
   const el = typeof target === 'string' ? document.getElementById(target) : target;
   const dest = () => Math.max(0, !el || el.id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - (el.dataset.offset ? +el.dataset.offset : 72));
-  const top = dest();
+  const top = dest(), from = scrollY;
   scrollTo({ top, behavior: instant || reduced ? 'auto' : 'smooth' });
-  if (el && el.id !== 'top') settleOn(dest, top);
+  if (el && el.id !== 'top') settleOn(dest, top, from);
 }
 
 // On phones, sections off screen hold an estimated height until they are first
 // drawn (content-visibility in pv.css), so a section passed on the way can
 // move the target. Once the scroll stops, land on the target, a few times at
 // most. A touch, wheel or key from the visitor cancels it, and so does any
-// other scroll that took the page somewhere else.
+// other scroll that took the page off the way from where it was to the aim,
+// or back against it. Safari can stop a long smooth scroll partway when
+// sections on the way grow; that stop is on the way, so the page still lands.
 let settling = null;
-function settleOn(dest, aim) {
+function settleOn(dest, aim, from) {
   settling?.();
   const until = performance.now() + 3000;
-  let lastY = NaN, still = 0, tries = 0, timer = 0;
+  let lastY = NaN, still = 0, tries = 0, timer = 0, prevY = from;
   const stop = () => {
     clearTimeout(timer);
     for (const type of ['touchstart', 'wheel', 'keydown']) removeEventListener(type, stop, true);
@@ -197,6 +199,8 @@ function settleOn(dest, aim) {
   };
   const check = () => {
     const y = scrollY;
+    if ((y - prevY) * Math.sign(aim - from) < -50) { stop(); return; }
+    prevY = y;
     if (y !== lastY) { lastY = y; still = 0; } else still++;
     if (still < 3) {
       if (performance.now() > until) stop(); else timer = setTimeout(check, 60);
@@ -204,9 +208,10 @@ function settleOn(dest, aim) {
     }
     const max = document.documentElement.scrollHeight - innerHeight;
     const want = Math.min(dest(), max);
-    // Arrived, out of tries, or the page was scrolled away from the aim.
-    if (Math.abs(want - y) <= 2 || tries++ >= 4 || Math.abs(Math.min(aim, max) - y) > innerHeight) { stop(); return; }
-    aim = want;
+    // Arrived, out of tries, or the page was scrolled off its way to the aim.
+    const lo = Math.min(from, aim, max) - innerHeight, hi = Math.max(from, Math.min(aim, max)) + innerHeight;
+    if (Math.abs(want - y) <= 2 || tries++ >= 4 || y < lo || y > hi) { stop(); return; }
+    from = prevY = y; aim = want;
     scrollTo({ top: want, behavior: 'auto' });
     lastY = NaN; still = 0;
     timer = setTimeout(check, 60);

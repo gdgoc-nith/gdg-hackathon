@@ -30,7 +30,12 @@ function read() {
     const lines = (item.querySelector('.schedule-time')?.textContent || '').split(/\n|(?=\d{2}:\d{2})/).map(s => s.trim()).filter(Boolean);
     const time = lines.pop() || '';
     if (lines.length) day = lines.join(' ');
-    return { day, time, title: txt(item.querySelector('strong')), text: txt(item.querySelector('.aside')) };
+    return {
+      day, time, title: txt(item.querySelector('strong')),
+      venue: txt(item.querySelector('.schedule-venue')),
+      text: txt(item.querySelector('.schedule-description') || item.querySelector('.aside')),
+      deadline: item.hasAttribute('data-deadline'),
+    };
   });
 
   const prizes = $$('#prizes .prize-tier').map(p => {
@@ -172,8 +177,14 @@ function timelineHTML(c) {
   }
   const cover = `
     <article class="pv-journal-leaf pv-journal-cover" data-density="hard">
-      <img src="assets/expedition-cover.webp" srcset="assets/expedition-cover-mobile.webp 600w, assets/expedition-cover.webp 810w" sizes="(max-width: 600px) 300px, 540px" width="810" height="1080" draggable="false" loading="lazy"
-        decoding="async" alt="PeakHacks Expedition Journal, GDG on Campus, NIT Hamirpur">
+      <div class="j-board">
+        <div class="j-brand"><b>PEAKHACKS</b>GDG ON CAMPUS • NIT HAMIRPUR</div>
+        <div class="j-title"><b>QUEST</b> <b>LOG</b></div>
+        <div class="j-crest" aria-hidden="true"></div>
+        <div class="j-base">NIT HAMIRPUR</div>
+        ${[0, 1, 2, 3].map(n => `<i class="j-corner j-c${n}" aria-hidden="true"></i>`).join('')}
+        <div class="j-veil" aria-hidden="true"></div>
+      </div>
     </article>`;
   const leaves = pages.map(({ day, events }, i) => `
     <article class="pv-journal-leaf pv-journal-paper">
@@ -183,9 +194,13 @@ function timelineHTML(c) {
           <span>IST</span>
         </header>
         <ol>${events.map(s => `
-          <li class="pv-journal-entry">
-            <time>${esc(s.time)}</time>
-            <div><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></div>
+          <li class="pv-journal-entry${s.deadline ? ' is-deadline' : ''}">
+            <time datetime="${esc(s.time)}">${esc(s.time)}</time>
+            <div>
+              <h4>${esc(s.title)}</h4>
+              ${s.venue ? `<span class="pv-journal-venue">${esc(s.venue)}</span>` : ''}
+              <p>${esc(s.text)}</p>
+            </div>
           </li>`).join('')}
         </ol>
         <footer aria-hidden="true">${pad(i + 1)}</footer>

@@ -3556,7 +3556,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 /* ---------- Expedition journal ---------- */
 .pv-sec.pv-journal {
-  --journal-ink: #203b41;
+  --journal-ink: #302639;
   isolation: isolate;
   padding-block: 0 clamp(70px, 11svh, 110px);
   /* Match the sky at each end regardless of the number of page turns. */
@@ -3635,6 +3635,25 @@ html.pv-lite .pv-bar:not(.is-top) {
   perspective: 2200px;
 }
 
+/* Light the silhouette from behind, then soften the halo around the open pages. */
+.pv-journal-frame::before {
+  content: "";
+  position: absolute;
+  inset: -6% 5%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 53%, #b68be37a, #986ac45c 35%, #7654a73b 53%, transparent 72%);
+  opacity: .9;
+  transition: opacity .4s ease-out;
+}
+
+.pv-journal-frame[data-orientation="portrait"]::before {
+  inset-inline: -25%;
+}
+
+.pv-journal-frame[data-view="open"]::before {
+  opacity: .38;
+}
+
 .pv-journal-model {
   --depth: clamp(46px, 5vw, 72px);
   position: absolute;
@@ -3655,17 +3674,17 @@ html.pv-lite .pv-bar:not(.is-top) {
   transform-style: preserve-3d;
   pointer-events: none;
   transform: translateZ(-1px);
-  background: #092f34;
-  border-radius: 6px;
-  box-shadow: 0 0 0 3px #0b383d, 0 0 0 5px #041a21;
+  background: #362531;
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px #674853, 0 0 0 5px #2b1e2c;
 }
 
 .pv-journal-binding>span {
   position: absolute;
   inset: -3px;
-  border-radius: 8px;
+  border-radius: 2px;
   transform: translateZ(calc(-1 * var(--depth)));
-  background: #052729;
+  background-color: #392934;
   box-shadow: 0 2px 0 2px #04181d, 0 28px 42px -8px #000a;
 }
 
@@ -3676,9 +3695,9 @@ html.pv-lite .pv-bar:not(.is-top) {
   content: "";
   position: absolute;
   background:
-    linear-gradient(var(--lines, 0deg), #46352066, transparent 25%, #fff8d542 64%, #36270f80),
-    repeating-linear-gradient(var(--lines, 0deg), #c8bea6, #ede1c7 3px, #b8aa8b 5px);
-  border: solid #08282c;
+    linear-gradient(var(--lines, 0deg), #42333e66, transparent 25%, #fff8d52a 64%, #36253880),
+    repeating-linear-gradient(var(--lines, 0deg), #ae9b8b, #d4c0a6 3px, #a58f80 5px);
+  border: solid #513542;
   box-shadow: inset 0 0 7px #251e12a8;
 }
 
@@ -3710,7 +3729,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 .pv-journal-frame[data-view="front"] .pv-journal-binding>i:first-child,
 .pv-journal-frame[data-view="back"] .pv-journal-binding>i:last-child {
-  background: linear-gradient(90deg, #195462, #062631 85%);
+  background: linear-gradient(90deg, #79515e 12%, #503642 12% 78%, #332331 78%);
 }
 
 .pv-journal-frame:not([data-orientation]) .pv-journal-binding,
@@ -3769,29 +3788,187 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 .pv-journal-cover {
   height: 100%;
-  border-radius: 1.5% 3% 3% 1.5%;
-  background: #062f34 url("../../assets/journal-grain.svg");
-  background-blend-mode: soft-light;
-  box-shadow: 0 2px 0 #001a20;
+  border-radius: 2px;
+  background-color: #3b2733;
+  box-shadow: 2px 2px #624050, 4px 4px #2a1b2c, 6px 6px 9px #160e1e99;
 }
 
-.pv-journal-cover img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  pointer-events: none;
+.pv-journal.pv-near :is(.pv-journal-cover, .pv-journal-binding>span) {
+  background-image: url("../../assets/journal/leather.webp");
+  background-size: 100% 100%;
+  image-rendering: pixelated;
 }
 
-/* Light catches the edge of the rounded leather board. */
-.pv-journal-cover::after {
-  content: "";
+.j-board, .j-veil {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(120deg, #fffcdf12, transparent 45%, #030f1824);
-  box-shadow: inset 0 2px 3px #e8ead973, inset -3px -4px 5px #0009;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.j-board {
+  text-align: center;
+  color: #d9be97;
+  text-shadow: 0 .48cqi #251a26;
+  font: 600 2.8cqi/1.15 var(--f-display);
+  background: linear-gradient(135deg, #9b7bb016, transparent 34%, #57466c36 70%, transparent);
+}
+
+.j-board::before {
+  content: "";
+  position: absolute;
+  inset: 4% 5%;
+  border: .52cqi solid #7d5c58;
+  box-shadow: 0 .55cqi #251a26, inset 0 .55cqi #251a26;
+}
+
+.j-brand, .j-title, .j-base {
+  position: absolute;
+  inset-inline: 9%;
+}
+
+.j-brand { top: 10%; }
+.j-brand b {
+  display: block;
+  color: #c6acca;
+  font-size: 5cqi;
+  letter-spacing: .09em;
+}
+
+.j-title {
+  top: 23%;
+  color: #e4c89c;
+  font-size: 16cqi;
+  line-height: .94;
+  text-shadow: 0 .72cqi #805c53, 0 1.25cqi #241827;
+}
+
+.j-title b { display: block; }
+
+.j-crest {
+  position: absolute;
+  top: 63%;
+  left: 35%;
+  width: 30%;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+}
+
+.pv-journal.pv-near .j-crest {
+  background: url("../../assets/journal/crest.webp") center / contain no-repeat;
+}
+
+.j-base {
+  bottom: 10%;
+  color: #c9ae96;
+  font-size: 3.6cqi;
+  letter-spacing: .09em;
+}
+
+.j-corner {
+  position: absolute;
+  inset: 1.2% 1.7% auto auto;
+  width: 11%;
+  aspect-ratio: 1;
+  clip-path: polygon(0 0, 78% 0, 78% 12%, 100% 12%, 100% 100%, 66% 100%, 66% 64%, 40% 64%, 40% 37%, 0 37%);
+  background:
+    linear-gradient(135deg, #d0ae82 50%, #87634f 50%) 18% 15% / 14% 14% no-repeat,
+    linear-gradient(135deg, #d0ae82 50%, #87634f 50%) 90% 74% / 12% 12% no-repeat,
+    linear-gradient(#b4936d, #b4936d) 0 0 / 100% 9% no-repeat,
+    linear-gradient(135deg, #b08a63 24%, #997354 24% 54%, #785446 54%);
+}
+
+.j-c1 { rotate: 90deg; top: auto; bottom: 1.2%; }
+.j-c2 { rotate: 180deg; inset: auto auto 1.2% 1.7%; }
+.j-c3 { rotate: 270deg; right: auto; left: 1.7%; }
+
+.j-shell {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  width: 50%;
+  container-type: inline-size;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.pv-journal-frame[data-orientation="portrait"] .j-shell { width: 100%; }
+
+.j-link, .j-return, .j-wrap {
+  position: absolute;
+  left: 0;
+  top: 51%;
+  height: 8.5%;
+  transform-origin: left;
+  background-color: #673c47;
+  box-shadow: 0 .48cqi #321d2b;
+}
+
+.pv-journal.pv-near :is(.j-link, .j-return, .j-wrap) {
+  background-image: url("../../assets/journal/strap.webp");
+  background-size: 48cqi 100%;
+  image-rendering: pixelated;
+}
+
+.j-tip { clip-path: polygon(0 0, 60% 0, 60% 18%, 83% 18%, 83% 35%, 100% 35%, 100% 65%, 83% 65%, 83% 82%, 60% 82%, 60% 100%, 0 100%); }
+.j-wrap {
+  left: 101%;
+  width: calc(var(--depth) + 3cqi);
+  translate: 0 0 1.7cqi;
+}
+
+.j-return {
+  left: 89%;
+  width: 12%;
+  transform-origin: right;
+  transform-style: preserve-3d;
+}
+
+.j-return i {
+  position: absolute;
+  inset: -29% auto auto -60%;
+  width: 132%;
+  height: 158%;
+  clip-path: polygon(12% 0, 88% 0, 88% 12%, 100% 12%, 100% 88%, 88% 88%, 88% 100%, 12% 100%, 12% 88%, 0 88%, 0 12%, 12% 12%);
+  background: linear-gradient(135deg, #c3a17a 8%, #a07a59 52%, #74523f 52%);
+  box-shadow: inset .55cqi .55cqi #d0ae80, inset -.55cqi -.55cqi #50372f;
+}
+
+.j-return i::after {
+  content: "";
+  position: absolute;
+  inset: 21%;
+  background:
+    linear-gradient(135deg, #a990b9 22%, #8a719e 22% 54%, #634e76 54%) center / 62% 62% no-repeat,
+    #54394c;
+  box-shadow: inset .55cqi .55cqi #342331, inset -.55cqi -.55cqi #70526e;
+}
+
+.j-veil::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  opacity: 0;
+  background: linear-gradient(127deg, transparent 43%, #a982c917 48%, #c5a3e034 50%, #a982c911 53%, transparent 58%);
+}
+
+/* Only the visible front cover needs a moving glint. */
+.pv-journal-frame[data-view="front"] .j-veil::before {
+  animation: j-pass 8s linear infinite;
+}
+
+.pv-journal.pv-off .j-veil::before { animation-play-state: paused; }
+.pv-lite .pv-journal-frame[data-view="front"] .j-veil::before { animation: none; opacity: .7; }
+
+@keyframes j-pass {
+  0%, 12% { transform: translateX(-32%); opacity: 0; }
+  24% { opacity: .85; }
+  53%, 100% { transform: translateX(32%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-journal-frame::before { transition: none; }
+  .j-veil { display: none; }
 }
 
 .pv-journal-cover-inner {
@@ -3801,16 +3978,15 @@ html.pv-lite .pv-bar:not(.is-top) {
   justify-items: center;
   align-content: center;
   gap: 3cqi;
-  border: .4cqi dashed #c2a169;
-  border-radius: 2%;
-  color: #e3c48b;
+  border: .52cqi solid #7d5c58;
+  color: #d9be97;
   text-shadow: 0 2px #00151c;
   text-transform: uppercase;
 }
 
 .pv-journal-back h3 {
   margin: 0;
-  font: 700 8cqi/1 Georgia, serif;
+  font: 700 8cqi/1 var(--f-display);
   letter-spacing: .04em;
 }
 
@@ -3826,9 +4002,9 @@ html.pv-lite .pv-bar:not(.is-top) {
   border-radius: 1px 6px 6px 1px;
   background:
     linear-gradient(var(--gutter), #444a446e, #7a797024 3%, #ffffff40 10%, transparent 25%, #bcae9112 95%, #746c5826),
-    url("../../assets/journal-grain.svg"), #f6f2e5;
+    url("../../assets/journal-grain.svg"), #e6d8bf;
   background-blend-mode: normal, soft-light, normal;
-  box-shadow: inset 0 0 0 1px #756a5245, inset 0 -3px #cfcabc;
+  box-shadow: inset 0 0 0 1px #756a5245, inset 0 -3px #bfae94;
 }
 
 .pv-journal-paper.--left {
@@ -3840,29 +4016,51 @@ html.pv-lite .pv-bar:not(.is-top) {
   display: flex;
   min-height: 100%;
   flex-direction: column;
-  gap: 5cqi;
+  gap: 4cqi;
   padding: 8cqi 8.5cqi 5cqi;
 }
 
 .pv-journal-paper header {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 3cqi;
-  border-bottom: 2px solid #6b8889;
+  border-bottom: 2px solid #baaa9b;
+}
+
+.pv-journal-paper header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: linear-gradient(90deg, #76577e, #a38165 72%, #baa087);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Start the ink rule when the page settles, after the fold ends. */
+  html:not(.pv-lite) .pv-journal:not(.pv-off) .pv-journal-frame[data-view="open"]:not([data-turning]) .pv-journal-paper header::after {
+    animation: pv-journal-rule .38s ease-out;
+  }
+}
+
+@keyframes pv-journal-rule {
+  from { transform: scaleX(.08); opacity: .45; }
+  to { transform: scaleX(1); opacity: 1; }
 }
 
 .pv-journal-paper h3 {
   margin: 0;
-  color: #19404b;
+  color: #46314c;
   font: 700 10.5cqi/1 var(--f-display);
 }
 
 .pv-journal-paper header span,
 .pv-journal-paper footer,
 .pv-journal-entry time {
-  color: #38646d;
+  color: #5e4668;
   font: 600 max(11px, 3.2cqi)/1.35 var(--f-label);
   font-variant-numeric: tabular-nums;
   letter-spacing: .04em;
@@ -3870,7 +4068,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 .pv-journal-paper ol {
   display: grid;
-  gap: 4cqi;
+  gap: 3cqi;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3878,29 +4076,44 @@ html.pv-lite .pv-bar:not(.is-top) {
 
 .pv-journal-entry {
   display: grid;
-  grid-template-columns: 5.2ch minmax(0, 1fr);
+  grid-template-columns: 6.15ch minmax(0, 1fr);
   font: 500 max(11px, 3.2cqi)/1.3 var(--f-label);
   gap: 3cqi;
 }
 
 .pv-journal-entry+.pv-journal-entry {
-  padding-top: 4cqi;
-  border-top: 1px solid #c1ccc6;
+  padding-top: 3cqi;
+  border-top: 1px solid #bdad9d;
 }
 
 .pv-journal-entry time {
-  padding-top: .4cqi;
+  align-self: start;
+  padding: .28em .12em;
+  background: #d8c7c7;
+  text-align: center;
+}
+
+.pv-journal-entry.is-deadline time {
+  background: #e1c48e;
+  color: #694424;
 }
 
 .pv-journal-entry h4 {
-  margin: 0 0 1cqi;
-  font: 700 max(14px, 4.35cqi)/1.23 var(--f-body);
+  margin: 0 0 .65cqi;
+  font: 700 clamp(14.5px, 4.2cqi, 26px)/1.22 var(--f-body);
+}
+
+.pv-journal-venue {
+  display: block;
+  margin-bottom: .75cqi;
+  color: #634f6e;
+  font: 650 clamp(11.5px, 3.05cqi, 17px)/1.35 var(--f-body);
 }
 
 .pv-journal-entry p {
   margin: 0;
-  color: #40575d;
-  font: 400 max(12.5px, 3.65cqi)/1.4 var(--f-body);
+  color: #4d414e;
+  font: 400 clamp(12.5px, 3.45cqi, 21px)/1.38 var(--f-body);
 }
 
 .pv-journal-paper footer {
@@ -3925,10 +4138,6 @@ html.pv-lite .pv-bar:not(.is-top) {
   .pv-journal-paper-inner {
     gap: 3.5cqi;
     padding: 5cqi 5.5cqi 3cqi;
-  }
-
-  .pv-journal-entry+.pv-journal-entry {
-    padding-top: 3cqi;
   }
 }
 
@@ -8658,45 +8867,6 @@ html.pv-lite .pv-boss-souls {
   pointer-events: none;
 }
 
-.pv-phone .pv-journal-track {
-  overflow: visible;
-}
-
-.pv-phone .pv-journal-stage {
-  position: relative;
-  min-height: 0;
-  padding-block: 8px 18px;
-}
-
-.pv-phone .pv-journal-model {
-  transform: none !important;
-  translate: none !important;
-  transform-style: flat !important;
-}
-
-.pv-phone .pv-journal-frame {
-  perspective: none;
-  margin-inline: auto;
-}
-
-/* A closed book covers half of a landscape spread: centre that half. */
-.pv-phone .pv-journal-frame[data-orientation="landscape"]:is([data-view="front"], [data-view="back"]) .pv-journal-binding {
-  margin-inline: auto;
-  width: 50%;
-}
-
-.pv-phone .pv-journal-mount {
-  transition: transform .3s ease;
-}
-
-.pv-phone .pv-journal-frame[data-orientation="landscape"][data-view="front"] .pv-journal-mount {
-  transform: translateX(-25%);
-}
-
-.pv-phone .pv-journal-frame[data-orientation="landscape"][data-view="back"] .pv-journal-mount {
-  transform: translateX(25%);
-}
-
 .pv-phone .pv-void-pin {
   position: relative;
   height: auto;
@@ -11437,4 +11607,76 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 @keyframes pv-phone-sway {
   from { transform: translateX(-10px); }
   to { transform: translateX(10px); }
+}
+
+/* ---------- Desktop: fewer compositor layers ----------
+   A paused animation still keeps its element on its own compositor layer, and
+   content painted over it is promoted too: desktop carried 100–240 layers.
+   Off screen (.pv-off, sections.js) the loops above stop instead; they start
+   again, unseen, before their section comes back. The page background is
+   painted on #pv rather than on a fixed layer under all of the content. */
+html:not(.pv-phone) .pv-off .pv-wordmark::before,
+html:not(.pv-phone) .pv-off .pv-float,
+html:not(.pv-phone) .pv-off .pv-aurora i,
+html:not(.pv-phone) .pv-off .pv-flake,
+html:not(.pv-phone) .pv-off .pv-vine,
+html:not(.pv-phone) .pv-off .pv-glyph-face::after,
+html:not(.pv-phone) .pv-off .pv-fin-aurora>span,
+html:not(.pv-phone) .pv-off .pv-fin-portal>span,
+html:not(.pv-phone) .pv-off .pv-aur,
+html:not(.pv-phone) .pv-off .pv-aur i,
+html:not(.pv-phone) .pv-off .pv-aur-glow,
+html:not(.pv-phone) .pv-off .pv-fog i,
+html:not(.pv-phone) .pv-off .pv-scene,
+html:not(.pv-phone) .pv-off .pv-lamp,
+html:not(.pv-phone) .pv-off .pv-fall i,
+html:not(.pv-phone) .pv-off .pv-cue i,
+html:not(.pv-phone) .pv-off .pv-logo-mark,
+html:not(.pv-phone) .pv-off .pv-medal::after,
+html:not(.pv-phone) .pv-off .pv-streak,
+html:not(.pv-phone) .pv-off .pv-biome-pulse,
+html:not(.pv-phone) .pv-off .pv-awards-glow,
+html:not(.pv-phone) .pv-off .pv-legacy-glow,
+html:not(.pv-phone) .pv-off .pv-legacy-fireflies i,
+html:not(.pv-phone) .pv-off .pv-crew-glow,
+html:not(.pv-phone) .pv-off .pv-player-mystery,
+html:not(.pv-phone) .pv-off .pv-boss-aura,
+html:not(.pv-phone) .pv-off .pv-boss-halo,
+html:not(.pv-phone) .pv-off .pv-boss-bar i,
+html:not(.pv-phone) .pv-off .pv-boss-souls i,
+html:not(.pv-phone) .pv-off .pv-player[data-rank="wither"] .pv-player-tag i,
+html:not(.pv-phone) .pv-off .pv-quest-icon,
+html:not(.pv-phone) .pv-off .pv-quest-gem,
+html:not(.pv-phone) .pv-off .pv-quest-orb::before,
+html:not(.pv-phone) .pv-off .pv-partners-cherry-glow,
+html:not(.pv-phone) .pv-off .pv-partners-sunset-glow,
+html:not(.pv-phone) .pv-off .pv-contact-portal-glow,
+html:not(.pv-phone) .pv-off .pv-contact-lava-glow,
+html:not(.pv-phone) .pv-off .pv-tabs button[aria-selected="true"],
+html:not(.pv-phone) .pv-off .pv-bldg-banner,
+html:not(.pv-phone) .pv-off .pv-bldg-smoke,
+html:not(.pv-phone) .pv-off .pv-bldg-forge,
+html:not(.pv-phone) .pv-off .pv-bldg-torch,
+html:not(.pv-phone) .pv-off .pv-bldg-lantern,
+html:not(.pv-phone) .pv-off .pv-event-boss::after,
+html:not(.pv-phone) .pv-off .pv-tabs-ink {
+  animation: none !important;
+}
+
+html:not(.pv-phone) #pv {
+  background:
+    radial-gradient(60% 42% at 20% 18%, rgba(16, 185, 129, .06), transparent 70%),
+    radial-gradient(50% 40% at 85% 75%, rgba(133, 112, 86, .055), transparent 70%),
+    var(--bg);
+}
+
+html:not(.pv-phone) #pv::before {
+  content: none;
+}
+
+/* One-shot entrances end on the element's own style (as on phones above). */
+html:not(.pv-phone) .pv-hero .pv-intro,
+html:not(.pv-phone) .pv-panel.in,
+html:not(.pv-phone) body.pv-on [data-r="fade"].in i {
+  animation-fill-mode: backwards;
 }

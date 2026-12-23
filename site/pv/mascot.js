@@ -712,16 +712,22 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (win.ch === vh) camera.clearViewOffset();
     else camera.setViewOffset(vw, vh, 0, 0, win.cw, win.ch);
   }
-  if (phone) ensurePhoneBuffer();
-  else {
-    // Pre-size a single working WebGL2 drawing buffer on desktop at init so
-    // transitions between sections never reallocate the framebuffer mid-scroll.
-    win.cw = Math.min(Math.ceil(vw / STEP) * STEP, 768);
-    win.ch = Math.min(Math.ceil(vh / STEP) * STEP, 768);
+  // Desktop: one drawing buffer as large as the window can ever need (the
+  // screen, rounded up to STEP), allocated at start and on a window resize,
+  // never while scrolling. A buffer that grew mid-scroll (the About entrance
+  // flies the runner towards the camera) reallocated the WebGL framebuffer and
+  // held the page until the GPU caught up.
+  function ensureDesktopBuffer() {
+    const cw = Math.ceil(vw / STEP) * STEP, ch = Math.ceil(vh / STEP) * STEP;
+    if (win.cw === cw && win.ch === ch) return;
+    win.cw = cw; win.ch = ch;
+    win.shownX = win.shownY = NaN;
     renderer.setSize(win.cw, win.ch, false);
     canvas.style.width = `${win.cw}px`;
     canvas.style.height = `${win.ch}px`;
   }
+  if (phone) ensurePhoneBuffer();
+  else ensureDesktopBuffer();
   function fit() {
     if (phone) {
       ensurePhoneBuffer();
@@ -739,16 +745,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     const x0 = Math.max(0, box.x0 - PAD), y0 = Math.max(0, box.y0 - PAD);
     const x1 = Math.min(vw, box.x1 + PAD), y1 = Math.min(vh, box.y1 + PAD);
     if (!(x1 > x0 && y1 > y0)) return false;
-    const w = x1 - x0, h = y1 - y0;
-    const needW = Math.min(Math.ceil(vw / STEP) * STEP, Math.ceil((w + 64) / STEP) * STEP);
-    const needH = Math.min(Math.ceil(vh / STEP) * STEP, Math.ceil((h + 64) / STEP) * STEP);
-    // Grow monotonically if needed, never shrinking mid-scroll to avoid GPU pipeline stalls.
-    if (needW > win.cw || needH > win.ch) {
-      win.cw = Math.max(win.cw, needW);
-      win.ch = Math.max(win.ch, needH);
-      renderer.setSize(win.cw, win.ch, false);
-      canvas.style.width = `${win.cw}px`; canvas.style.height = `${win.ch}px`;
-    }
+    ensureDesktopBuffer();
     // Centre the window on the box, kept on screen; whole pixels so the image stays sharp.
     win.x = Math.round(Math.min(Math.max((x0 + x1 - win.cw) / 2, Math.min(0, vw - win.cw)), Math.max(0, vw - win.cw)));
     win.y = Math.round(Math.min(Math.max((y0 + y1 - win.ch) / 2, Math.min(0, vh - win.ch)), Math.max(0, vh - win.ch)));
