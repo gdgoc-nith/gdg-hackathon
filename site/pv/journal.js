@@ -1,4 +1,5 @@
-import { phone, whenQuiet, state } from './scroll.js';
+import { enchant } from './enchantment.js';
+import { phone, state } from './scroll.js';
 
 export function initJournal(root) {
   const section = root.querySelector('.pv-journal');
@@ -19,74 +20,6 @@ export function initJournal(root) {
   const portrait = sources.map((_, index) => index);
   const landscape = portrait.filter(index => index === 0 || index % 2 === 1);
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-  // On touch phones, show the clean parchment schedule cards immediately (zero
-  // blank frame and zero Hero-blocking delay), then lazily upgrade to a flat,
-  // tap/swipe interactive Expedition Journal when scrolled into view — without
-  // the scroll-pinned 3D perspective stage that dropped frames on mobile Chrome.
-  if (phone) {
-    track.hidden = true;
-    fallback.hidden = false;
-    let modPromise = null, bookPromise = null;
-    const warmPhoneBook = () => (modPromise ??= import('../../vendor/journal/pageflip.min.js'));
-    const startPhoneBook = () => (bookPromise ??= mountPhoneBook().catch(err => console.warn('Expedition journal (mobile):', err)));
-    // Fetched after the landing page opens, so it never competes with the hero picture.
-    whenQuiet(() => warmPhoneBook().catch(() => {}), { after: performance.now() + 3000, quiet: 120 });
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(([entry]) => {
-        if (!entry?.isIntersecting || document.documentElement.classList.contains('pv-loading')) return;
-        io.disconnect();
-        if (!bookPromise) startPhoneBook();
-      }, { rootMargin: '420px 0px' });
-      io.observe(section);
-    }
-    return Promise.resolve();
-
-    async function mountPhoneBook() {
-      const { createElement, createRoot, HTMLFlipBook } = await warmPhoneBook();
-      let mBook = null;
-      const sync = () => {
-        if (!mBook) return;
-        const cur = mBook.getCurrentPageIndex();
-        const last = sources.length - 1;
-        prev.disabled = cur === 0;
-        next.disabled = cur === last;
-        const pageTotal = sources.length - 2;
-        const label = cur === 0 ? 'Front cover' : cur === last ? 'Back cover' : `Page ${cur} of ${pageTotal}`;
-        if (status.textContent !== label) status.textContent = label;
-        frame.dataset.view = cur === 0 ? 'front' : cur === last ? 'back' : 'open';
-      };
-      const pages = sources.map((source, index) => createElement('article', {
-        key: index,
-        className: source.className,
-        'data-density': source.dataset.density,
-        dangerouslySetInnerHTML: { __html: source.innerHTML },
-      }));
-      const host = frame.querySelector('.pv-journal-mount');
-      createRoot(host).render(createElement(HTMLFlipBook, {
-        className: 'pv-journal-book', width: 320, height: 427,
-        size: 'stretch', minWidth: 260, maxWidth: 480, minHeight: 0, maxHeight: 640,
-        autoSize: false, showCover: true, usePortrait: true, useMouseEvents: true,
-        maxShadowOpacity: 0.25,
-        onInit({ object }) {
-          mBook = object;
-          frame.querySelector('.pv-journal-preview').hidden = true;
-          frame.setAttribute('role', 'group');
-          frame.setAttribute('aria-label', 'Expedition journal');
-          nav.hidden = false;
-          track.hidden = false;
-          fallback.hidden = true;
-          requestAnimationFrame(() => {
-            mBook.update();
-            sync();
-          });
-          prev.addEventListener('click', () => mBook.flipPrev());
-          next.addEventListener('click', () => mBook.flipNext());
-        },
-        onFlip: sync,
-      }, pages));
-    }
-  }
 
   let book, stops, gesture, scrollFrame = 0, layoutFrame = 0;
   let start = 0, distance = 1, sectionStart = 0, sectionEnd = 0, manualOffset = 0;
@@ -112,6 +45,7 @@ export function initJournal(root) {
   // perspective. The spine moves to the centre as the covers open.
   const heading = section.querySelector('.pv-journal-heading');
   const model = frame.querySelector('.pv-journal-model');
+  const magic = enchant(model, phone || navigator.hardwareConcurrency <= 4);
   const binding = frame.querySelector('.pv-journal-binding');
   const mount = frame.querySelector('.pv-journal-mount');
   const desktop = matchMedia('(min-width: 900px) and (min-height: 560px)');
@@ -121,8 +55,17 @@ export function initJournal(root) {
   const currentStep = () => stops.indexOf(book.getCurrentPageIndex());
   const bounded = value => clamp(value, 0, stops.length - 1);
 
+  // Only the first stop has a fastening. PageFlip receives ordinary page
+  // coordinates for every subsequent spread, including the back cover.
+  function pagePosition(p) {
+    if (p >= 1) return p;
+    const t = clamp((p - .49) / .38, 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
   function pose() {
-    const front = Math.max(0, 1 - position);
+    magic(position);
+    const front = Math.max(0, 1 - pagePosition(position));
     const back = Math.max(0, position - (stops.length - 2));
     const closed = front - back;
     const spread = stops === landscape;
@@ -132,10 +75,11 @@ export function initJournal(root) {
     const underneath = spread ? (1 - extension) * 25 * Math.sign(front - back) : 0;
     mount.style.transform = `translateX(${centre}%)`;
     binding.style.transform = `translate3d(${centre + underneath}%, 0, -1px) scaleX(${1 - Math.abs(underneath) / 50})`;
-    const tilt = desktop.matches ? 25 : 18;
-    model.style.setProperty('--pitch', `${pitch + 10 * Math.abs(closed) + 12 * approach}deg`);
+    const activation = Math.min(1, position / .49) * front;
+    const tilt = (desktop.matches ? 23 : 16) - 7 * activation;
+    model.style.setProperty('--pitch', `${pitch + 7 * Math.abs(closed) + 12 * approach}deg`);
     model.style.setProperty('--yaw', `${yaw - tilt * closed - 9 * approach}deg`);
-    model.style.setProperty('--roll', `${-1.5 * closed - 4 * approach}deg`);
+    model.style.setProperty('--roll', `${-4 * closed + 2 * activation - 4 * approach}deg`);
     const lift = spread ? 185 * Math.sin(Math.PI * Math.abs(closed)) : 0;
     // Centre the whole volume, including the exposed edge of the page stack.
     const offset = approach * 12 - closed * 2.5;
@@ -172,14 +116,14 @@ export function initJournal(root) {
 
   function show(value) {
     position = bounded(value);
-    let delta = position - currentStep();
+    let delta = pagePosition(position) - currentStep();
     if (foldDirection && (delta * foldDirection <= 0 || Math.abs(delta) >= 1)) {
       finishFold(delta * foldDirection >= 1);
-      delta = position - currentStep();
+      delta = pagePosition(position) - currentStep();
     }
     if (Math.abs(delta) >= 1) {
       book.turnToPage(stops[currentStep() + Math.trunc(delta)]);
-      delta = position - currentStep();
+      delta = pagePosition(position) - currentStep();
     }
     if (delta) fold(Math.sign(delta), Math.abs(delta));
     pose();
@@ -189,14 +133,16 @@ export function initJournal(root) {
     const elapsed = clamp(time - previousTime, 1, 64);
     previousTime = time;
     const delta = target - position;
-    const step = Math.min(Math.abs(delta) * (1 - Math.exp(-elapsed / 85)), elapsed / 305);
+    const opening = position < 1 || (position === 1 && target < 1);
+    const duration = Math.abs(delta) > 1 ? 245 : opening ? 970 : 305;
+    const step = Math.min(Math.abs(delta) * (1 - Math.exp(-elapsed / 85)), elapsed / duration);
     show(Math.abs(delta) < .008 ? target : position + Math.sign(delta) * step);
     animation = position === target ? 0 : requestAnimationFrame(animate);
   }
 
   function turn(value, instant = false) {
     target = bounded(value);
-    if (instant || reduced.matches || Math.abs(target - position) > 1.6) {
+    if (instant || reduced.matches) {
       cancelAnimationFrame(animation);
       animation = 0;
       target = Math.round(target);
@@ -207,8 +153,10 @@ export function initJournal(root) {
     }
   }
 
+  const extra = reduced.matches ? 0 : .65;
   function scrollPosition(y = scrollY) {
-    return clamp((y - start) / distance, 0, 1) * (stops.length - 1);
+    const travel = clamp((y - start) / distance, 0, 1) * (stops.length - 1 + extra);
+    return travel < 1 + extra ? travel / (1 + extra) : travel - extra;
   }
 
   function measure() {
@@ -218,7 +166,7 @@ export function initJournal(root) {
     // The stage uses svh. Keep its travel stable as mobile browser chrome
     // collapses, so it doesn't shift every section below the journal.
     const step = clamp((stageHeight + pinTop) * .47, 225, 480);
-    const travel = Math.round(step * (stops.length - 1));
+    const travel = Math.round(step * (stops.length - 1 + extra));
     stage.classList.toggle('is-pinned', pin);
     stage.style.top = pin ? `${pinTop}px` : '';
     track.style.height = pin ? `${stageHeight + travel}px` : '';
@@ -247,7 +195,16 @@ export function initJournal(root) {
       approach = nextApproach;
       pose();
     }
-    const raw = bounded(scrollPosition(y) + manualOffset);
+    // A manual turn may have opened the book at the very start of the pin.
+    // Release that offset progressively on the way back into the intro.
+    const before = clamp((start - y) / (innerHeight * .55), 0, 1);
+    const raw = bounded(scrollPosition(y) + manualOffset * (1 - before));
+    if (raw < 1 && !reduced.matches) {
+      clearTimeout(settleTimer);
+      if (!foldDirection) topCorner = false;
+      turn(raw, !onScreen);
+      return;
+    }
     const whole = Math.floor(raw);
     // Leave space to read each spread. A wheel or finger stopped midway
     // through a curl settles to the nearest page without moving the document.
@@ -331,7 +288,14 @@ export function initJournal(root) {
     } else if (!reduced.matches) {
       cancelAnimationFrame(animation);
       animation = 0;
-      show(clamp(g.origin - dx / (g.width * 1.23), g.step - 1, g.step + 1));
+      // Dragging the first leaf back should track the pointer until it
+      // reaches the board. Only rethread the strap after release.
+      const drag = dx / (g.width * 1.23);
+      if (g.step === 1 && g.origin >= .87 && drag > 0) {
+        show(.87 - .38 * Math.min(1, drag));
+      } else {
+        show(clamp(g.origin - drag, g.step - 1, g.step + 1));
+      }
     }
   }
 
@@ -396,15 +360,32 @@ export function initJournal(root) {
     stops = matchMedia('(max-width: 759px)').matches ? portrait : landscape;
     measure();
   }
-  reserve();
-  addEventListener('resize', reserve);
-  // Wait for PageFlip's onInit, including the final page count and pinned height.
-  return mountBook().catch(error => {
-    removeEventListener('resize', reserve);
+  if (phone && 'IntersectionObserver' in window) {
+    // Keep the schedule usable while the phone reader loads on approach.
     track.hidden = true;
     fallback.hidden = false;
-    console.warn('Expedition journal:', error);
-  });
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || document.documentElement.classList.contains('pv-loading')) return;
+      io.disconnect();
+      startBook();
+    }, { rootMargin: '420px 0px' });
+    io.observe(section);
+    return Promise.resolve();
+  }
+  return startBook();
+
+  function startBook() {
+    track.hidden = false;
+    fallback.hidden = true;
+    reserve();
+    addEventListener('resize', reserve);
+    return mountBook().catch(error => {
+      removeEventListener('resize', reserve);
+      track.hidden = true;
+      fallback.hidden = false;
+      console.warn('Expedition journal:', error);
+    });
+  }
 
   async function mountBook() {
     const { createElement, createRoot, HTMLFlipBook } = await import('../../vendor/journal/pageflip.min.js');

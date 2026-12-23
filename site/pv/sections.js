@@ -759,16 +759,12 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   };
   if (phone) {
     over?.classList.add('is-done');
-    // Phones with little memory or few cores show a still of the scene
-    // (.pv-void.is-still in pv.css) in place of its WebGL.
-    const lowEnd = (navigator.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) <= 4;
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(([entry]) => {
         if (!entry?.isIntersecting) return;
         io.disconnect();
-        if (lowEnd) sec.classList.add('is-still');
-        else whenQuiet(() => build(), { quiet: 60 });
-      }, { rootMargin: lowEnd ? '900px 0px' : '380px 0px' });
+        whenQuiet(() => build(), { quiet: 60 });
+      }, { rootMargin: '380px 0px' });
       io.observe(sec);
     }
     doneReady();

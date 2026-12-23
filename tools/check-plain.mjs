@@ -164,6 +164,7 @@ try {
         el.closest('article').querySelector('h3').textContent,
         el.querySelector('time').textContent,
         el.querySelector('h4').textContent,
+        el.querySelector('.pv-journal-venue')?.textContent || '',
         el.querySelector('p').textContent,
       ]));
       const schedule = await page.locator('#schedule .schedule-item').evaluateAll(items => {
@@ -172,7 +173,9 @@ try {
         return items.map(item => {
           const time = item.querySelector('.schedule-time');
           if (time.querySelector('br')) day = time.firstChild.textContent.trim();
-          return [day, time.lastChild.textContent.trim(), text(item.querySelector('strong')), text(item.querySelector('.aside'))];
+          const venue = item.querySelector('.schedule-venue');
+          const description = item.querySelector('.schedule-description') || item.querySelector('.aside');
+          return [day, time.lastChild.textContent.trim(), text(item.querySelector('strong')), venue ? text(venue) : '', text(description)];
         });
       });
       assert.deepEqual(entries, schedule);
