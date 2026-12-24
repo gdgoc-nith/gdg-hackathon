@@ -2,18 +2,22 @@
 // Everything else (schedule, prizes, sponsors, tracks, FAQ, venue, forms)
 // is read from the <article data-station> cards, so the two views stay in sync.
 
-// Organising team. `photo` is optional (a 500×500 WebP in assets/team/);
-// without one the card draws a pixel portrait from the name.
+// Team photos are hosted on Cloudinary. The originals run to several megabytes,
+// so request a 500×500 crop around the face in the best format for the browser.
+const cloud = path => `https://res.cloudinary.com/dzk3zgcxy/image/upload/c_fill,g_face,w_500,h_500,f_auto,q_auto/${path}`;
+
+// Organising team. `photo` is optional (an image URL); without one the card
+// draws a pixel portrait from the name.
 export const TEAM = [
-  { name: 'Omanshi Rajpurohit', role: 'PR and Outreach Lead', photo: 'assets/team/omanshi-rajpurohit.webp' },
-  { name: 'Prashant Bahuguna', role: 'Web Dev Lead', photo: 'assets/team/prashant-bahuguna.webp' },
-  { name: 'Divyansh Jamwal', role: 'Co-Lead', photo: 'assets/team/divyansh-jamwal.webp' },
-  { name: 'Harsh Bhushan Pathak', role: 'Lead', photo: 'assets/team/harsh-bhushan-pathak.webp' },
-  { name: 'Parthivi Pradhan', role: 'Student Coordinator', photo: 'assets/team/parthivi-pradhan.webp' },
-  { name: 'Daksh', role: 'Co-Lead', photo: 'assets/team/daksh.webp' },
-  { name: 'Saurabh Chauhan', role: 'Web Dev Lead', photo: 'assets/team/saurabh-chauhan.webp' },
-  { name: 'Atul Koundal', role: 'Operations Lead', photo: 'assets/team/atul-koundal.webp' },
-  { name: 'Pradyuman Sharma', role: 'Open Source Lead', rank: 'wither', photo: 'assets/team/pradyuman-sharma.webp' },
+  { name: 'Omanshi Rajpurohit', role: 'PR and Outreach Lead', photo: cloud('v1798129646/omanshi-rajpurohit.webp') },
+  { name: 'Prashant Bahuguna', role: 'Web Dev Lead', photo: cloud('v1798128906/team/year-3/prashant-bahuguna.jpg') },
+  { name: 'Divyansh Jamwal', role: 'Co-Lead', photo: cloud('v1798129646/divyansh-jamwal.webp') },
+  { name: 'Harsh Bhushan Pathak', role: 'Lead', photo: cloud('v1798128898/team/year-3/harsh-bhushan-pathak.jpg') },
+  { name: 'Parthivi Pradhan', role: 'Student Coordinator', photo: cloud('v1798131210/parthivi-pradhan.webp') },
+  { name: 'Daksh', role: 'Co-Lead', photo: cloud('v1798129646/daksh.webp') },
+  { name: 'Saurabh Chauhan', role: 'Web Dev Lead', photo: cloud('v1798128855/team/year-3/saurabh.jpg') },
+  { name: 'Atul Koundal', role: 'Operations Lead', photo: cloud('v1798128895/team/year-3/atul-koundal.jpg') },
+  { name: 'Pradyuman Sharma', role: 'Open Source Lead', rank: 'wither', photo: cloud('v1798129646/pradyuman-sharma.webp') },
 ];
 
 // Events the chapter has run. `boss` marks the featured card; `icon` picks its
