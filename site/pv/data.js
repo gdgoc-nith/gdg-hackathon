@@ -20,6 +20,38 @@ export const TEAM = [
   { name: 'Pradyuman Sharma', role: 'Open Source Lead', rank: 'wither', photo: cloud('v1798129646/pradyuman-sharma.webp') },
 ];
 
+// Second-year members, shown in their own strip below the team.
+export const EXECUTIVES = [
+  { name: 'Adarsh Babu', photo: cloud('v1798128912/team/year-2/adarsh-babu.jpg') },
+  { name: 'Mridul Gupta', photo: cloud('v1798128938/team/year-2/mridul.jpg') },
+  { name: 'Deepak Negi', photo: cloud('v1798128922/team/year-2/deepak.jpg') },
+  { name: 'Gauri', photo: cloud('v1798128927/team/year-2/gauri.jpg') },
+  { name: 'Tirth Pansariya', photo: cloud('v1798128951/team/year-2/tirth.jpg') },
+  { name: 'Dheeraj', photo: cloud('v1798128924/team/year-2/dheeraj.jpg') },
+  { name: 'Shubham Sharma', photo: cloud('v1798128948/team/year-2/shubham-sharma.png') },
+  { name: 'Tanishka Aggarwal', photo: cloud('v1798128950/team/year-2/tanishka-aggarwal.jpg') },
+  { name: 'Yeshika', photo: cloud('v1798128955/team/year-2/yeshika.jpg') },
+  { name: 'Ashish', photo: cloud('v1798128921/team/year-2/ashish.jpg') },
+  { name: 'Karmveer Singh', photo: cloud('v1798128931/team/year-2/karmveer.jpg') },
+  { name: 'Aryan Gupta', photo: cloud('v1798128919/team/year-2/aryan-gupta.jpg') },
+  { name: 'Simran', photo: cloud('v1798128949/team/year-2/simran.jpg') },
+  { name: 'Aditya', photo: cloud('v1798128915/team/year-2/aditya-sharma.jpg') },
+  { name: 'Rijul Kaundal', photo: cloud('v1798128943/team/year-2/rijul.jpg') },
+  { name: 'Nehin Binu', photo: cloud('v1798128940/team/year-2/nehin-binu.jpg') },
+  { name: 'Mahesh Thakur', photo: cloud('v1798128934/team/year-2/mahesh-thakur.jpg') },
+  { name: 'Muskan Thakur', photo: cloud('v1798128939/team/year-2/muskan.jpg') },
+  { name: 'Khem Agrawal', photo: cloud('v1798128932/team/year-2/khem-agrawal.jpg') },
+  { name: 'Parth Sahu', photo: cloud('v1798128944/team/year-2/sahu.jpg') },
+  { name: 'Samar Puri' },
+  { name: 'Vansh Chauhan', photo: cloud('v1798128953/team/year-2/vansh.jpg') },
+  { name: 'Anushka Chaudhary', photo: cloud('v1798128917/team/year-2/anushka.jpg') },
+  { name: 'Mishty', photo: cloud('v1798128936/team/year-2/mishty.jpg') },
+  { name: 'Shivansh', photo: cloud('v1798128946/team/year-2/shivansh.jpg') },
+  { name: 'Dyuman Tekchandani' },
+  { name: 'Shubham Dhiman' },
+  { name: 'Piyush Jha' },
+].map(p => ({ ...p, role: 'Executive' }));
+
 // Events the chapter has run. `boss` marks the featured card; `icon` picks its
 // line icon in build.js (shield, branch, seed, flag, terminal).
 export const PAST = [

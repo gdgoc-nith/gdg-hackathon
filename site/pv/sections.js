@@ -388,7 +388,7 @@ function awards(root) {
   }
 }
 
-// ---------- Team: film strip that drifts, speeds up with scrolling, and drags ----------
+// ---------- Team: film strips that drift, speed up with scrolling, and drag ----------
 function crew(root) {
   const sec = $('.pv-crew', root);
   if (sec) {
@@ -398,8 +398,12 @@ function crew(root) {
       track(sec, p => media.style.setProperty('--crew-p', p.toFixed(4)), { viewport: true });
     }
   }
-  const strip = $('.pv-film-strip', root), trackEl = $('.pv-film-track', root);
-  if (!strip) return;
+  $$('.pv-film-strip', root).forEach((strip, i) => filmStrip(strip, i === 0));
+}
+
+// `runner`: the mascot runs on this strip, so it follows the strip's speed.
+function filmStrip(strip, runner) {
+  const trackEl = $('.pv-film-track', strip), copies = Number(strip.dataset.copies);
   const portraitCache = new Map();
   for (const c of $$('canvas[data-face]', strip)) {
     const face = c.dataset.face || '';
@@ -416,7 +420,7 @@ function crew(root) {
   let x = null, drag = null, vx = 0, skew = 0, visible = false;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(strip);
   const trackW = widthOf(trackEl);
-  const third = () => trackW() / 3;
+  const loopW = () => trackW() / copies;
   // Cards curve round like a rolling drum: each turns and recedes by its
   // distance from the middle of the strip (positions cached, no layout reads).
   const cards = $$('.pv-player', trackEl);
@@ -452,12 +456,12 @@ function crew(root) {
       vx += ((reduced ? 0 : -38 - Math.abs(boost) * 260) - vx) * Math.min(1, dt * 4);
       x += vx * dt;
     }
-    const w = third();
+    const w = loopW();
     if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; }
     skew += ((reduced ? 0 : -boost * 6) - skew) * Math.min(1, dt * 6);
     trackEl.style.transform = `translate3d(${x}px,0,0) skewX(${skew.toFixed(2)}deg)`;
     curve();
-    signals.railV = drag ? 0 : vx;
+    if (runner) signals.railV = drag ? 0 : vx;
     return true;
   });
   strip.addEventListener('pointerdown', e => {

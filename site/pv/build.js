@@ -1,7 +1,7 @@
 // Builds the page view (#pv) from the <article data-station> cards and data.js.
 // The cards stay in #pages for the 3D view; the forms, FAQ items and the
 // mailbox form are moved into the page view, since #pages is hidden here.
-import { TEAM, PAST, COMMUNITY, BACKERS, SECTIONS } from './data.js';
+import { TEAM, EXECUTIVES, PAST, COMMUNITY, BACKERS, SECTIONS } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -808,7 +808,12 @@ function crewHTML(c) {
       </div>
     </figure>`;
   };
-  const set = people.map(card).join('');
+  // A strip loops by repeating its cards; only the first copy is read out.
+  const strip = (list, label, copies) => {
+    const set = list.map(card).join('');
+    const copy = set.replace(/<figure /g, '<figure aria-hidden="true" ');
+    return `<div class="pv-film-strip" role="list" aria-label="${label}" data-copies="${copies}"><div class="pv-film-track">${set}${copy.repeat(copies - 1)}</div></div>`;
+  };
   return `
   <section class="pv-sec pv-crew" id="crew" data-sect="crew">
     <div class="pv-crew-wrap-bg pv-scene-fade" aria-hidden="true">
@@ -824,7 +829,8 @@ function crewHTML(c) {
     </div>
     <div class="pv-film">
       ${slot('crew', 'ride', 'right', 'data-travel="fly"')}
-      <div class="pv-film-strip" role="list" aria-label="Organising team"><div class="pv-film-track">${set}${set.replace(/<figure /g, '<figure aria-hidden="true" ')}${set.replace(/<figure /g, '<figure aria-hidden="true" ')}</div></div>
+      ${strip(people, 'Organising team', 3)}
+      ${strip(EXECUTIVES, 'Executives', 2)}
     </div>
   </section>`;
 }

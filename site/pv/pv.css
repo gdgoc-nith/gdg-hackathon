@@ -6485,6 +6485,10 @@ html.pv-lite .pv-bar:not(.is-top) {
   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
 
+.pv-film-strip + .pv-film-strip {
+  margin-top: clamp(18px, 3vh, 30px);
+}
+
 .pv-film-strip.is-drag {
   cursor: grabbing;
 }
@@ -11471,7 +11475,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 .pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 592px; }
 .pv-phone #pvMain > #partners { contain-intrinsic-size: auto 1320px; }
 .pv-phone #pvMain > #awards { contain-intrinsic-size: auto 2310px; }
-.pv-phone #pvMain > #crew { contain-intrinsic-size: auto 558px; }
+.pv-phone #pvMain > #crew { contain-intrinsic-size: auto 1009px; }
 .pv-phone #pvMain > #past { contain-intrinsic-size: auto 595px; }
 .pv-phone #pvMain > #legacy { contain-intrinsic-size: auto 749px; }
 .pv-phone #pvMain > #quests { contain-intrinsic-size: auto 1630px; }
