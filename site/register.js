@@ -43,11 +43,14 @@ function setStatus(form, message, kind = '') {
 }
 
 function redirectToDevfolio(form, url = DEVFOLIO_PORTAL_URL) {
-  const opened = window.open(url, '_blank', 'noopener');
+  // With the 'noopener' feature window.open() always returns null, which looks
+  // the same as a blocked popup. Open first, then cut the link back.
+  const opened = window.open(url, '_blank');
   if (!opened) {
     location.assign(url);
     return;
   }
+  opened.opener = null;
   const status = form ? getStatusElement(form) : null;
   if (status) {
     status.replaceChildren(

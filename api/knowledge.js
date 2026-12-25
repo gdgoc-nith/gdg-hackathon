@@ -3,8 +3,7 @@ export const HACKATHON_CONTEXT = `
 
 ## Event
 - Name: PeakHacks. Organised by Google Developer Groups (GDG) on Campus, NIT Hamirpur.
-- Lead organisers: will be announcing soon.
-- Dates: January 17, 09:00 to January 18, 18:00 IST, 2027. A 36-hour in-person hackathon.
+- Dates: January 16, 09:00 to January 17, 18:00 IST, 2027. A 24-hour in-person hackathon.
 - Venue: New Lecture Hall, National Institute of Technology Hamirpur, Hamirpur, Himachal Pradesh 177005.
 - Scale: 300+ hackers, 4 challenge tracks, total prize pool ₹85,000 and more coming !!.
 - Registration is free (see Registration below).
@@ -21,15 +20,16 @@ export const HACKATHON_CONTEXT = `
    accessibility, civic tech, or developer productivity.
 
 ## Schedule (IST)
-- Jan 17, 09:00 — Check-in & Welcome Breakfast (Main Atrium): badge collection, coffee & light bites.
-- Jan 17, 10:30 — Opening Ceremony & Keynote (Main Stage): rules briefing, track reveals, sponsor spotlights.
-- Jan 17, 11:30 — Hacking Commences & Team Matching (Hacker Arenas A & B): coding kicks off.
-- Jan 17, 13:00 — Lunch Break (Dining Hall): hot meals and networking.
-- Jan 17, 15:00 — Workshop: Modern WebGL & 3D Web (Workshop Hall): hands-on session with lead mentors.
-- Jan 18, 00:00 — Midnight Energy Boost & Mini Games (Recreation Lounge): snacks, trivia, rapid prizes.
-- Jan 18, 14:00 — Hacking Deadline & Submissions: portal submissions close sharp at 14:00.
-- Jan 18, 15:00 — Project Demos & Judging Expo (Showcase Floor): live demos before the judging panel.
-- Jan 18, 17:00 — Closing Ceremony & Awards (Main Stage): trophy presentations & wrap-up.
+- Jan 16, 09:00 — Check-in & Welcome Breakfast (Main Atrium): badge collection, coffee & light bites.
+- Jan 16, 10:00 — Opening Ceremony & Keynote (Main Stage): rules briefing, track reveals, sponsor spotlights.
+- Jan 16, 11:30 — Hacking Commences & Team Matching (Hacker Arenas A & B): coding kicks off.
+- Jan 16, 12:00 — Lunch Break (Dining Hall): hot meals and networking.
+- Jan 16, 15:00 — Workshop: Modern WebGL & 3D Web (Workshop Hall): hands-on session with lead mentors.
+- Jan 17, 00:00 — Midnight Energy Boost & Mini Games (Recreation Lounge): snacks, trivia, rapid prizes.
+- Jan 17, 14:00 — Hacking Deadline & Submissions: portal submissions close sharp at 14:00.
+- Jan 17, 15:00 — Project Demos & Judging Expo (Showcase Floor): live demos before the judging panel.
+- Jan 17, 16:00 — Closing Ceremony & Awards (Main Stage): trophy presentations & wrap-up.
+- Jan 17, 18:00 — Dinner & Hacker Farewell (Dining Hall): hot dinner, networking & departure.
 
 ## Prizes
 - Total prize pool: ₹85,000 and more coming !!
@@ -48,17 +48,20 @@ export const HACKATHON_CONTEXT = `
 - Sponsors and partners will be announcing soon! The team is finalizing partnerships with top AI, cloud, and developer tooling companies. Interested sponsors can reach out via the Contact & Inquiries station.
 
 ## Organizing crew
-- Lead organisers: will be announcing soon.
-- Technical leads: Saurabh Chauhan, Prashant Bahuguna, Pradyuman Sharma.
+- Lead: Harsh Bhushan Pathak.
+- Co-leads: Divyansh Jamwal, Daksh.
 - Student coordinator: Parthivi Pradhan.
-- Design lead: Kshitij Chauhan.
+- Web dev leads: Prashant Bahuguna, Saurabh Chauhan.
+- Open source lead: Pradyuman Sharma.
+- Operations lead: Atul Koundal.
+- PR and outreach lead: Omanshi Rajpurohit.
 
 ## FAQ & rules
 - Registration fee: none. PeakHacks is completely free; meals, snacks, and swag are covered.
 - Team size: 2 to 4 members. Each team names one team leader when registering.
 - Who can participate: any college student with a valid student ID, any branch/year, first-time hackers welcome.
 - No team yet: register solo; organisers help you find teammates before hacking starts.
-- Existing projects: not allowed. All code and designs must be built during the 36 hours. Open-source
+- Existing projects: not allowed. All code and designs must be built during the 24 hours. Open-source
   libraries, public APIs, and starter templates are allowed.
 - What to bring: laptop, charger, student ID, any hardware you plan to use, a water bottle, and a blanket if
   you plan to rest overnight.
@@ -71,7 +74,7 @@ export const HACKATHON_CONTEXT = `
   Hamirpur bus stand reaches campus.
 - By train: nearest railway station is Una Himachal, about 80 km away; buses and taxis run from Una to Hamirpur.
 - By air: nearest airport is Gaggal (Kangra), about 90 km away; Chandigarh airport is the nearest major airport.
-- On campus: check in at the New Lecture Hall on Jan 17 from 09:00; volunteers guide attendees from the main gate.
+- On campus: check in at the New Lecture Hall on Jan 16 from 09:00; volunteers guide attendees from the main gate.
 
 ## Registration
 - Register a team from the Register page/station on the site: team name, team leader email, team size (2-4),

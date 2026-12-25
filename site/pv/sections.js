@@ -69,7 +69,7 @@ function bar(root) {
   const measureLinks = () => {
     for (const a of links.values()) linkBoxes.set(a, { left: a.offsetLeft, width: a.offsetWidth });
   };
-  measureLinks();
+  if (!phone) measureLinks();
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { measureLinks(); resetInk(); }).observe(nav);
 
   // The ink is the pill behind the active link. It changes width rather than
@@ -159,11 +159,15 @@ function bar(root) {
 
   // In-page links scroll smoothly and keep the URL hash.
   document.addEventListener('click', e => {
-    const a = e.target.closest('[data-to]');
+    const a = e.target.closest('[data-to], a[href^="#"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    // Plain #links (the assistant's answers) go through here too: the deployed
+    // page has a <base>, which turns them into a full page load.
+    const hash = a.dataset.to || a.getAttribute('href').slice(1);
+    const id = ALIASES[hash] || hash;
+    if (id !== 'top' && !document.getElementById(id)?.closest('#pv')) return;
     e.preventDefault();
     if (menu.classList.contains('open')) setMenu(false);
-    const id = a.dataset.to;
     goTo(id);
     history.replaceState(null, '', id === 'top' ? location.pathname + location.search : `#${id}`);
   });
@@ -657,6 +661,8 @@ function quests(root) {
       c.classList.toggle('is-flipped', p > 0.45 + i * 0.09);
     });
   };
+  // Phones show the cards face up from the start, without waiting for the first tracked frame.
+  if (phone) lay(0);
   track(sec, lay);
   addEventListener('resize', () => lay(signals.questP));
 }

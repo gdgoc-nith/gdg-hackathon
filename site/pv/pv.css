@@ -9819,6 +9819,13 @@ html.pv-lite .pv-boss-souls {
   }
 }
 
+/* The smallest phones: keep the cards clear of the counter below them. */
+@media (max-height: 600px) and (max-width: 899px) {
+  .pv-bldg-svg {
+    max-height: 40px;
+  }
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
 

@@ -14,10 +14,10 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="PeakHacks">
   <meta property="og:description" content="PeakHacks hackathon Organised by GDG NIT Hamirpur.">
-  <meta property="og:image" content="assets/ui/peakhacks-crest.webp">
+  <meta property="og:image" content="https://gdg.nith.ac.in/peakhacks/assets/ui/peakhacks-crest.webp">
   <meta property="og:image:alt" content="PeakHacks mountain crest">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:image" content="assets/ui/peakhacks-crest.webp">
+  <meta name="twitter:image" content="https://gdg.nith.ac.in/peakhacks/assets/ui/peakhacks-crest.webp">
   <link rel="icon" href="assets/ui/crest-small.webp">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/pixelify-sans.woff2" crossorigin>
   <style>
@@ -51,7 +51,7 @@
     }
 
     /* Show the intro while the hero, its lettering and the page styles load. */
-    html.pv-boot body { margin: 0; }
+    body { margin: 0; }
     /* Keep the unstyled title's margin inside the wrapper until pv.css arrives. */
     html.pv-loading #appShift { display: flow-root; }
     html.pv-loading #appShift > :not(#pv, #loading) { display: none; }
@@ -64,11 +64,6 @@
     html.pv-loading:not(.pv-warm) #pv {
       opacity: 0;
       visibility: hidden;
-      pointer-events: none;
-    }
-
-    html.pv-loading.pv-warm #pv {
-      pointer-events: none;
     }
 
     html.pv-warm #loading {
@@ -88,6 +83,23 @@
     }
 
     /* Initial 3D visit. Later portal previews use a separate engine-created loader. */
+    /* The layout from engine/style.css, so the loader does not move when that file arrives. */
+    :where(html:not(.pv-boot)) #loading {
+      box-sizing: border-box;
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    :where(html:not(.pv-boot)) #loading .bar i {
+      display: block;
+      width: 8%;
+      height: 100%;
+    }
+
     html:not(.pv-boot) #appShift > #loading {
       z-index: 60;
       gap: clamp(12px, 2.5svh, 22px);
@@ -757,7 +769,7 @@
                 <h3>Title Partner</h3>
                 <p>Coming Soon — Main Stage &amp; Keynote</p>
               </div>
-              <a class="mc-button get" href="#contact">Partner ↗</a>
+              <a class="mc-button get" href="mailto:contact@peakhacks.dev?subject=PeakHacks%202027%20sponsorship">Partner ↗</a>
             </div>
           </li>
           <li>
@@ -767,7 +779,7 @@
                 <h3>Diamond Partner</h3>
                 <p>Coming Soon — Track Bounties &amp; APIs</p>
               </div>
-              <a class="mc-button get" href="#contact">Partner ↗</a>
+              <a class="mc-button get" href="mailto:contact@peakhacks.dev?subject=PeakHacks%202027%20sponsorship">Partner ↗</a>
             </div>
           </li>
           <li>
@@ -777,7 +789,7 @@
                 <h3>Gold Partner</h3>
                 <p>Coming Soon — Workshops &amp; Mentorship</p>
               </div>
-              <a class="mc-button get" href="#contact">Partner ↗</a>
+              <a class="mc-button get" href="mailto:contact@peakhacks.dev?subject=PeakHacks%202027%20sponsorship">Partner ↗</a>
             </div>
           </li>
           <li>
@@ -787,7 +799,7 @@
                 <h3>Silver Partner</h3>
                 <p>Coming Soon — Developer Tooling &amp; Swag</p>
               </div>
-              <a class="mc-button get" href="#contact">Partner ↗</a>
+              <a class="mc-button get" href="mailto:contact@peakhacks.dev?subject=PeakHacks%202027%20sponsorship">Partner ↗</a>
             </div>
           </li>
         </ul>
@@ -1013,10 +1025,10 @@
           </div>
           <select name="Track" id="Track" required aria-label="Select Track">
             <option value="" disabled selected hidden>Select a track</option>
-            <option value="us">Autonomous AI & Agents</option>
-            <option value="ca">Decentralized Systems</option>
-            <option value="uk">Interactive 3D & Spatial Web</option>
-            <option value="in"> Open Innovation</option>
+            <option value="ai-agents">Autonomous AI & Agents</option>
+            <option value="decentralized-systems">Decentralized Systems</option>
+            <option value="interactive-3d">Interactive 3D & Spatial Web</option>
+            <option value="open-innovation">Open Innovation</option>
           </select>
           <textarea name="projectNotes" rows="4" maxlength="500" placeholder="Brief project idea or technology stack..."
             aria-label="Project Notes"></textarea>

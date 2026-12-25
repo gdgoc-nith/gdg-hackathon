@@ -27,7 +27,7 @@ function read() {
 
   let day = '';
   const schedule = $$('#schedule .schedule-item').map(item => {
-    const lines = (item.querySelector('.schedule-time')?.innerText || txt(item.querySelector('.schedule-time'))).split(/\n|(?=\d{2}:\d{2})/).map(s => s.trim()).filter(Boolean);
+    const lines = (item.querySelector('.schedule-time')?.textContent || '').split(/\n|(?=\d{2}:\d{2})/).map(s => s.trim()).filter(Boolean);
     const time = lines.pop() || '';
     if (lines.length) day = lines.join(' ');
     return {

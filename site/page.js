@@ -145,6 +145,7 @@ export async function initPageView() {
     buildSections(root, config.mailbox?.email || '');
     reveal(root);
     ripple(root);
+    await yieldTask();
     const sections = initSections(root, { skin: config.skin });
     new ResizeObserver(measure).observe(root);
     await Promise.race([hero.ready, wait(PHONE_LOADER_CAP)]);
@@ -192,15 +193,18 @@ export async function initPageView() {
 }
 
 async function preloadPageAssets(root, setLoader) {
-  const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
+  // The same queries as pv.css, so each screen loads only the picture it shows.
+  const narrow = matchMedia('(max-width: 760px)').matches;
+  const sectMobile = narrow || matchMedia('(max-aspect-ratio: 4/5)').matches;
+  const size = sectMobile ? 'mobile' : 'bg';
   const backgrounds = [
-    `assets/awards-${sectMobile ? 'mobile' : 'bg'}.webp`,
-    `assets/crew-${sectMobile ? 'mobile' : 'bg'}.webp`,
-    `assets/echoes-${sectMobile ? 'mobile' : 'bg'}.webp`,
-    'assets/legacy-bg.webp',
-    'assets/tracks-autumn-bg.webp',
-    'assets/end-nebula-bg.jpg',
-    'assets/hero-winter/far.webp',
+    `assets/awards-${size}.webp`,
+    `assets/crew-${size}.webp`,
+    `assets/echoes-${size}.webp`,
+    `assets/legacy-${size}.webp`,
+    `assets/tracks-${narrow ? 'mobile' : 'autumn-bg'}.webp`,
+    sectMobile ? 'assets/end-nebula-mobile.webp' : 'assets/end-nebula-bg.jpg',
+    sectMobile ? 'assets/far-mobile.webp' : 'assets/hero-winter/far.webp',
     'assets/about-ledge.svg',
     'assets/about-snow.svg',
     'assets/journal-grain.svg',

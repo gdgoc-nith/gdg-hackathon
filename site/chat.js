@@ -154,7 +154,7 @@ export function initChat() {
     playWolfBark();
     open();
   });
-  panel.querySelector('.agent-chat-title-row')?.addEventListener('click', playWolfBark);
+  panel.querySelector('.agent-chat-title')?.addEventListener('click', playWolfBark);
   document.addEventListener('keydown', e => { if (isOpen && e.key === 'Escape') close(); });
 
   function bubble(role, text) {
@@ -232,7 +232,7 @@ export function initChat() {
       // A reply string is shown as-is even on a non-200 (e.g. 429 rate limit) —
       // the backend still sends an in-character message for those.
       if (typeof data.reply !== 'string') {
-        throw new Error(data.error || (res.status === 404 ? 'Assistant endpoint not found' : 'bad response'));
+        throw new Error(data.error || `HTTP ${res.status}`);
       }
       bubble('assistant', data.reply);
       if (res.ok) {
@@ -242,9 +242,8 @@ export function initChat() {
       history = [...history, { role: 'assistant', content: data.reply }].slice(-MAX_HISTORY);
       status.textContent = '';
     } catch (err) {
-      status.textContent = err?.message && err.message !== 'bad response'
-        ? err.message
-        : "Couldn't reach the assistant. Try again in a moment.";
+      console.warn('Assistant:', err);
+      status.textContent = "Couldn't reach the assistant. Try again in a moment.";
     } finally {
       pending = false;
       if (!shuttingDown) {
