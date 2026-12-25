@@ -197,6 +197,12 @@ try {
       await page.waitForFunction(() => document.querySelector('.pv-journal-position').textContent === 'Front cover');
       await page.locator('.pv-slot-partners').evaluate(el => el.scrollIntoView({ block: 'center' }));
       await page.waitForFunction(() => window.__pv.mascot.state().visible);
+      assert.deepEqual(await page.locator('[data-slot]').evaluateAll(els => els.map(el => el.dataset.slot)),
+        ['about', 'partners', 'trophy', 'past', 'crater'], 'The runner stands in About, Sponsors, Past events and the ending only');
+      // Sections without a runner do not draw or composite its full-screen canvas.
+      await page.locator('#crew').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForFunction(() => !window.__pv.mascot.state().visible
+        && document.querySelector('.pv-mascot').style.visibility === 'hidden');
       assert.equal(await page.locator('#quests.is-fan').count(), 1);
     } else {
       assert.equal(await page.locator('#quests:not(.is-fan):not(.is-deck)').count(), 1);

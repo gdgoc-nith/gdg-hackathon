@@ -140,7 +140,7 @@ function aboutHTML(c) {
     <div class="pv-about-range" aria-hidden="true"></div>
     <div class="pv-wrap pv-about-grid">
       <div class="pv-about-stage">
-        ${slot('about', 'idle', 'front', 'data-travel="run"')}
+        ${slot('about', 'idle', 'front')}
         <div class="pv-about-ledge" aria-hidden="true"></div>
       </div>
       <div class="pv-about-panel">
@@ -323,7 +323,7 @@ function partnersHTML(c) {
           </div>
         </div>
       </div>
-      ${slot('partners', 'point', 'left', 'data-travel="run"')}
+      ${slot('partners', 'point', 'left')}
     </div>
     <div class="pv-ticker" aria-hidden="true"><div class="pv-ticker-track">${names.repeat(4)}</div></div>
   </section>`;
@@ -828,7 +828,6 @@ function crewHTML(c) {
       ${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.', 'pv-crew-head')}
     </div>
     <div class="pv-film">
-      ${slot('crew', 'ride', 'right', 'data-travel="fly"')}
       ${strip(people, 'Organising team', 3)}
       ${strip(EXECUTIVES, 'Executives', 2)}
     </div>
@@ -1044,7 +1043,7 @@ function pastHTML() {
           }).join('')}
         </ol>
       </div>
-      <div class="pv-ledge" aria-hidden="true">${slot('past', 'run', 'right', 'data-travel="run" data-sticky data-move="treadmill"')}</div>
+      <div class="pv-ledge" aria-hidden="true">${slot('past', 'run', 'right', 'data-sticky data-move="treadmill"')}</div>
       <div class="pv-past-foot">
         <p class="pv-past-count" aria-hidden="true"><b>01</b> / ${pad(PAST.length)}</p>
         <div class="pv-past-pips" aria-hidden="true">${PAST.map((_, i) => `<i${i === 0 ? ' class="is-active"' : ''}></i>`).join('')}</div>
@@ -1266,8 +1265,7 @@ function questsHTML(c) {
   return `
   <section class="pv-sec pv-quests pv-pin" id="quests" data-sect="quests">
     <div class="pv-stage pv-quests-stage">
-      <div class="pv-wrap pv-quests-head">${head(8, 'Tracks', 'Choose your path', `${c.tracks.length} tracks. Pick one and forge it in a night.`)}
-        ${slot('quests', 'glide', 'left', 'data-travel="fly" data-sticky data-hold-end="0.72"')}</div>
+      <div class="pv-wrap pv-quests-head">${head(8, 'Tracks', 'Choose your path', `${c.tracks.length} tracks. Pick one and forge it in a night.`)}</div>
       <div class="pv-fan">
         ${c.tracks.map((t, i) => {
           const biome = TRACK_BIOME_KEYS[i] || 'frost';
@@ -1305,7 +1303,6 @@ function numbersHTML(c) {
   <section class="pv-sec pv-numbers" id="numbers" data-sect="numbers" aria-label="PeakHacks in numbers">
     <div class="pv-wrap">
       ${sectionLabel(9, 'PeakHacks in numbers')}
-      ${slot('numbers', 'run', 'right', 'data-travel="fly" data-move="hurdle"')}
       <ul class="pv-stats" data-stagger>${c.stats.map((s, i) => `
         <li data-r="up" style="--i:${i}"><b data-count>${esc(s.val)}</b><span>${esc(s.lbl)}</span><i></i></li>`).join('')}
       </ul>
@@ -1369,7 +1366,6 @@ function contactHTML(c) {
         </aside>
       </div>
     </div>
-    ${slot('contact', 'idle', 'front', 'data-travel="run"')}
   </section>`;
 }
 
@@ -1378,7 +1374,7 @@ function voidHTML() {
   <footer class="pv-void" id="void" data-sect="void">
     <div class="pv-pin pv-void-pin"><div class="pv-stage pv-void-stage">
       <canvas class="pv-end-canvas" aria-hidden="true"></canvas>
-      ${slot('crater', 'flail', 'front', 'data-sticky data-move="crater" data-travel="jump"')}
+      ${slot('crater', 'idle', 'front', 'data-sticky data-move="crater"')}
     </div>
     <div class="pv-void-over"><div class="pv-void-over-in">
       <div class="pv-void-copy">

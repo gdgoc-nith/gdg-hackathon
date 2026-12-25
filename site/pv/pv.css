@@ -6456,16 +6456,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 .pv-film {
   position: relative;
   z-index: 2;
-  margin-top: clamp(220px, 32vh, 300px);
-}
-
-.pv-slot-crew {
-  position: absolute;
-  right: clamp(24px, 14vw, 220px);
-  bottom: calc(100% - 4px);
-  width: 200px;
-  height: clamp(145px, 22vh, 215px);
-  z-index: 3;
+  margin-top: clamp(56px, 9vh, 92px);
 }
 
 /* Minecraft Powered-Rail Minecart Gallery Track */
@@ -7675,13 +7666,6 @@ html.pv-lite .pv-boss-souls {
   margin-bottom: 18px;
 }
 
-.pv-slot-quests {
-  width: 170px;
-  height: clamp(150px, 26vh, 240px);
-  flex: none;
-  margin-bottom: 10px;
-}
-
 .pv-fan {
   position: relative;
   flex: 1;
@@ -7986,14 +7970,8 @@ html.pv-lite .pv-boss-souls {
   position: relative;
 }
 
-/* Leave space above the runner at the top of its jump. */
 .pv-numbers .pv-kicker {
-  margin-bottom: clamp(40px, 7svh, 84px);
-}
-
-.pv-slot-numbers {
-  height: clamp(76px, 11vh, 120px);
-  margin-bottom: 4px;
+  margin-bottom: clamp(20px, 3svh, 32px);
 }
 
 .pv-stats {
@@ -8708,26 +8686,6 @@ html.pv-lite .pv-boss-souls {
 
 .pv-faq details[open] .faq-answer {
   animation: pv-up .5s var(--ease);
-}
-
-.pv-slot-contact {
-  position: relative;
-  z-index: 2;
-  width: 160px;
-  height: clamp(140px, 22vh, 210px);
-  margin: clamp(14px, 3vh, 26px) auto 0;
-}
-
-.pv-slot-contact::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  width: 120%;
-  height: 28%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(168, 85, 247, .28), rgba(245, 158, 11, .16) 55%, transparent 78%);
 }
 
 /* Off-screen sections pause their looping decorations cleanly without broad descendant layout/layer churn. */
@@ -10373,18 +10331,6 @@ html.pv-lite .pv-boss-souls {
     padding: 15px 15px 14px;
   }
 
-  .pv-film {
-    margin-top: clamp(200px, 28vh, 250px);
-  }
-
-  .pv-slot-crew {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: 120px;
-    height: clamp(118px, 16vh, 148px);
-  }
-
   .pv-player {
     width: 172px;
   }
@@ -10407,10 +10353,6 @@ html.pv-lite .pv-boss-souls {
   .pv-slot-past {
     left: 50%;
     transform: translateX(-50%);
-  }
-
-  .pv-slot-quests {
-    display: none;
   }
 
   .pv-quests-head {
@@ -10438,12 +10380,6 @@ html.pv-lite .pv-boss-souls {
   body.pv-on #agentChatToggle img {
     width: 30px;
     height: 30px;
-  }
-
-  .pv-slot-numbers {
-    height: 120px;
-    width: 50%;
-    margin: 0 auto 6px;
   }
 
   .pv-contact-grid {
@@ -10942,11 +10878,6 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 
   .pv-quests .pv-head {
     margin-bottom: 8px;
-  }
-
-  .pv-slot-quests {
-    height: clamp(120px, 19vh, 190px);
-    margin-bottom: 4px;
   }
 
   .pv-quests .pv-fan {
@@ -11511,7 +11442,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 /* Phones have no running figure (mascot.js is desktop only): the spots kept
    free for it in each section close up. About keeps its figure and Prizes
    its trophy (mobile3d.js). */
-.pv-phone :is(.pv-slot-partners, .pv-slot-crew, .pv-slot-quests, .pv-slot-numbers, .pv-slot-contact, .pv-past .pv-ledge) {
+.pv-phone :is(.pv-slot-partners, .pv-past .pv-ledge) {
   display: none;
 }
 
