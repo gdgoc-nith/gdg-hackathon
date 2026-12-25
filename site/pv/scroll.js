@@ -96,6 +96,12 @@ function tick(now) {
   govern(now, now - last);
   const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
   last = now;
+  const busy = step(dt);
+  idle = busy ? 0 : idle + dt;
+  if (idle < 0.5) requestAnimationFrame(tick); else running = false;
+}
+
+function step(dt) {
   if (needsMeasure) measureTracks();
   const y = scrollY;
   const dy = y - lastY; lastY = y;
@@ -121,8 +127,47 @@ function tick(now) {
     if (Math.abs(t.p - before) > 0.00001 || !t.drawn) { t.cb(t.p, raw, t); t.drawn = true; }
   }
   for (const f of frames) if (f(dt, state) === true) busy = true;
-  idle = busy ? 0 : idle + dt;
-  if (idle < 0.5) requestAnimationFrame(tick); else running = false;
+  return busy;
+}
+
+// Draws the page at the given scroll positions while the loader still covers
+// it, then puts it back at the top, at rest. The first time a layer is drawn
+// the browser paints it and links the GPU programs its effects need (100-250 ms
+// on integrated graphics); done here, none of that lands in the visitor's
+// first scroll. It gives up after `budget` ms: a device that draws this slowly
+// must not wait longer behind the loader.
+export async function rehearse(positions, budget = 1500) {
+  // A covered window may get no animation frames at all: never wait on one for long.
+  const frame = () => new Promise(resolve => {
+    const late = setTimeout(() => resolve(performance.now()), 200);
+    requestAnimationFrame(now => { clearTimeout(late); resolve(now); });
+  });
+  const until = performance.now() + budget;
+  for (const y of positions) {
+    if (performance.now() > until || document.hidden) break;
+    scrollTo({ top: y, behavior: 'instant' });
+    await frame(); // the scroll event, and the entrances that follow it, run first
+    step(0.1);
+    // Hold still for two more frames, so this one reaches the screen.
+    await frame();
+    await frame();
+  }
+  scrollTo({ top: 0, behavior: 'instant' });
+  await frame();
+  for (let i = 0; i < 12; i++) step(0.1);
+  state.vy = state.dir = 0;
+  // Now that everything is painted, time the landing page itself. A device that
+  // misses half of its frames at rest starts in lite mode rather than changing
+  // over in front of the visitor. The median ignores a stray slow frame.
+  const times = [];
+  const stop = performance.now() + 500;
+  for (let i = 0, prev = await frame(); i < 11 && performance.now() < stop && !document.hidden; i++) {
+    const now = await frame();
+    times.push(now - prev);
+    step(Math.min(0.1, (now - prev) / 1000));
+    prev = now;
+  }
+  if (times.sort((a, b) => a - b)[times.length >> 1] > 25) goLite();
 }
 
 function kick() {

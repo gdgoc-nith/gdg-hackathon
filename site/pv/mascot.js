@@ -170,11 +170,13 @@ export async function initMascot(root, { skin = '' } = {}) {
   document.fonts?.ready.then(() => { slotsDirty = true; });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { slotsDirty = true; }).observe(root);
   // Lite mode (scroll.js): the runner is drawn at 1x pixels.
+  let buffered = false;
   onLite(() => {
     if (renderer.getPixelRatio() === 1) return;
     renderer.setPixelRatio(1);
     win.cw = 0;
     win.smallFrames = 0;
+    if (buffered && !phone) ensureDesktopBuffer(); // now, not on the next draw in a scroll
   });
   const toWorld = (px, py, out = new THREE.Vector3()) => out.set((px - vw / 2) / ppu, (vh / 2 - py) / ppu, 0);
 
@@ -524,11 +526,35 @@ export async function initMascot(root, { skin = '' } = {}) {
     else if (shaken) { canvas.style.translate = ''; shaken = false; }
     const draw = visible || trophy.visible || puffs.visible;
     if (draw !== lastVis) canvas.style.visibility = draw ? '' : 'hidden';
-    if (draw && fit()) renderer.render(scene, camera);
+    if (draw && lastVis && slide()) return true;
+    if (draw && fit()) { renderer.render(scene, camera); mark(); }
     else if (lastVis) renderer.clear();
     lastVis = draw;
     return draw;
   });
+
+  // Handing a new WebGL frame to the page is the runner's main cost, whatever
+  // it shows. While the page scrolls, every second frame moves the last picture
+  // to where the runner is now instead: it stays on its spot at the full frame
+  // rate, and only its limbs move at half of it.
+  const SLACK = 128;                  // px the canvas may reach past the screen, so a slide uncovers no cut edge
+  const drawn = { x: 0, y: 0, slid: true };
+  const at = { x: 0, y: 0 };
+  function onScreen() {
+    const { x, y, z } = runner.position, f = DIST / Math.max(0.5, DIST - z);
+    at.x = vw / 2 + x * ppu * f; at.y = vh / 2 - y * ppu * f;
+  }
+  function mark() { onScreen(); drawn.x = at.x; drawn.y = at.y; drawn.slid = false; }
+  function slide() {
+    if (phone || drawn.slid || !runner.visible || trophy.visible || Math.abs(state.vy) < 30) return false;
+    onScreen();
+    const dx = at.x - drawn.x, dy = at.y - drawn.y;
+    if (Math.abs(dx) > SLACK * 0.75 || Math.abs(dy) > SLACK * 0.75) return false;
+    drawn.slid = true;
+    win.shownX = win.shownY = NaN;
+    canvas.style.transform = `translate3d(${Math.round(win.x + dx)}px, ${Math.round(win.y + dy)}px, 0)`;
+    return true;
+  }
 
   // ---------- Window ----------
   const box = { x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -558,13 +584,28 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (win.ch === vh) camera.clearViewOffset();
     else camera.setViewOffset(vw, vh, 0, 0, win.cw, win.ch);
   }
-  // Desktop: one drawing buffer as large as the window can ever need (the
-  // screen, rounded up to STEP), allocated at start and on a window resize,
-  // never while scrolling. A buffer that grew mid-scroll (the About entrance
-  // flies the runner towards the camera) reallocated the WebGL framebuffer and
-  // held the page until the GPU caught up.
+  // Desktop: one drawing buffer as large as the runner or the trophy can ever
+  // need, rounded up to STEP and never more than the screen. It is allocated
+  // at start and when the layout is measured again, never while scrolling: a
+  // buffer that grew mid-scroll reallocated the WebGL framebuffer and held the
+  // page until the GPU caught up. The whole buffer is cleared, resolved and
+  // composited on every frame, so its size is what the runner costs.
+  const roof = v => Math.ceil(v / STEP) * STEP;
   function ensureDesktopBuffer() {
-    const cw = Math.ceil(vw / STEP) * STEP, ch = Math.ceil(vh / STEP) * STEP;
+    let w = 0, h = 0, left = Infinity, right = -Infinity;
+    for (const s of slots) {
+      if (s.mode === 'crater' || !s.width || !s.height) continue;
+      const tall = s === trophySlot ? Math.min(s.height * 0.88, 260) * 1.2 : s.height * s.scale * 1.9;
+      const wide = s === trophySlot ? Math.min(s.height * 0.88, 260) * 1.3 : s.height * s.scale * 1.6;
+      w = Math.max(w, wide); h = Math.max(h, tall);
+      // Sponsors and the trophy below it can be on screen together.
+      if (s === trophySlot || s.name === 'partners') {
+        const mid = s.docLeft + s.width / 2;
+        left = Math.min(left, mid - wide / 2); right = Math.max(right, mid + wide / 2);
+      }
+    }
+    if (right > left) { w = Math.max(w, right - left); h = vh; }
+    const cw = Math.min(roof(vw), roof(w + PAD * 2) || roof(vw)), ch = Math.min(roof(vh), roof(h + PAD * 2) || roof(vh));
     if (win.cw === cw && win.ch === ch) return;
     win.cw = cw; win.ch = ch;
     win.shownX = win.shownY = NaN;
@@ -573,7 +614,8 @@ export async function initMascot(root, { skin = '' } = {}) {
     canvas.style.height = `${win.ch}px`;
   }
   if (phone) ensurePhoneBuffer();
-  else ensureDesktopBuffer();
+  else { measureSlots(scrollY); ensureDesktopBuffer(); }
+  buffered = true;
   function fit() {
     if (phone) {
       ensurePhoneBuffer();
@@ -587,14 +629,14 @@ export async function initMascot(root, { skin = '' } = {}) {
     }
     if (trophy.visible) { const th = trophy.scale.x; cover(trophy.position.x, trophy.position.y, 0, th * 0.65, th * 0.1, th * 1.1); }
     for (let i = 0; i < NPUFF; i++) { const s = puffState[i]; if (s.life > 0) cover(s.p.x, s.p.y, s.p.z, s.s * 1.3, s.s * 1.3, s.s * 1.3); }
-    // On screen only, with a margin.
-    const x0 = Math.max(0, box.x0 - PAD), y0 = Math.max(0, box.y0 - PAD);
-    const x1 = Math.min(vw, box.x1 + PAD), y1 = Math.min(vh, box.y1 + PAD);
+    // On screen only, with a margin; a little past the top and bottom edges (slide()).
+    const x0 = Math.max(0, box.x0 - PAD), y0 = Math.max(-SLACK, box.y0 - PAD);
+    const x1 = Math.min(vw, box.x1 + PAD), y1 = Math.min(vh + SLACK, box.y1 + PAD);
     if (!(x1 > x0 && y1 > y0)) return false;
     ensureDesktopBuffer();
     // Centre the window on the box, kept on screen; whole pixels so the image stays sharp.
     win.x = Math.round(Math.min(Math.max((x0 + x1 - win.cw) / 2, Math.min(0, vw - win.cw)), Math.max(0, vw - win.cw)));
-    win.y = Math.round(Math.min(Math.max((y0 + y1 - win.ch) / 2, Math.min(0, vh - win.ch)), Math.max(0, vh - win.ch)));
+    win.y = Math.round(Math.min(Math.max((y0 + y1 - win.ch) / 2, Math.min(0, vh - win.ch) - SLACK), Math.max(0, vh - win.ch) + SLACK));
     if (win.x !== win.shownX || win.y !== win.shownY) {
       win.shownX = win.x; win.shownY = win.y;
       canvas.style.transform = `translate3d(${win.x}px, ${win.y}px, 0)`;

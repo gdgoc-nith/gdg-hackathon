@@ -149,7 +149,7 @@ function aboutHTML(c) {
             ${sectionLabel(1, 'About')}
             <span>${GDG_MARK}GDG NIT Hamirpur presents</span>
           </div>
-          <h2 class="pv-h" id="pv-about-title">Enter PeakHacks</h2>
+          <h2 class="pv-h" id="pv-about-title"><span>Enter PeakHacks</span></h2>
         </header>
         <p class="pv-body">Join <strong>${esc(builders)} builders</strong> in the hills of Hamirpur for a <strong>24-hour hackathon</strong>.
           Meet your team on Saturday, build through the night and demo your project on Sunday.</p>

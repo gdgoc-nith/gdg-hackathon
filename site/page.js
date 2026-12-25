@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, phone, reduced, resetGovernor } from './pv/scroll.js';
+import { measure, phone, reduced, rehearse, resetGovernor } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -78,14 +78,19 @@ async function finishLoader(setLoader, land, { fontWait = Infinity } = {}) {
   // Rasterize #pv and compile GPU pipelines behind opaque #loading before
   // lifting pv-loading so Hero's entrance runs smoothly from frame 0.
   document.documentElement.classList.add('pv-warm');
+  const navType = performance.getEntriesByType('navigation')[0]?.type;
   if (!document.hidden) {
     for (let i = 0; i < 5; i++) await new Promise(r => requestAnimationFrame(r));
+    // Computers also run through About's entrance. Phones have no scroll entrance.
+    // The last stop shows the top of the timeline, which comes in as About settles.
+    if (!phone && !reduced && !location.hash && navType !== 'back_forward' && scrollY === 0) {
+      await rehearse([.15, .3, .5, .75, 1, 1.25].map(k => k * innerHeight));
+    }
   }
   resetGovernor(1800);
   document.documentElement.classList.remove('pv-loading', 'pv-warm');
   // Restore the intended position only after fonts and pinned stages have
   // settled. Never reset a visitor returning via browser history.
-  const navType = performance.getEntriesByType('navigation')[0]?.type;
   const resetTop = () => {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -171,7 +176,6 @@ export async function initPageView() {
   const runner = prepareRunner(root);
   const artwork = preloadPageAssets(root, setLoader);
   split(root);
-  reveal(root);
   tilt(root);
   magnetic(root);
   glow(root);
@@ -190,6 +194,8 @@ export async function initPageView() {
   setLoader(0.94, 'Preparing the expedition…');
   await sections.ready;
   await finishLoader(setLoader, sections.land);
+  // After the loader: the rehearsal behind it must not use up the one-time reveals.
+  reveal(root);
 }
 
 async function preloadPageAssets(root, setLoader) {

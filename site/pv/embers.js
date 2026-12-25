@@ -36,9 +36,14 @@ export function initEmbers(root) {
     p.ash = Math.random() < 0.25;
     return p;
   }
-  let lastY = 0, acc = 0;
+  let lastY = 0, acc = 0, shown = true;
   const stop = onFrame(dt => {
     if (document.hidden) return false;
+    // The landing page has its own snow, and a second full-screen layer costs
+    // the scroll between it and About dearly: the embers fade in after About.
+    const show = state.y > state.vh * 1.4;
+    if (show !== shown) { shown = show; canvas.classList.toggle('is-off', !show); }
+    if (!show) { lastY = state.y; return false; }
     acc += dt;
     if (acc < 1 / 32) return true;
     dt = acc; acc = 0;

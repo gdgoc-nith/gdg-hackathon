@@ -186,6 +186,13 @@ html.pv-phone body.pv-on {
   pointer-events: none;
   width: 100vw;
   height: 100vh;
+  transition: opacity .8s, visibility .8s;
+}
+
+.pv-embers.is-off {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
 }
 
 /* Sized and moved by mascot.js to cover only what it draws. Its size is
@@ -1475,12 +1482,30 @@ html.pv-lite .pv-bar:not(.is-top) {
   background-image: url("../../assets/hero-winter/sky.webp");
 }
 
-.pv-p-far {
-  background-image: url("../../assets/hero-winter/far.webp");
+/* The far and castle pictures are partly empty (alpha 0): far above 19.4%, mid
+   outside x 50.8-100%, y 19.4-91.7%. Each is painted on a box cropped to its
+   drawn part, so the GPU does not blend a full screen of nothing every frame.
+   The plane itself keeps its full size, so its motion is unchanged. */
+.pv-p-far::before,
+.pv-p-mid::before {
+  content: "";
+  position: absolute;
+  background-repeat: no-repeat;
 }
 
-.pv-p-mid {
+.pv-p-far::before {
+  inset: 19% 0 0;
+  background-image: url("../../assets/hero-winter/far.webp");
+  background-size: 100% calc(100% / .81);
+  background-position: 0 100%;
+}
+
+.pv-p-mid::before {
+  inset: 19% 0 8% 50%;
   background-image: url("../../assets/hero-winter/mid.webp");
+  background-size: 200% calc(100% / .73);
+  /* 19 / (100 - 73) */
+  background-position: 100% 70.37%;
 }
 
 .pv-p-near {
@@ -1591,10 +1616,14 @@ html.pv-lite .pv-bar:not(.is-top) {
 /* The castle plane is cut through trees and terraces on its left, not along an
    edge you can see: the valley mist thins out before it gets there. */
 .pv-fog-valley {
-  clip-path: inset(0 48% 0 0);
+  /* A narrower box that clips, not a clip-path: the GPU draws a clipped path
+     on a moving layer into a texture of its own first. */
+  right: 48%;
+  overflow: hidden;
 }
 
 .pv-fog-valley i {
+  width: calc(200% / .52);
   top: 46%;
   height: 30%;
   opacity: .4;
@@ -2032,6 +2061,23 @@ html.pv-lite .pv-bar:not(.is-top) {
   background: #060b14;
   opacity: 0;
   pointer-events: none;
+}
+
+/* hero.js changes these on every scrolled frame. On layers of their own, that
+   does not make the browser paint and sort the whole page's layers again. */
+html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
+  will-change: opacity;
+}
+
+/* hero.js: the loops hold still while the page moves. The planes themselves
+   are left out: their animation is the scroll. */
+.pv-hero.is-moving :is(.pv-aur, .pv-aur i, .pv-aur-glow, .pv-fog i, .pv-lamp, .pv-fall i,
+  .pv-float, .pv-aurora i, .pv-flake, .pv-vine, .pv-mouse i, .pv-wordmark::before) {
+  animation-play-state: paused !important;
+}
+
+.pv-hero.is-gone :is(.pv-p-aurora, .pv-fog, .pv-hero-snow) {
+  visibility: hidden;
 }
 
 .pv-hero-shade {
@@ -3271,8 +3317,6 @@ html.pv-lite .pv-bar:not(.is-top) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* The entrance raises this layer by 10% before it settles. */
-  mask-image: linear-gradient(transparent 11%, #000 45%, transparent 96%);
 }
 
 .pv-about-range::before {
@@ -3280,6 +3324,9 @@ html.pv-lite .pv-bar:not(.is-top) {
   position: absolute;
   inset: 0;
   transform: scaleX(-1);
+  /* The entrance raises the range by 10% before it settles. The fade is on the
+     picture, not on the moving layer, so it is painted in once. */
+  mask-image: linear-gradient(transparent 11%, #000 45%, transparent 96%);
   background:
     linear-gradient(#11244455, #0d2346aa),
     url("../../assets/hero-winter/far.webp") right center / cover no-repeat,
@@ -3416,9 +3463,27 @@ html.pv-lite .pv-bar:not(.is-top) {
 .pv-about-panel .pv-h {
   font: 700 11.3cqi/1.04 var(--f-display);
   letter-spacing: -.025em;
+  background: none;
+  filter: none;
+}
+
+/* The gradient and shadow sit on a child: the entrance moves the heading, and
+   a filter on a moving layer is worked out again on every frame. */
+.pv-about-panel .pv-h>span {
+  display: block;
   background: linear-gradient(#fff 34%, #e7f8ff 57%, #b4e7ff 58%, #92d5f7);
+  -webkit-background-clip: text;
   background-clip: text;
   filter: drop-shadow(0 .055em #346590) drop-shadow(0 .045em #06152a);
+}
+
+/* What the scroll entrance (about.js, same query) moves is painted once and
+   then only moved. Without the hint the panel and its text are painted again
+   at every step of its scale. */
+@media (min-width: 900px) and (min-height: 560px) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pv-about:not(.pv-off) :is(.pv-about-range, .pv-about-ledge, .pv-about-panel, .pv-kicker, .pv-h, .pv-body, .pv-facts, .pv-about-note) {
+    will-change: transform, opacity;
+  }
 }
 
 .pv-about-panel .pv-body {

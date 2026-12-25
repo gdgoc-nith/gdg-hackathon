@@ -205,7 +205,7 @@ function makeFlakeSprite(rgb) {
 // The parallax pose of .pv-hero-inner as initParallax last wrote it. The
 // settled snow maps falling flakes into the inner's own coordinates with it,
 // so it never reads the moving boxes back from the layout.
-const pose = { s: 1, ty: 0, alpha: 1 };
+const pose = { s: 1, ty: 0, alpha: 1, moving: false };
 
 function initSnow(hero) {
   const bg = hero.querySelector('.pv-hero-bg');
@@ -290,6 +290,9 @@ function initSnow(hero) {
   let elapsed = 0, snowTime = 0;
   const stop = onFrame(dt => {
     if (still || document.hidden || state.y > h + 80) return false;
+    // The snow and the piles hold still while the page moves (initParallax), and
+    // stay off once the scene has faded out under About.
+    if (pose.moving || (!phone && state.y > state.vh * 0.85)) { snowTime = 0; return false; }
     // Pause hero snow redraws during fast flicks and pace mobile/lite smoothly at ~30 fps.
     if ((mobile || lite || phone) && Math.abs(state.vy) > 650) { snowTime = 0; return true; }
     snowTime += dt;
@@ -772,6 +775,23 @@ function initParallax(hero) {
   // The lift is 8vh, written in px from the cached viewport height so the
   // settled snow can apply the very same transform to falling flakes.
   let shown = -1, k = 0, heroH = innerHeight;
+  // While the page moves, the hero's endless loops (aurora, mist, snow, vines)
+  // hold still (.is-moving in pv.css): some 25 elements restyled on every
+  // frame, which nobody can follow mid-scroll. They go on from the same point
+  // when it stops. Once the lettering has faded out, and the sky has left the
+  // screen, their layers are not drawn at all.
+  let rest = 1, faded = false, gone = false;
+  if (!phone) onFrame(dt => {
+    const far = state.y > heroH * 1.5;
+    rest = Math.abs(state.vy) > 30 && state.y > 1 ? 0 : rest + dt;
+    const moving = !far && rest < 0.12;
+    if (moving !== pose.moving) { pose.moving = moving; hero.classList.toggle('is-moving', moving); }
+    const f = pose.alpha <= 0;
+    if (f !== faded) { faded = f; inner.style.visibility = f ? 'hidden' : ''; }
+    const g = state.y > heroH * 0.85;
+    if (g !== gone) { gone = g; hero.classList.toggle('is-gone', g); }
+    return moving;
+  });
   new ResizeObserver(() => { heroH = hero.offsetHeight; }).observe(hero);
   onFrame(dt => {
     if (state.y > heroH * 1.2 && shown > 0.99) return false;
