@@ -195,7 +195,8 @@ html.pv-phone body.pv-on {
   transition: none;
 }
 
-/* Sized and moved by mascot.js to cover only what it draws. Its size is
+/* Sized and moved by mascot.js to cover only what it draws; it sets the canvas
+   to absolute while no pinned stage is on screen. Its size is
    rounded up and may run past the screen edge, so the page's
    canvas { max-width: 100% } must not squeeze it. */
 #pv .pv-mascot {

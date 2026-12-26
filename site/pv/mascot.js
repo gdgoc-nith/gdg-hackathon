@@ -20,6 +20,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const angle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 const FOV = 26, DIST = 16, AV_H = 1.8;
+const SLACK = 128; // px the canvas may reach past the screen, so a slide uncovers no cut edge
 const YAW = { front: 0, left: -0.95, right: 0.95 };
 
 export async function initMascot(root, { skin = '' } = {}) {
@@ -153,8 +154,11 @@ export async function initMascot(root, { skin = '' } = {}) {
   // ---------- Layout helpers ----------
   let vw = innerWidth, vh = innerHeight, ppu = 1;
   // The canvas window: where it sits on screen (x, y) and its size (cw, ch), in CSS px.
-  const win = { x: 0, y: 0, cw: 0, ch: 0, shownX: NaN, shownY: NaN, smallFrames: 0 };
+  // `top` is the vertical offset written to the canvas: y on screen, or in the
+  // page while the canvas is attached to it (attachCanvas).
+  const win = { x: 0, y: 0, top: 0, cw: 0, ch: 0, shownX: NaN, shownY: NaN, smallFrames: 0 };
   const journal = root.querySelector('.pv-journal');
+  let paged = false, rootTop = 0;
   let slotsDirty = true, journalTop = 0, journalBottom = 0, inJournal = false;
   function resize() {
     const nextVw = innerWidth, nextVh = innerHeight;
@@ -184,6 +188,8 @@ export async function initMascot(root, { skin = '' } = {}) {
     el, name: el.dataset.slot, pose: el.dataset.pose || 'idle', face: el.dataset.face || 'front',
     scale: +el.dataset.scale || 0.94, pinned: false,
     mode: el.dataset.move || '',
+    // Stands on its spot from the moment it comes into view, without an entrance.
+    stand: el.dataset.slot === 'partners',
     sticky: 'sticky' in el.dataset, pin: el.closest('.pv-pin'), rect: null, hold: [0, 0],
     docLeft: 0, docTop: NaN, width: 0, height: 0, pinTop: 0, pinH: 0,
   }));
@@ -192,6 +198,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   // DOM rects during scroll for sticky/treadmill slots currently in view.
   function measureSlots(y) {
     slotsDirty = false;
+    rootTop = root.getBoundingClientRect().top + y;
     if (journal) {
       const rect = journal.getBoundingClientRect();
       journalTop = rect.top + y;
@@ -322,7 +329,10 @@ export async function initMascot(root, { skin = '' } = {}) {
       const aOn = ((feet > -hA * ppu * 0.05 && feet - hA * ppu < vh) || (S.attach === A && visible)) && k < 0.98;
       attach = aOn ? A : B;
       if (aOn) { tgt.copy(tmpA); h = hA; }
-      else { tgt.copy(tmpB); h = hB; pose = 'run'; face = 'front'; mode = ''; }
+      else {
+        tgt.copy(tmpB); h = hB; mode = '';
+        if (B.stand) { pose = B.pose; face = B.face; } else { pose = 'run'; face = 'front'; }
+      }
     } else {
       h = place(A, local, tgt);
       // On the ledge: face the way it is running, 3/4 so the face shows.
@@ -335,7 +345,10 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (pinned) S.y += y - S.scroll;
     S.scroll = y;
     if (!S.init) { Object.assign(S, { x: tx, y: ty, z: 0, h: th, vx: 0, vy: 0, vz: 0, vh: 0, init: true, attach }); }
-    if (attach !== S.attach) {
+    if (attach.stand) {
+      if (attach !== S.attach) { yaw = YAW[face] ?? 0; weight = POSES[pose] ? 1 : 0; }
+      Object.assign(S, { x: tx, y: ty, z: 0, h: th, vx: 0, vy: 0, vz: 0, vh: 0, attach, entering: false });
+    } else if (attach !== S.attach) {
       // The runner changes section off screen and enters from the nearest edge.
       const sy = ty - y;
       if (travel) { S.x = tx; S.y = (sy > vh / 2 ? vh + th * 1.08 : -th * 0.08) + y; S.z = -5; S.h = th * 0.9; S.vz = 0; }
@@ -350,7 +363,7 @@ export async function initMascot(root, { skin = '' } = {}) {
       S.y = ty + Math.sign(S.y - ty) * vh * 0.65;
       S.vy *= 0.25;
     }
-    const steps = Math.max(1, Math.ceil(dt / (1 / 120))), sdt = dt / steps;
+    const steps = attach.stand ? 0 : Math.max(1, Math.ceil(dt / (1 / 120))), sdt = dt / steps;
     for (let n = 0; n < steps; n++) {
       spring(sdt, 'x', 'vx', tx, SPRING.xy);
       spring(sdt, 'y', 'vy', ty, SPRING.xy);
@@ -365,7 +378,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     // portal from the moment this one has left Past events.
     const handed = attach.mode === 'crater' && signals.endReady;
     const sx = S.x, syy = S.y - y, hp = S.h;
-    visible = !inJournal && attach.mode !== 'crater' && syy > -hp * 0.2 && syy - hp < vh * 1.15 && sx > -hp && sx < vw + hp;
+    visible = !inJournal && attach.mode !== 'crater' && syy > -hp * 0.2 - (attach.stand ? SLACK : 0) && syy - hp < vh * 1.15 && sx > -hp && sx < vw + hp;
     if (visible) S.entering = false;
     if (handed !== signals.portalHanded) {
       signals.portalHanded = handed;
@@ -396,7 +409,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (travel) wasTravel = true;
     else if (wasTravel) {
       wasTravel = false;
-      if (visible && A.name !== 'about') {
+      if (visible && A.name !== 'about' && !A.stand) {
         kick(-7);
         puff(pos.x, pos.y + 0.05, 0.2, 10, { spread: h, size: h * 0.06, up: h * 0.5 });
       }
@@ -443,7 +456,7 @@ export async function initMascot(root, { skin = '' } = {}) {
 
   // ---------- Frame ----------
   let lastVis = true, shaken = false;
-  let drawHeight = 1, idleTime = 0;
+  let drawHeight = 1, idleTime = 0, puffY = state.y;
   const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pe = new THREE.Euler();
   onFrame(dt => {
     // Let phone browsers composite scrolling between avatar and trophy frames.
@@ -454,6 +467,8 @@ export async function initMascot(root, { skin = '' } = {}) {
     idleTime = 0;
     t += dt;
     const { A, travel } = direct(dt);
+    const scrolled = paged ? (state.y - puffY) / ppu : 0; // dust stays with the page too
+    puffY = state.y;
 
     // Trophy: in the prizes slot while that stage is on screen.
     if (trophySlot) {
@@ -499,7 +514,7 @@ export async function initMascot(root, { skin = '' } = {}) {
         av.legL.rotation.z = lerp(av.legL.rotation.z, custom.legLz, w);
         av.body.rotation.x = lerp(av.body.rotation.x, custom.lean, w);
       }
-      shadow.visible = !travel && A.name !== 'about';
+      shadow.visible = S.attach.stand || (!travel && A.name !== 'about');
     }
 
     // Puffs.
@@ -509,7 +524,7 @@ export async function initMascot(root, { skin = '' } = {}) {
       const s = puffState[i];
       if (s.life > 0) {
         s.life -= dt;
-        s.p.addScaledVector(s.v, dt); s.v.multiplyScalar(1 - dt * 2.2);
+        s.p.addScaledVector(s.v, dt); s.p.y += scrolled; s.v.multiplyScalar(1 - dt * 2.2);
         const k = Math.max(0, s.life / s.max);
         sc.setScalar(s.s * (0.4 + (1 - k) * 1.2) * Math.min(1, k * 3));
         q.setFromEuler(pe.set(k * 3, k * 2, 0));
@@ -526,6 +541,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     else if (shaken) { canvas.style.translate = ''; shaken = false; }
     const draw = visible || trophy.visible || puffs.visible;
     if (draw !== lastVis) canvas.style.visibility = draw ? '' : 'hidden';
+    if (draw) attachCanvas();
     if (draw && lastVis && slide()) return true;
     if (draw && fit()) { renderer.render(scene, camera); mark(); }
     else if (lastVis) renderer.clear();
@@ -533,16 +549,31 @@ export async function initMascot(root, { skin = '' } = {}) {
     return draw;
   });
 
+  // The browser scrolls the page on its own thread, and a fixed canvas follows
+  // only when script next runs: whatever stood in the page shook against it.
+  // So the canvas is attached to the page (absolute) and scrolls with it, except
+  // while a pinned stage holds the runner or the trophy still on screen (fixed).
+  function attachCanvas() {
+    if (phone) return;
+    const pinned = (visible && S.attach.pinned) || (trophy.visible && trophySlot.pinned);
+    if (paged === !pinned) return;
+    paged = !pinned;
+    canvas.style.position = paged ? 'absolute' : '';
+    win.shownX = win.shownY = NaN;
+    drawn.slid = true; // the last picture was placed for the other mode: draw a new one
+  }
+  // From screen y to the canvas's own offset.
+  const pageOffset = () => (paged ? state.y - rootTop : 0);
+
   // Handing a new WebGL frame to the page is the runner's main cost, whatever
-  // it shows. While the page scrolls, every second frame moves the last picture
-  // to where the runner is now instead: it stays on its spot at the full frame
-  // rate, and only its limbs move at half of it.
-  const SLACK = 128;                  // px the canvas may reach past the screen, so a slide uncovers no cut edge
+  // it shows. While the page scrolls, every second frame keeps the last picture
+  // and moves it by as much as the runner has moved since (nothing, when it
+  // stands on its spot in the page): only its limbs move at half the frame rate.
   const drawn = { x: 0, y: 0, slid: true };
   const at = { x: 0, y: 0 };
   function onScreen() {
     const { x, y, z } = runner.position, f = DIST / Math.max(0.5, DIST - z);
-    at.x = vw / 2 + x * ppu * f; at.y = vh / 2 - y * ppu * f;
+    at.x = vw / 2 + x * ppu * f; at.y = vh / 2 - y * ppu * f + pageOffset();
   }
   function mark() { onScreen(); drawn.x = at.x; drawn.y = at.y; drawn.slid = false; }
   function slide() {
@@ -551,8 +582,9 @@ export async function initMascot(root, { skin = '' } = {}) {
     const dx = at.x - drawn.x, dy = at.y - drawn.y;
     if (Math.abs(dx) > SLACK * 0.75 || Math.abs(dy) > SLACK * 0.75) return false;
     drawn.slid = true;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return true;
     win.shownX = win.shownY = NaN;
-    canvas.style.transform = `translate3d(${Math.round(win.x + dx)}px, ${Math.round(win.y + dy)}px, 0)`;
+    canvas.style.transform = `translate3d(${Math.round(win.x + dx)}px, ${Math.round(win.top + dy)}px, 0)`;
     return true;
   }
 
@@ -636,10 +668,17 @@ export async function initMascot(root, { skin = '' } = {}) {
     ensureDesktopBuffer();
     // Centre the window on the box, kept on screen; whole pixels so the image stays sharp.
     win.x = Math.round(Math.min(Math.max((x0 + x1 - win.cw) / 2, Math.min(0, vw - win.cw)), Math.max(0, vw - win.cw)));
-    win.y = Math.round(Math.min(Math.max((y0 + y1 - win.ch) / 2, Math.min(0, vh - win.ch) - SLACK), Math.max(0, vh - win.ch) + SLACK));
-    if (win.x !== win.shownX || win.y !== win.shownY) {
-      win.shownX = win.x; win.shownY = win.y;
-      canvas.style.transform = `translate3d(${win.x}px, ${win.y}px, 0)`;
+    const off = pageOffset();
+    // In the page, centre on the whole box even where it is off screen: the
+    // canvas then keeps one offset for as long as the runner stands still.
+    const tall = box.y1 - box.y0 + PAD * 2;
+    const y = paged && tall <= win.ch ? (box.y0 + box.y1 - win.ch) / 2
+      : Math.min(Math.max((y0 + y1 - win.ch) / 2, Math.min(0, vh - win.ch) - SLACK), Math.max(0, vh - win.ch) + SLACK);
+    win.top = Math.round(y + off);
+    win.y = win.top - off;
+    if (win.x !== win.shownX || win.top !== win.shownY) {
+      win.shownX = win.x; win.shownY = win.top;
+      canvas.style.transform = `translate3d(${win.x}px, ${win.top}px, 0)`;
     }
     camera.setViewOffset(vw, vh, win.x, win.y, win.cw, win.ch);
     return true;
