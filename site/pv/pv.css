@@ -5231,7 +5231,8 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
 .pv-awards-pin {
   position: relative;
   z-index: 1;
-  height: 290vh;
+  /* The last prize lands at 88% of this scroll (awards() in sections.js). */
+  height: 240vh;
 }
 
 @media (min-width: 900px) and (min-height: 560px) {
@@ -5580,6 +5581,16 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
   background: radial-gradient(ellipse closest-side, rgba(255, 186, 74, .16), transparent);
 }
 
+/* Over the prize cards; sized by trophy.js, wider than the slot on narrow stages. */
+#pv .pv-trophy {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  max-width: none;
+  pointer-events: none;
+}
+
 .pv-prize {
   text-align: center;
   opacity: 0;
@@ -5925,7 +5936,7 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--muted);
-  opacity: calc(max(0, (var(--p, 0) - 0.55) * 2.2));
+  opacity: calc(max(0, (var(--p, 0) - 0.75) * 4));
 }
 
 /* Below Podium: Loot Chest + Special Bounties */
@@ -10248,7 +10259,7 @@ html.pv-lite .pv-boss-souls {
   }
 
   .pv-awards-pin {
-    height: 220vh;
+    height: 190vh;
   }
 
   .pv-awards-pin .pv-stage {
@@ -10655,7 +10666,7 @@ html.pv-lite .pv-boss-souls {
 }
 
 .pv-podium {
-  transform: scale(calc(.86 + min(1, var(--podium-p, 0) * 5) * .14));
+  transform: scale(calc(.86 + min(1, var(--podium-p, 0) * 3.7) * .14));
   transform-origin: 50% 70%;
 }
 

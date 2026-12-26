@@ -8,7 +8,7 @@
 // the End scene, which draws its own figure falling into the portal.
 // Whenever there is nothing to draw the canvas is hidden, so the sections in
 // between do not pay for a full-screen WebGL layer.
-// The trophy shares the canvas but has its own anchor outside the runner path.
+// The Prizes trophy has a canvas of its own, on its stage (trophy.js).
 import * as THREE from 'three';
 import { createAvatar } from '@engine/world/avatar.js';
 import { onFrame, onRead, onLite, state, phone, reduced } from './scroll.js';
@@ -94,40 +94,6 @@ export async function initMascot(root, { skin = '' } = {}) {
   shadow.rotation.x = -Math.PI / 2 + 0.35;
   av.root.add(shadow);
 
-  // ---------- Trophy (preloaded upfront during loading gate so #awards never stutters mid-scroll) ----------
-  const trophy = new THREE.Group();
-  trophy.visible = false;
-  scene.add(trophy);
-  async function loadTrophy() {
-    try {
-      // tools/pack-trophy.mjs merges the station model into one draw call.
-      const response = await fetch('assets/models/trophy.bin');
-      if (!response.ok) throw new Error('Trophy HTTP ' + response.status);
-      const bytes = await response.arrayBuffer();
-      const count = new DataView(bytes).getUint32(0, true);
-      const xyz = new Int16Array(bytes, 4, count * 3);
-      const rgb = new Uint8Array(bytes, bytes.byteLength - count * 3);
-      const firstIndex = xyz.byteOffset + xyz.byteLength;
-      const indices = new Uint16Array(bytes, firstIndex, (rgb.byteOffset - firstIndex) / 2);
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
-      geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3, true));
-      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-      geometry.computeVertexNormals();
-      const model = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
-      model.rotation.x = -Math.PI / 2;
-      const box = new THREE.Box3().setFromObject(model);
-      const center = box.getCenter(new THREE.Vector3());
-      model.position.set(-center.x, -box.min.y, -center.z);
-      const holder = new THREE.Group();
-      holder.scale.setScalar(1 / (box.max.y - box.min.y));
-      holder.add(model);
-      trophy.add(holder);
-    } catch (err) {
-      console.warn('Trophy did not load', err);
-    }
-  }
-
   // ---------- Dust puffs (time based) ----------
   const cAsh = new THREE.Color(0x2dd4bf);
   const NPUFF = 40;
@@ -184,7 +150,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   });
   const toWorld = (px, py, out = new THREE.Vector3()) => out.set((px - vw / 2) / ppu, (vh / 2 - py) / ppu, 0);
 
-  const slots = $$('[data-slot]').map(el => ({
+  const slots = $$('[data-slot]:not([data-slot="trophy"])').map(el => ({
     el, name: el.dataset.slot, pose: el.dataset.pose || 'idle', face: el.dataset.face || 'front',
     scale: +el.dataset.scale || 0.94, pinned: false,
     mode: el.dataset.move || '',
@@ -193,7 +159,6 @@ export async function initMascot(root, { skin = '' } = {}) {
     sticky: 'sticky' in el.dataset, pin: el.closest('.pv-pin'), rect: null, hold: [0, 0],
     docLeft: 0, docTop: NaN, width: 0, height: 0, pinTop: 0, pinH: 0,
   }));
-  const trophySlot = slots.find(s => s.name === 'trophy');
   // Cache static slot document boxes when layout changes, and only read live
   // DOM rects during scroll for sticky/treadmill slots currently in view.
   function measureSlots(y) {
@@ -249,7 +214,7 @@ export async function initMascot(root, { skin = '' } = {}) {
         r = { left: s.docLeft, top, right: s.docLeft + s.width, bottom: top + s.height, width: s.width, height: s.height };
       }
       s.rect = r;
-      if (s === trophySlot || !r.width || !r.height) continue;
+      if (!r.width || !r.height) continue;
       act.push(s);
     }
   }
@@ -441,25 +406,25 @@ export async function initMascot(root, { skin = '' } = {}) {
   const dbg = { slot: '', travel: '', k: 0 };
 
   // ---------- Shaders ----------
-  // Every shader the runner, trophy and dust use is linked, and every texture
+  // Every shader the runner and dust use is linked, and every texture
   // uploaded, by one render with all of them shown, so none of that work lands
   // in the middle of a scroll. The canvas is cleared in the same task: the
   // frame on screen never shows this render.
   function warm() {
-    const hidden = [trophy, puffs, runner].filter(o => !o.visible);
+    const hidden = [puffs, runner].filter(o => !o.visible);
     for (const o of hidden) o.visible = true;
     renderer.render(scene, camera);
     for (const o of hidden) o.visible = false;
     renderer.clear();
   }
-  const ready = loadTrophy().then(warm);
+  const ready = Promise.resolve().then(warm);
 
   // ---------- Frame ----------
   let lastVis = true, shaken = false;
   let drawHeight = 1, idleTime = 0, puffY = state.y;
   const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pe = new THREE.Euler();
   onFrame(dt => {
-    // Let phone browsers composite scrolling between avatar and trophy frames.
+    // Let phone browsers composite scrolling between avatar frames.
     idleTime += dt;
     const capped = phone || (state.y === 0 && Math.abs(state.vy) < 1);
     if (capped && idleTime < 1 / 30 - .001) return lastVis;
@@ -470,18 +435,6 @@ export async function initMascot(root, { skin = '' } = {}) {
     const scrolled = paged ? (state.y - puffY) / ppu : 0; // dust stays with the page too
     puffY = state.y;
 
-    // Trophy: in the prizes slot while that stage is on screen.
-    if (trophySlot) {
-      const r = trophySlot.rect;
-      trophy.visible = r.height > 0 && r.bottom > 0 && r.top < vh;
-      if (trophy.visible) {
-        toWorld(r.left + r.width / 2, r.bottom, trophy.position);
-        const th = Math.min(r.height * 0.88, 260) / ppu;
-        trophy.scale.setScalar(th);
-        trophy.rotation.y = (signals.awardsP - 0.5) * 1.2 + Math.sin(t * 0.7) * 0.18;
-        trophy.position.y += (0.05 + Math.sin(t * 1.6) * 0.02) * th;
-      }
-    }
     // Runner.
     runner.visible = visible;
     signals.runnerIn = visible;
@@ -539,7 +492,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     const sh = signals.shake;
     if (sh > 0.02) { canvas.style.translate = `${((Math.random() - 0.5) * 10 * sh).toFixed(1)}px ${((Math.random() - 0.5) * 8 * sh).toFixed(1)}px`; shaken = true; }
     else if (shaken) { canvas.style.translate = ''; shaken = false; }
-    const draw = visible || trophy.visible || puffs.visible;
+    const draw = visible || puffs.visible;
     if (draw !== lastVis) canvas.style.visibility = draw ? '' : 'hidden';
     if (draw) attachCanvas();
     if (draw && lastVis && slide()) return true;
@@ -552,10 +505,10 @@ export async function initMascot(root, { skin = '' } = {}) {
   // The browser scrolls the page on its own thread, and a fixed canvas follows
   // only when script next runs: whatever stood in the page shook against it.
   // So the canvas is attached to the page (absolute) and scrolls with it, except
-  // while a pinned stage holds the runner or the trophy still on screen (fixed).
+  // while a pinned stage holds the runner still on screen (fixed).
   function attachCanvas() {
     if (phone) return;
-    const pinned = (visible && S.attach.pinned) || (trophy.visible && trophySlot.pinned);
+    const pinned = visible && S.attach.pinned;
     if (paged === !pinned) return;
     paged = !pinned;
     canvas.style.position = paged ? 'absolute' : '';
@@ -577,7 +530,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   }
   function mark() { onScreen(); drawn.x = at.x; drawn.y = at.y; drawn.slid = false; }
   function slide() {
-    if (phone || drawn.slid || !runner.visible || trophy.visible || Math.abs(state.vy) < 30) return false;
+    if (phone || drawn.slid || !runner.visible || Math.abs(state.vy) < 30) return false;
     onScreen();
     const dx = at.x - drawn.x, dy = at.y - drawn.y;
     if (Math.abs(dx) > SLACK * 0.75 || Math.abs(dy) > SLACK * 0.75) return false;
@@ -616,27 +569,18 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (win.ch === vh) camera.clearViewOffset();
     else camera.setViewOffset(vw, vh, 0, 0, win.cw, win.ch);
   }
-  // Desktop: one drawing buffer as large as the runner or the trophy can ever
-  // need, rounded up to STEP and never more than the screen. It is allocated
+  // Desktop: one drawing buffer as large as the runner can ever need, rounded up to STEP and never more than the screen. It is allocated
   // at start and when the layout is measured again, never while scrolling: a
   // buffer that grew mid-scroll reallocated the WebGL framebuffer and held the
   // page until the GPU caught up. The whole buffer is cleared, resolved and
   // composited on every frame, so its size is what the runner costs.
   const roof = v => Math.ceil(v / STEP) * STEP;
   function ensureDesktopBuffer() {
-    let w = 0, h = 0, left = Infinity, right = -Infinity;
+    let w = 0, h = 0;
     for (const s of slots) {
       if (s.mode === 'crater' || !s.width || !s.height) continue;
-      const tall = s === trophySlot ? Math.min(s.height * 0.88, 260) * 1.2 : s.height * s.scale * 1.9;
-      const wide = s === trophySlot ? Math.min(s.height * 0.88, 260) * 1.3 : s.height * s.scale * 1.6;
-      w = Math.max(w, wide); h = Math.max(h, tall);
-      // Sponsors and the trophy below it can be on screen together.
-      if (s === trophySlot || s.name === 'partners') {
-        const mid = s.docLeft + s.width / 2;
-        left = Math.min(left, mid - wide / 2); right = Math.max(right, mid + wide / 2);
-      }
+      w = Math.max(w, s.height * s.scale * 1.6); h = Math.max(h, s.height * s.scale * 1.9);
     }
-    if (right > left) { w = Math.max(w, right - left); h = vh; }
     const cw = Math.min(roof(vw), roof(w + PAD * 2) || roof(vw)), ch = Math.min(roof(vh), roof(h + PAD * 2) || roof(vh));
     if (win.cw === cw && win.ch === ch) return;
     win.cw = cw; win.ch = ch;
@@ -659,7 +603,6 @@ export async function initMascot(root, { skin = '' } = {}) {
       const { x, y, z } = runner.position;
       cover(x, y, z, drawHeight * 0.8, drawHeight * 0.25, drawHeight * 1.65);
     }
-    if (trophy.visible) { const th = trophy.scale.x; cover(trophy.position.x, trophy.position.y, 0, th * 0.65, th * 0.1, th * 1.1); }
     for (let i = 0; i < NPUFF; i++) { const s = puffState[i]; if (s.life > 0) cover(s.p.x, s.p.y, s.p.z, s.s * 1.3, s.s * 1.3, s.s * 1.3); }
     // On screen only, with a margin; a little past the top and bottom edges (slide()).
     const x0 = Math.max(0, box.x0 - PAD), y0 = Math.max(-SLACK, box.y0 - PAD);

@@ -81,9 +81,11 @@ try {
       assert.equal(await page.locator('.pv-end-canvas').evaluate(el => el.style.opacity), '');
       assert.equal(await page.locator('.pv-journal-position').textContent(), 'Front cover');
       assert.ok(requests.includes('/assets/models/trophy.bin'));
+      assert.equal(await page.locator('.pv-awards-pin .pv-stage .pv-slot-trophy > canvas.pv-trophy').count(), 1, 'The trophy is drawn on its stage, so it leaves the screen with it');
       assert.ok(requests.includes('/vendor/journal/pageflip.min.js'));
     } else {
-      assert.equal(await page.locator('.pv-journal-preview').isVisible(), true, 'The closed cover holds the place of the journal');
+      // The cover in the markup, or the book's own once it has mounted at rest.
+      assert.ok(await page.locator('.pv-journal-frame .pv-journal-cover:visible').count() > 0, 'A closed cover holds the place of the journal');
       assert.equal(await page.locator('.pv-quest.is-flipped').count(), 4);
     }
     assert.ok(!requests.some(path => path.startsWith('/world/') || [

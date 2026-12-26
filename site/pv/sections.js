@@ -199,7 +199,7 @@ function awards(root) {
   const p1 = $('.pv-prize.p1', sec), p2 = $('.pv-prize.p2', sec), p3 = $('.pv-prize.p3', sec);
   // Reveal in countdown order as the visitor scrolls: 3rd -> 2nd -> 1st Champion.
   const order = [p3, p2, p1].filter(Boolean);
-  const thresholds = [0.08, 0.24, 0.42];
+  const thresholds = [0.11, 0.33, 0.57];
   const counted = new Set();
 
   const xpHud = $('.pv-xp-hud', sec);
@@ -238,7 +238,7 @@ function awards(root) {
       }
     });
 
-    const full = p >= 0.65;
+    const full = p >= 0.88;
     if (full) revealed = Math.max(revealed + specialsVal, poolTotal);
 
     const prog = clamp(revealed / Math.max(1, poolTotal));

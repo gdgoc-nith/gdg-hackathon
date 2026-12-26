@@ -111,6 +111,14 @@ async function finishLoader(setLoader, land, { fontWait = Infinity } = {}) {
   if (loader) setTimeout(() => loader.remove(), reduced ? 0 : 240);
 }
 
+async function prepareTrophy(root) {
+  if (reduced || phone) return;
+  try {
+    const { initTrophy } = await import('./pv/trophy.js');
+    await initTrophy(root.querySelector('.pv-slot-trophy'));
+  } catch (err) { console.warn('Trophy did not load', err); }
+}
+
 async function prepareRunner(root) {
   if (reduced || phone) return;
   try {
@@ -173,7 +181,7 @@ export async function initPageView() {
   setLoader(0.32, 'Loading artwork & skins…');
   await yieldTask();
   buildSections(root, config.mailbox?.email || '');
-  const runner = prepareRunner(root);
+  const models = Promise.all([prepareRunner(root), prepareTrophy(root)]);
   const artwork = preloadPageAssets(root, setLoader);
   split(root);
   tilt(root);
@@ -190,7 +198,7 @@ export async function initPageView() {
   // interactive book and image decoding in the same startup transaction.
   await Promise.all([hero.ready, artwork]);
   setLoader(0.88, 'Preparing the expedition…');
-  await runner;
+  await models;
   setLoader(0.94, 'Preparing the expedition…');
   await sections.ready;
   await finishLoader(setLoader, sections.land);
