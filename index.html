@@ -323,14 +323,13 @@
           return link;
         }));
         for (const href of ['site/page.js', 'site/register.js', 'site/achievement.js', 'engine/config.js',
-          'home.config.js', 'site/pv/scroll.js']) preload(href);
+          'home.config.js', 'site/pv/scroll.js', 'site/pv/signals.js']) preload(href);
         const isPhoneBoot = matchMedia('(hover: none) and (max-width: 760px), (pointer: coarse) and (max-width: 760px), (hover: none) and (max-height: 500px) and (orientation: landscape), (pointer: coarse) and (max-height: 500px) and (orientation: landscape)').matches;
         // Phones fetch the 3D modules after the landing page shows (site/page.js).
         if (!isPhoneBoot) preload('site/pv/end/EndDimensionScene.js');
         // Unbundled page modules (removed by tools/build.sh).
         for (const name of ['build', 'hero', 'sections', 'logo', 'fx', 'data', 'journal', 'embers',
           'about', 'crew-fx', 'contact-fx', 'CherryPetals']) preload(`site/pv/${name}.js`);
-        if (!isPhoneBoot && !matchMedia('(prefers-reduced-motion: reduce)').matches) preload('site/pv/mascot.js');
         // End unbundled page modules.
         // The journal and 3D renderers are prepared behind the loader so first-visit scrolling has no cold fetch stalls.
         // Phones skip this: their hero picture and title come first, the rest loads once the page shows.
@@ -338,7 +337,7 @@
           document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href, fetchPriority: 'low' }));
         }
         if (!isPhoneBoot && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          preload('engine/world/avatar.js');
+          for (const href of ['engine/world/avatar.js', 'site/pv/mascot.js', 'site/pv/trophy.js']) preload(href);
           document.head.append(Object.assign(document.createElement('link'), {
             rel: 'preload', as: 'fetch', fetchPriority: 'low', crossOrigin: 'anonymous', href: 'assets/models/trophy.bin',
           }));
@@ -472,7 +471,7 @@
                 <a class="pv-btn pv-btn-ghost" href="?3d" data-3d><span>Explore our world</span><svg class="pv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg></a>
               </div>
             </div>
-            <a class="pv-cue" href="#about" data-to="about" aria-label="Scroll to About"><span class="pv-mouse"><i></i></span><span>Scroll to explore</span></a>
+            <a class="pv-cue" href="#about" data-to="about"><span class="pv-mouse"><i></i></span><span>Scroll to explore</span></a>
           </section>
         </main>
       </div>

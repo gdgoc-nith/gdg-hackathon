@@ -341,7 +341,8 @@ function initSnow(hero) {
     return true;
   });
 
-  onLite(() => { lite = true; resize(); });
+  // Only the flake count changes: measuring here would lay the page out in the middle of a scroll.
+  onLite(() => { lite = true; flakes.length = Math.ceil(flakes.length / 2); });
 }
 
 // ---------- Settled snow ----------

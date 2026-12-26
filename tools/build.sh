@@ -33,11 +33,14 @@ if command -v npx >/dev/null; then
   # Collapse the page and footer dependency chains for HTTP/1.1 hosting.
   # Keep shared modules, vendor libraries and import.meta.url entry points
   # at their original URLs, including the worker's non-import-map Three.js.
+  # The 3D modules stay separate: bundled, their static import of Three.js
+  # moves to the top of page.js, and phones wait for it before they show anything.
   for entry in site/page.js site/pv/end/EndWorld.js; do
     (cd "$out" && npx --yes esbuild@0.25.10 "$entry" --outfile="$entry" \
       --bundle --packages=external --format=esm --minify --charset=utf8 \
       '--external:./vendor/*' --external:./site/register.js --external:./site/achievement.js \
-      --external:./site/pv/scroll.js --external:./site/pv/ending.js --external:./site/pv/end/EndDimensionScene.js \
+      --external:./site/pv/scroll.js --external:./site/pv/signals.js --external:./site/pv/ending.js \
+      --external:./site/pv/mascot.js --external:./site/pv/trophy.js --external:./site/pv/mobile3d.js --external:./site/pv/end/EndDimensionScene.js \
       --target=chrome89,edge89,firefox108,safari16.4,ios16.4 \
       --allow-overwrite --log-level=warning)
   done

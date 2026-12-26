@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, phone, reduced, rehearse, resetGovernor } from './pv/scroll.js';
+import { measure, onceMoved, phone, reduced, rehearse, resetGovernor, whenQuiet } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -155,32 +155,28 @@ export async function initPageView() {
     // of it kept the loader up for many seconds on mobile networks.
     setLoader(0.4, 'Loading PeakHacks…');
     await yieldTask();
-    buildSections(root, config.mailbox?.email || '');
+    await buildSections(root, config.mailbox?.email || '', yieldTask);
     reveal(root);
     ripple(root);
     await yieldTask();
-    const sections = initSections(root, { skin: config.skin });
+    const sections = await initSections(root, { skin: config.skin, pause: yieldTask });
     new ResizeObserver(measure).observe(root);
     await Promise.race([hero.ready, wait(PHONE_LOADER_CAP)]);
-    // The hero's bytes are in: download the inline 3D (the About figure and
-    // the trophy) while the loader finishes, and build it as soon as the page
-    // opens, so the figure is there by the time About scrolls in. Until then
-    // About shows a still of it (pv.css).
-    const mobile3d = reduced ? null : import('./pv/mobile3d.js')
-      .then(m => { m.warmMobile3D(config.skin); return m; })
-      .catch(err => { console.warn('Mobile 3D:', err); return null; });
     setLoader(0.94, 'Opening PeakHacks…');
     await finishLoader(setLoader, sections.land, { fontWait: 1200 });
-    mobile3d?.then(m => {
-      if (!m) return;
-      const start = () => { (window.__pv ??= {}).mobile3d = m.initMobile3D(root, { skin: config.skin }); };
-      if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 300 }); else setTimeout(start, 50);
-    });
+    // The inline 3D (the About figure and the trophy) is some 170 KB of script
+    // and a few hundred milliseconds of work. It starts with the visitor's first
+    // scroll or touch, and is built while the page is at rest. Until then the
+    // slots show stills (pv.css).
+    if (!reduced) onceMoved(() => import('./pv/mobile3d.js').then(m => {
+      m.warmMobile3D(config.skin);
+      whenQuiet(() => { (window.__pv ??= {}).mobile3d = m.initMobile3D(root, { skin: config.skin }); });
+    }).catch(err => console.warn('Mobile 3D:', err)));
     return;
   }
   setLoader(0.32, 'Loading artwork & skins…');
   await yieldTask();
-  buildSections(root, config.mailbox?.email || '');
+  await buildSections(root, config.mailbox?.email || '', yieldTask);
   const models = Promise.all([prepareRunner(root), prepareTrophy(root)]);
   const artwork = preloadPageAssets(root, setLoader);
   split(root);
@@ -190,7 +186,7 @@ export async function initPageView() {
   ripple(root);
   await yieldTask();
 
-  const sections = initSections(root, { skin: config.skin });
+  const sections = await initSections(root, { skin: config.skin, pause: yieldTask });
   initEmbers(root);
   new ResizeObserver(measure).observe(root);
 

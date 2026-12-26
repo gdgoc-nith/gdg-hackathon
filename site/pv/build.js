@@ -808,11 +808,15 @@ function crewHTML(c) {
       </div>
     </figure>`;
   };
-  // A strip loops by repeating its cards; only the first copy is read out.
-  const strip = (list, label, copies) => {
+  // A strip loops by repeating its cards; only the first copy is read out. One
+  // copy has to fill the screen while another wraps round, so narrow and usual
+  // screens need two (a card and its gap take up at least 190 px on phones, 244 px elsewhere).
+  const card1 = innerWidth <= 760 ? 190 : 244, widest = Math.max(innerWidth, screen.width || 0);
+  const strip = (list, label) => {
+    const copies = Math.ceil(widest / (list.length * card1)) + 1;
     const set = list.map(card).join('');
     const copy = set.replace(/<figure /g, '<figure aria-hidden="true" ');
-    return `<div class="pv-film-strip" role="list" aria-label="${label}" data-copies="${copies}"><div class="pv-film-track">${set}${copy.repeat(copies - 1)}</div></div>`;
+    return `<div class="pv-film-strip" role="group" aria-label="${label}" data-copies="${copies}"><div class="pv-film-track">${set}${copy.repeat(copies - 1)}</div></div>`;
   };
   return `
   <section class="pv-sec pv-crew" id="crew" data-sect="crew">
@@ -828,8 +832,8 @@ function crewHTML(c) {
       ${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.', 'pv-crew-head')}
     </div>
     <div class="pv-film">
-      ${strip(people, 'Organising team', 3)}
-      ${strip(EXECUTIVES, 'Executives', 2)}
+      ${strip(people, 'Organising team')}
+      ${strip(EXECUTIVES, 'Executives')}
     </div>
   </section>`;
 }
@@ -1435,16 +1439,23 @@ export function buildLanding() {
   return root;
 }
 
-export function buildSections(root, mail) {
+export async function buildSections(root, mail, pause = () => {}) {
   const c = read();
+  await pause();
   const main = $('#pvMain', root);
-  main.insertAdjacentHTML('beforeend', aboutHTML(c) + timelineHTML(c) + partnersHTML(c) + awardsHTML(c) +
-    crewHTML(c) + pastHTML() + legacyHTML() + questsHTML(c) + numbersHTML(c) + contactHTML(c));
+  for (const html of [aboutHTML, timelineHTML, partnersHTML, awardsHTML, crewHTML, pastHTML, legacyHTML,
+    questsHTML, numbersHTML, contactHTML]) {
+    main.insertAdjacentHTML('beforeend', html(c));
+    // Lay out each section by itself: the first reader would otherwise pay for all of them at once.
+    main.offsetHeight;
+    await pause();
+  }
   root.insertAdjacentHTML('beforeend', voidHTML());
   const apply = $('.pv-devfolio-wrap', $('#pvTemplate').content);
   $('.pv-void .pv-devfolio-wrap', root).replaceWith(apply.cloneNode(true));
   const portalUrl = $('a', apply).href;
   const mark = $('svg', apply).outerHTML;
+  await pause();
 
   // Move the live forms and FAQ items in: they keep their behaviour and ids.
   const form = $('#register form.signup');

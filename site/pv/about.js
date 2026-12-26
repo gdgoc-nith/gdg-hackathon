@@ -1,7 +1,4 @@
-// The runner reads these offsets after its usual section positioning.
-// x and y are relative to its standing height, z is in world units.
-const REST = { x: 0, y: 0, z: 0, yaw: 0, roll: 0, scale: 1, wave: 0 };
-export const aboutEntrance = { ...REST };
+import { REST, aboutEntrance } from './signals.js';
 
 export function initAbout(root) {
   const section = root.querySelector('#about');

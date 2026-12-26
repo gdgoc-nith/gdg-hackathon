@@ -1,6 +1,7 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (the past-events rail speed and the void's progress).
 import { track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure, whenQuiet } from './scroll.js';
+import { signals } from './signals.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAbout } from './about.js';
@@ -17,15 +18,15 @@ const wide = () => matchMedia('(min-width: 900px) and (min-height: 560px)').matc
 // Short landscape phones: pinned stages are switched off there (see pv.css).
 const flat = () => matchMedia('(max-height: 500px) and (orientation: landscape)').matches;
 
-// An element's scrollWidth, kept current by a ResizeObserver. Reading
-// scrollWidth inside a frame, after transforms were written, forced a layout.
+// An element's scrollWidth, kept current by a ResizeObserver, which also gives
+// the first value: 0 until the element has been laid out. Reading it here or in
+// a frame, after styles were written, forced a layout of the page.
 function widthOf(el) {
-  let w = el.scrollWidth;
+  let w = 0;
   new ResizeObserver(() => { w = el.scrollWidth; }).observe(el);
   return () => w;
 }
 
-export const signals = { railV: 0, voidP: 0, voidRaw: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false, portalHanded: false };
 
 // ---------- Bar, menu, in-page links ----------
 function bar(root) {
@@ -41,7 +42,6 @@ function bar(root) {
     awardsBottom = awardsTop + r.height;
   };
   if (!phone) {
-    measureAwards();
     addEventListener('resize', measureAwards);
     document.fonts?.ready.then(measureAwards);
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureAwards).observe(root);
@@ -69,7 +69,6 @@ function bar(root) {
   const measureLinks = () => {
     for (const a of links.values()) linkBoxes.set(a, { left: a.offsetLeft, width: a.offsetWidth });
   };
-  if (!phone) measureLinks();
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { measureLinks(); resetInk(); }).observe(nav);
 
   // The ink is the pill behind the active link. It changes width rather than
@@ -432,9 +431,8 @@ function filmStrip(strip, runner) {
   let offs = [], half = 1;
   const clampedCard = cards.map(() => false);
   const cache = () => { offs = cards.map(c => c.offsetLeft + c.offsetWidth / 2); half = strip.clientWidth / 2; };
-  cache();
-  addEventListener('resize', cache);
-  addEventListener('load', cache);
+  new ResizeObserver(cache).observe(strip);
+  new ResizeObserver(cache).observe(trackEl);
   const curve = () => {
     if (reduced || state.vw <= 760) {
       if (clampedCard.some(Boolean)) {
@@ -452,7 +450,7 @@ function filmStrip(strip, runner) {
     }
   };
   onFrame(dt => {
-    if (!visible || document.hidden) return false;
+    if (!visible || document.hidden || !offs.length) return false;
     // Start between the Lead and Student Coordinator, then let the strip drift as usual.
     if (x === null) x = lead >= 0 && lead + 1 < offs.length ? half - (offs[lead] + offs[lead + 1]) / 2 : 0;
     const boost = clamp(state.vy / 1800, -2.5, 2.5);
@@ -692,9 +690,19 @@ function contact(root) {
       panel.hidden = !on;
       panel.classList.toggle('in', on);
     }
-    ink.style.transform = `translateX(${t.offsetLeft}px)`;
-    ink.style.width = `${t.offsetWidth}px`;
+    if (placed) placeInk(t);
   };
+  // The ink is placed once the tabs have been laid out.
+  let placed = false;
+  const placeInk = t => {
+    const left = t.offsetLeft, width = t.offsetWidth;
+    ink.style.transform = `translateX(${left}px)`;
+    ink.style.width = `${width}px`;
+  };
+  new ResizeObserver(() => {
+    placed = true;
+    placeInk(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);
+  }).observe(tabs[0].parentElement);
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(t));
     t.addEventListener('keydown', e => {
@@ -703,7 +711,7 @@ function contact(root) {
       n.focus(); select(n);
     });
   });
-  requestAnimationFrame(() => select(tabs[0]));
+  select(tabs[0]);
   // "Become a partner" opens the message form; "Pick this track" activates Register and fills Track.
   document.addEventListener("click", e => {
     if (e.target.closest("[data-msg]") && tabs[1]) select(tabs[1]);
@@ -905,10 +913,7 @@ function drift(root) {
     for (const h of heads) h.style.translate = '';
     tops = heads.map(h => { const r = h.getBoundingClientRect(); return [r.top + scrollY, r.height]; });
   };
-  cache();
-  addEventListener('resize', cache);
-  addEventListener('load', cache);
-  setTimeout(cache, 1200);
+  new ResizeObserver(cache).observe(root);
   let lastY = NaN, lastTops = null;
   onFrame(() => {
     if (state.y === lastY && tops === lastTops) return;
@@ -938,23 +943,41 @@ function pauseOffscreen(root) {
   // and then stays drawn (.pv-drawn), so scrolling back never shows it being
   // drawn again.
   if (phone) {
+    // One section a frame: several arrive together when the page opens.
+    const queue = [];
+    let drawing = false;
+    const draw = () => {
+      const el = queue.shift();
+      drawing = !!el;
+      if (!el) return;
+      el.classList.add('pv-drawn');
+      requestAnimationFrame(() => setTimeout(draw));
+    };
     const ahead = new IntersectionObserver(entries => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        e.target.classList.add('pv-drawn');
+        queue.push(e.target);
         ahead.unobserve(e.target);
       }
+      if (!drawing) draw();
     }, { rootMargin: '150% 0px' });
     for (const el of root.querySelectorAll('#pvMain > .pv-sec')) ahead.observe(el);
   }
 }
 
-export function initSections(root, opts = {}) {
+// `pause` hands the main thread back between sections (page.js yieldTask), so
+// that starting the page is many short tasks rather than one long one.
+export async function initSections(root, { pause = () => {}, ...opts } = {}) {
   pauseOffscreen(root);
   const land = bar(root);
+  await pause();
   const journal = initJournal(root);
+  await pause();
   const about = initAbout(root);
-  partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root);
+  for (const start of [partners, awards, crew, past, legacy, marquees, quests, contact]) {
+    start(root);
+    await pause();
+  }
   const voidReady = voidFooter(root, opts);
   drift(root);
   return { land, ready: Promise.all([journal, about, voidReady]) };

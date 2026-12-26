@@ -179,7 +179,8 @@ export function portrait(canvas, name) {
   for (const ch of name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   const pick = (arr, s) => arr[(h >>> s) % arr.length];
   const skin = pick(SKIN, 3), hair = pick(HAIR, 7), hood = pick(HOOD, 11);
-  const ctx = canvas.getContext('2d');
+  // Read straight back as an image (sections.js): keep it off the GPU.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.fillStyle = skin; ctx.fillRect(0, 0, 8, 8);
   ctx.fillStyle = hair; ctx.fillRect(0, 0, 8, 2 + (h & 1)); ctx.fillRect(0, 2, 1, 3); ctx.fillRect(7, 2, 1, 3);
   if (h & 4) { ctx.fillRect(1, 2, 2, 1); }

@@ -4,7 +4,7 @@
 // stage had left, until script moved it. Phones: mobile3d.js.
 import * as THREE from 'three';
 import { onFrame, onLite, state } from './scroll.js';
-import { signals } from './sections.js';
+import { signals } from './signals.js';
 
 // The picture is a square FRAME trophies high, with BELOW of one under the foot:
 // room for the turn (the model is about as wide as it is tall) and the float.

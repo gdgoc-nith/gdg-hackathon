@@ -1,5 +1,5 @@
 import { enchant } from './enchantment.js';
-import { phone, state, whenQuiet } from './scroll.js';
+import { onceMoved, phone, state, whenQuiet } from './scroll.js';
 
 export function initJournal(root) {
   const section = root.querySelector('.pv-journal');
@@ -418,7 +418,7 @@ export function initJournal(root) {
     const io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
-      arm();
+      onceMoved(arm);
     }, { rootMargin: '100% 0px' });
     io.observe(section);
     return Promise.resolve();

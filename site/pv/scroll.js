@@ -265,3 +265,15 @@ function settleOn(dest, aim, from) {
   settling = stop;
   timer = setTimeout(check, 60);
 }
+
+// Runs fn at the visitor's first scroll or touch, for work that nobody needs
+// before then. A page already scrolled (a deep link, a reload) counts.
+export function onceMoved(fn) {
+  const types = ['scroll', 'pointerdown', 'touchstart', 'keydown', 'wheel'];
+  const go = () => {
+    for (const type of types) removeEventListener(type, go, true);
+    fn();
+  };
+  if (scrollY > 0) { fn(); return; }
+  for (const type of types) addEventListener(type, go, { capture: true, passive: true });
+}

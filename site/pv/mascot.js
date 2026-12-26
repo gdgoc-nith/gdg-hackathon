@@ -12,8 +12,7 @@
 import * as THREE from 'three';
 import { createAvatar } from '@engine/world/avatar.js';
 import { onFrame, onRead, onLite, state, phone, reduced } from './scroll.js';
-import { signals } from './sections.js';
-import { aboutEntrance } from './about.js';
+import { signals, aboutEntrance } from './signals.js';
 
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

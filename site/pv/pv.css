@@ -1105,7 +1105,7 @@ html.pv-lite .pv-bar:not(.is-top) {
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--acc);
-  transform: translate3d(-50%, 0, 0) scale(0);
+  transform: translate(-50%, 0) scale(0);
   transition: transform .75s cubic-bezier(.4, 0, .2, 1), background-color .45s;
 }
 
@@ -1129,7 +1129,7 @@ html.pv-lite .pv-bar:not(.is-top) {
 
   .pv-nav a:hover::before,
   .pv-pill:hover::before {
-    transform: translate3d(-50%, -50%, 0) scale(1);
+    transform: translate(-50%, -50%) scale(1);
   }
 
   .pv-nav a:hover .pv-pill-lbl,
@@ -9702,6 +9702,7 @@ html.pv-lite .pv-boss-souls {
   max-width: 146px;
 }
 
+/* Tooltips stay in 2D: with translate3d every hidden one of them (two per logo) kept a compositor layer. */
 .pv-backer::after {
   content: attr(data-name);
   position: absolute;
@@ -9719,7 +9720,7 @@ html.pv-lite .pv-boss-souls {
   border: 1px solid rgba(173, 191, 150, .48);
   box-shadow: 0 10px 24px -6px rgba(0, 0, 0, .85), 0 0 16px -6px rgba(173, 191, 150, .35);
   opacity: 0;
-  transform: translate3d(-50%, 6px, 0) scale(.96);
+  transform: translate(-50%, 6px) scale(.96);
   transition: opacity .2s var(--ease), transform .24s var(--ease);
 }
 
@@ -9736,7 +9737,7 @@ html.pv-lite .pv-boss-souls {
   border-right: 1px solid rgba(173, 191, 150, .48);
   border-bottom: 1px solid rgba(173, 191, 150, .48);
   opacity: 0;
-  transform: translate3d(-50%, 6px, 0) rotate(45deg);
+  transform: translate(-50%, 6px) rotate(45deg);
   transition: opacity .2s var(--ease), transform .24s var(--ease);
 }
 
@@ -9758,13 +9759,13 @@ html.pv-lite .pv-boss-souls {
 .pv-backer:hover::after,
 .pv-backer:focus-visible::after {
   opacity: 1;
-  transform: translate3d(-50%, 0, 0) scale(1);
+  transform: translate(-50%, 0) scale(1);
 }
 
 .pv-backer:hover::before,
 .pv-backer:focus-visible::before {
   opacity: 1;
-  transform: translate3d(-50%, 0, 0) rotate(45deg);
+  transform: translate(-50%, 0) rotate(45deg);
 }
 
 @media (max-width: 1080px) {
