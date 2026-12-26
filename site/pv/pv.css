@@ -8099,8 +8099,6 @@ html.pv-lite .pv-boss-souls {
   position: relative;
   padding: 26px 22px 30px;
   border-radius: 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
   overflow: hidden;
 }
 
@@ -8108,35 +8106,37 @@ html.pv-lite .pv-boss-souls {
   display: block;
   white-space: nowrap;
   font: 700 clamp(26px, 3.1vw, 46px)/1 var(--f-pixel);
-  background: linear-gradient(180deg, #fff1c9, #d6bd86 45%, #c79f73);
+  background: linear-gradient(180deg, #ffffff 14%, var(--st, #fff1c9) 56%, var(--sa, #fde047));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--sa, #fde047) 36%, transparent));
   font-variant-numeric: tabular-nums;
 }
 
 .pv-stats span {
   display: block;
   margin-top: 10px;
-  font: 400 11px/1.2 var(--f-label);
+  font: 500 11px/1.25 var(--f-label);
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #dcebf2;
 }
 
-.pv-stats i {
+.pv-stats li > i {
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 3px;
+  height: 4px;
   width: 100%;
-  background: linear-gradient(90deg, var(--ember), var(--gold));
-  box-shadow: 0 0 14px var(--ember);
+  z-index: 2;
+  background: linear-gradient(90deg, var(--sb, var(--ember)), var(--sa, var(--gold)), #ffffff);
+  box-shadow: 0 0 16px var(--sa, var(--ember));
   transform-origin: left;
   transform: scaleX(0);
 }
 
-.pv-stats li.in i {
+.pv-stats li.in > i {
   transition: transform 1.6s var(--ease) .3s;
   transform: scaleX(1);
 }
@@ -8239,7 +8239,9 @@ html.pv-lite .pv-boss-souls {
 
 /* Header ("JOIN THE RUN") — Solid Golden Yellow Minecraft Pixel Block Style */
 .pv-contact-head {
-  margin-bottom: clamp(26px, 4.4vh, 42px);
+  position: relative;
+  z-index: 3;
+  margin-bottom: clamp(36px, 5.4vh, 56px);
   max-width: 780px;
 }
 
@@ -8824,6 +8826,8 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-awards-glow,
 .pv-off .pv-legacy-glow,
 .pv-off .pv-legacy-fireflies i,
+.pv-off .pv-shine-sheen,
+.pv-off .pv-shine-sparks span,
 .pv-off .pv-crew-glow,
 .pv-off .pv-player-mystery,
 .pv-off .pv-boss-aura,
@@ -9511,6 +9515,208 @@ html.pv-lite .pv-boss-souls {
   }
 }
 
+/* ---------- Shared luminous shiny cards (Community & Section 09) ---------- */
+.pv-card.pv-shine-card {
+  --sa: #5eead4;
+  --sb: #38bdf8;
+  --st: #ecfeff;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--sa) 72%, rgba(255, 255, 255, .58));
+  background:
+    radial-gradient(120% 85% at 14% 0%, rgba(255, 255, 255, .24), transparent 44%),
+    radial-gradient(95% 72% at 50% 0%, color-mix(in srgb, var(--sa) 36%, transparent), transparent 64%),
+    radial-gradient(85% 65% at 88% 100%, color-mix(in srgb, var(--sb) 24%, transparent), transparent 62%),
+    linear-gradient(155deg, color-mix(in srgb, var(--sa) 22%, #1a2d3a), color-mix(in srgb, var(--sb) 14%, #0e1824) 54%, #0a111a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .65),
+    inset 0 -1px 0 color-mix(in srgb, var(--sb) 45%, transparent),
+    inset 0 0 26px color-mix(in srgb, var(--sa) 18%, transparent),
+    0 0 28px -6px color-mix(in srgb, var(--sa) 56%, transparent),
+    0 16px 32px -14px rgba(0, 0, 0, .78);
+}
+
+.pv-card.pv-shine-card[data-shine="aqua"] {
+  --sa: #5eead4;
+  --sb: #38bdf8;
+  --st: #ecfeff;
+}
+
+.pv-card.pv-shine-card[data-shine="emerald"] {
+  --sa: #4ade80;
+  --sb: #2dd4bf;
+  --st: #ecfdf5;
+}
+
+.pv-card.pv-shine-card[data-shine="gold"] {
+  --sa: #fde047;
+  --sb: #fb923c;
+  --st: #fffbeb;
+}
+
+.pv-card.pv-shine-card[data-shine="amethyst"] {
+  --sa: #d8b4fe;
+  --sb: #e879f9;
+  --st: #faf5ff;
+}
+
+.pv-card.pv-shine-card::before {
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--sa) 30%, rgba(255, 255, 255, .24)), transparent 62%);
+  z-index: 1;
+}
+
+.pv-card.pv-shine-card::after {
+  inset: 0;
+  top: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  border-radius: inherit;
+  opacity: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, .82) 32%, #ffffff 50%, color-mix(in srgb, var(--sa) 88%, #ffffff) 68%, transparent 92%) 50% 0 / 78% 2px no-repeat,
+    linear-gradient(135deg, rgba(255, 255, 255, .28), transparent 32%);
+  box-shadow: none;
+  z-index: 1;
+}
+
+.pv-card.pv-shine-card:hover,
+.pv-card.pv-shine-card.is-hover,
+.pv-card.pv-shine-card:focus-within {
+  border-color: color-mix(in srgb, var(--sa) 88%, #ffffff);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .82),
+    inset 0 0 32px color-mix(in srgb, var(--sa) 26%, transparent),
+    0 0 38px -3px color-mix(in srgb, var(--sa) 75%, transparent),
+    0 18px 34px -12px rgba(0, 0, 0, .82);
+}
+
+.pv-card.pv-shine-card > :not(.pv-shine-sheen):not(.pv-shine-sparks) {
+  position: relative;
+  z-index: 2;
+}
+
+.pv-card.pv-shine-card > .pv-legacy-bars,
+.pv-stats li.pv-shine-card > i {
+  position: absolute;
+  z-index: 2;
+}
+
+.pv-shine-sheen {
+  position: absolute;
+  inset: -25% -60%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    108deg,
+    transparent 38%,
+    rgba(255, 255, 255, .08) 44%,
+    rgba(255, 255, 255, .36) 49.5%,
+    color-mix(in srgb, var(--sa) 42%, #ffffff) 51%,
+    rgba(255, 255, 255, .14) 55%,
+    transparent 62%
+  );
+  transform: translateX(-75%);
+  animation: pv-card-sheen 5.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 1.1s);
+}
+
+.pv-shine-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pv-shine-sparks span {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  filter: drop-shadow(0 0 6px var(--sa));
+  opacity: .35;
+  animation: pv-spark-twinkle 2.6s ease-in-out infinite;
+}
+
+.pv-shine-sparks span:nth-child(1) {
+  top: 12px;
+  right: 16px;
+  animation-delay: calc(var(--i, 0) * .35s);
+}
+
+.pv-shine-sparks span:nth-child(2) {
+  top: 26px;
+  right: 34px;
+  width: 7px;
+  height: 7px;
+  background: var(--sa);
+  animation-delay: calc(var(--i, 0) * .35s + .85s);
+}
+
+.pv-shine-sparks span:nth-child(3) {
+  bottom: 32px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  background: var(--st);
+  animation-delay: calc(var(--i, 0) * .35s + 1.7s);
+}
+
+@keyframes pv-card-sheen {
+  0%, 58% {
+    transform: translateX(-75%);
+  }
+  100% {
+    transform: translateX(75%);
+  }
+}
+
+@keyframes pv-spark-twinkle {
+  0%, 100% {
+    opacity: .32;
+    transform: scale(.72);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-shine-sheen {
+    display: none;
+  }
+  .pv-shine-sparks span {
+    animation: none;
+    opacity: .75;
+  }
+}
+
+@media (max-width: 760px) {
+  .pv-stats .pv-shine-sparks span:nth-child(1) {
+    top: 8px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+  }
+
+  .pv-stats .pv-shine-sparks span:nth-child(2) {
+    top: auto;
+    bottom: 24px;
+    right: 22px;
+    width: 6px;
+    height: 6px;
+  }
+
+  .pv-stats .pv-shine-sparks span:nth-child(3) {
+    bottom: 12px;
+    right: 10px;
+    width: 7px;
+    height: 7px;
+  }
+}
+
 /* ---------- Our community ---------- */
 .pv-legacy {
   padding-bottom: clamp(60px, 9vh, 100px);
@@ -9530,7 +9736,7 @@ html.pv-lite .pv-boss-souls {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 22px 22px 30px;
+  padding: 22px 22px 32px;
   overflow: hidden;
 }
 
@@ -9541,25 +9747,31 @@ html.pv-lite .pv-boss-souls {
   height: 56px;
   flex: none;
   border-radius: 16px;
-  color: var(--gold);
-  background: radial-gradient(circle at 30% 25%, rgba(255, 200, 120, .26), transparent 60%), linear-gradient(160deg, #3a1a10, #1a0d09);
-  border: 1px solid rgba(255, 160, 90, .32);
-  box-shadow: 0 10px 26px -12px rgba(255, 90, 31, .8);
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255, 255, 255, .44), color-mix(in srgb, var(--sa) 36%, transparent) 52%, transparent 76%),
+    linear-gradient(155deg, color-mix(in srgb, var(--sa) 36%, #132531), color-mix(in srgb, var(--sb) 26%, #0b1620));
+  border: 1px solid color-mix(in srgb, var(--sa) 72%, rgba(255, 255, 255, .45));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .52),
+    0 0 20px -4px color-mix(in srgb, var(--sa) 68%, transparent);
 }
 
 .pv-legacy-icon svg {
   width: 28px;
   height: 28px;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sa) 75%, transparent));
 }
 
 .pv-legacy-val b {
   display: block;
   font: 700 clamp(30px, 3.4vw, 44px)/1 var(--f-pixel);
   letter-spacing: -.03em;
-  background: linear-gradient(180deg, #fff1c9, #d6bd86 45%, #c79f73);
+  background: linear-gradient(180deg, #ffffff 14%, var(--st) 56%, var(--sa));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--sa) 38%, transparent));
   font-variant-numeric: tabular-nums;
   transform-origin: left center;
 }
@@ -9570,7 +9782,7 @@ html.pv-lite .pv-boss-souls {
   font: 500 11px/1.2 var(--f-label);
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #dcebf2;
 }
 
 /* A little activity graph along the bottom of each stat, growing in when it appears. */
@@ -9588,8 +9800,8 @@ html.pv-lite .pv-boss-souls {
 .pv-legacy-bars i {
   flex: 1;
   border-radius: 2px;
-  background: linear-gradient(var(--gold), var(--ember));
-  opacity: .55;
+  background: linear-gradient(180deg, #ffffff, var(--sa) 36%, var(--sb));
+  opacity: .76;
   height: 20%;
   transform-origin: bottom;
   transform: scaleY(0);
@@ -9659,7 +9871,7 @@ html.pv-lite .pv-boss-souls {
   height: 100%;
   transition-delay: .74s;
   opacity: 1;
-  box-shadow: 0 0 10px var(--ember);
+  box-shadow: 0 0 12px var(--sa);
 }
 
 .pv-legacy-backed {
@@ -10482,7 +10694,7 @@ html.pv-lite .pv-boss-souls {
   }
 
   .pv-stats b {
-    font-size: clamp(22px, 7.4vw, 34px);
+    font-size: clamp(20px, 6.4vw, 32px);
   }
 
   body.pv-on #agentChat {
@@ -11691,6 +11903,8 @@ html:not(.pv-phone) .pv-off .pv-biome-pulse,
 html:not(.pv-phone) .pv-off .pv-awards-glow,
 html:not(.pv-phone) .pv-off .pv-legacy-glow,
 html:not(.pv-phone) .pv-off .pv-legacy-fireflies i,
+html:not(.pv-phone) .pv-off .pv-shine-sheen,
+html:not(.pv-phone) .pv-off .pv-shine-sparks span,
 html:not(.pv-phone) .pv-off .pv-crew-glow,
 html:not(.pv-phone) .pv-off .pv-player-mystery,
 html:not(.pv-phone) .pv-off .pv-boss-aura,

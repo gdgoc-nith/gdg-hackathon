@@ -918,7 +918,7 @@ function marquees(root) {
 // ---------- Headings drift a little slower than the page (depth) ----------
 function drift(root) {
   if (reduced || !wide()) return;
-  const heads = $$('.pv-head', root).filter(h => !h.closest('.pv-stage'));
+  const heads = $$('.pv-head', root).filter(h => !h.closest('.pv-stage') && !h.classList.contains('pv-contact-head'));
   let tops = [];
   const cache = () => {
     for (const h of heads) h.style.translate = '';
@@ -936,7 +936,7 @@ function drift(root) {
       const [top, h] = tops[i] || [0, 0];
       const c = top - state.y + h / 2 - state.vh / 2;
       if (Math.abs(c) > state.vh * 1.2) continue;
-      heads[i].style.translate = `0 ${clamp(c * -0.09, -70, 70).toFixed(1)}px`;
+      heads[i].style.translate = `0 ${clamp(c * -0.09, -70, 14).toFixed(1)}px`;
     }
   });
 }

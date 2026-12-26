@@ -1061,6 +1061,10 @@ const BACKER_LOGOS = {
   'Devfolio': { src: 'assets/devfolio-logo.svg', alt: 'DEVFOLIO LOGO', wide: true },
 };
 
+const SHINE_TONES_LEGACY = ['aqua', 'emerald', 'gold'];
+const SHINE_TONES_NUMBERS = ['gold', 'aqua', 'amethyst', 'emerald'];
+const SHINE_FX = '<span class="pv-shine-sheen" aria-hidden="true"></span><span class="pv-shine-sparks" aria-hidden="true"><span></span><span></span><span></span></span>';
+
 // The chapter in numbers, and the partners of past events (two logo rows that drift
 // in opposite directions, pausing on hover so tooltips read cleanly).
 function legacyHTML() {
@@ -1101,7 +1105,8 @@ function legacyHTML() {
       ${head(7, 'Community', 'Our community', 'The chapter over the past year.')}
       <ul class="pv-legacy-stats" data-stagger>
         ${COMMUNITY.map((s, i) => `
-        <li class="pv-card" data-r="up" data-tilt style="--i:${i}">
+        <li class="pv-card pv-shine-card" data-shine="${SHINE_TONES_LEGACY[i % SHINE_TONES_LEGACY.length]}" data-r="up" data-tilt style="--i:${i}">
+          ${SHINE_FX}
           <span class="pv-legacy-icon">${line(s.icon)}</span>
           <span class="pv-legacy-val"><b data-count>${esc(s.val)}</b><small>${esc(s.lbl)}</small></span>
           <i class="pv-legacy-bars" aria-hidden="true">${'<i></i>'.repeat(12)}</i>
@@ -1297,7 +1302,7 @@ function numbersHTML(c) {
     <div class="pv-wrap">
       ${sectionLabel(9, 'PeakHacks in numbers')}
       <ul class="pv-stats" data-stagger>${c.stats.map((s, i) => `
-        <li data-r="up" style="--i:${i}"><b data-count>${esc(s.val)}</b><span>${esc(s.lbl)}</span><i></i></li>`).join('')}
+        <li class="pv-card pv-shine-card" data-shine="${SHINE_TONES_NUMBERS[i % SHINE_TONES_NUMBERS.length]}" data-r="up" data-tilt style="--i:${i}">${SHINE_FX}<b data-count>${esc(s.val)}</b><span>${esc(s.lbl)}</span><i></i></li>`).join('')}
       </ul>
     </div>
   </section>`;
