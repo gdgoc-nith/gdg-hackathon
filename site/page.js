@@ -213,7 +213,7 @@ async function preloadPageAssets(root, setLoader) {
     `assets/echoes-${size}.webp`,
     `assets/legacy-${size}.webp`,
     `assets/tracks-${narrow ? 'mobile' : 'autumn-bg'}.webp`,
-    sectMobile ? 'assets/end-nebula-mobile.webp' : 'assets/end-nebula-bg.jpg',
+    sectMobile ? 'assets/end-nebula-mobile.webp' : 'assets/end-nebula-bg.webp',
     sectMobile ? 'assets/far-mobile.webp' : 'assets/hero-winter/far.webp',
     'assets/about-ledge.svg',
     'assets/about-snow.svg',

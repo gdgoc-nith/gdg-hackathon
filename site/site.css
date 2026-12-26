@@ -553,7 +553,7 @@ dialog#panel[data-station] .body.page::before {
   /* Station gold: the outline, gem (world/markers.js) and name tag share it. */
   --mark: #ffc93c;
   --scrim: rgba(12, 14, 12, .78);
-  --sword-cursor: url("../assets/cursor/sword.png") 0 0;
+  --sword-cursor: url("../assets/cursor/sword.webp") 0 0;
 }
 
 /* Custom sword cursor across the entire site */

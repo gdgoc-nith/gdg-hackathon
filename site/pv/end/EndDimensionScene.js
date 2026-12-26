@@ -34,7 +34,7 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
   // Absolute URLs: in a worker, relative URLs resolve against worker.js.
   const options = {
     skinUrl: new URL(skinUrl, location.href).href,
-    nebulaUrl: new URL(phone ? 'assets/end-nebula-mobile.webp' : 'assets/end-nebula-bg.jpg', location.href).href,
+    nebulaUrl: new URL(phone ? 'assets/end-nebula-mobile.webp' : 'assets/end-nebula-bg.webp', location.href).href,
     width: w, height: h, dpr: phone ? 1 : Math.min(devicePixelRatio || 1, 1.5), reduced,
   };
 

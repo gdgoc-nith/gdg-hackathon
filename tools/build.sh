@@ -16,11 +16,6 @@ for item in index.html _headers home.config.js homecraft.json world site assets 
   [ -e "$root/$item" ] && cp -R "$root/$item" "$out/"
 done
 find "$out" -name .DS_Store -delete
-# Keep the original artwork, raw team photos and superseded video exports out of the deploy.
-rm -f "$out"/assets/{hero-bg,hero-mobile,hero-title,echoes-bg,echoes-mobile}.png \
-  "$out"/assets/branding/"Voxel GDG Signboard Adventure.png" \
-  "$out"/assets/hero/bg-{wide,tall}.{mp4,webm,webp} \
-  "$out"/assets/team/*.{jpg,JPG,jpeg}
 
 # Minify every module that isn't minified already (three.js ships .min.js). The
 # target is the oldest browsers the import map already needs, so minifying

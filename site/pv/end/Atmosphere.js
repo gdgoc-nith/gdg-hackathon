@@ -1,7 +1,7 @@
 // Atmospheric deep-space backdrop texture (nebula sky plane) and exponential End void fog.
 import * as THREE from './three.js';
 
-export function createAtmosphere(scene, nebulaUrl = 'assets/end-nebula-bg.jpg') {
+export function createAtmosphere(scene, nebulaUrl = 'assets/end-nebula-bg.webp') {
   scene.background = new THREE.Color(0x04020a);
   scene.fog = new THREE.FogExp2(0x060310, 0.0115);
 

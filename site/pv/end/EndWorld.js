@@ -25,7 +25,7 @@ import { createAdaptiveQualityManager } from './AdaptiveQualityManager.js';
 // called once the first frame is drawn, `onStats(stats)` every 0.75 s while
 // frames are drawn. Throws if WebGL is unavailable.
 export function createEndWorld(canvas, {
-  skinUrl = 'assets/me.png', skinBitmap = null, nebulaUrl = 'assets/end-nebula-bg.jpg', width = 1, height = 1, dpr = 1, reduced = false,
+  skinUrl = 'assets/me.png', skinBitmap = null, nebulaUrl = 'assets/end-nebula-bg.webp', width = 1, height = 1, dpr = 1, reduced = false,
   idle = () => new Promise(resolve => setTimeout(resolve, 0)), onReady, onStats, onError,
 } = {}) {
   const renderer = new THREE.WebGLRenderer({

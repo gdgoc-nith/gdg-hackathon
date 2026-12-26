@@ -102,7 +102,7 @@ try {
       for (const asset of [
         `awards-${variant}.webp`, `crew-${variant}.webp`, `echoes-${variant}.webp`,
         'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.webp',
-        'contact-nether-bg.webp', 'end-nebula-bg.jpg', 'me.png',
+        'contact-nether-bg.webp', 'end-nebula-bg.webp', 'me.png',
       ]) {
         assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
       }

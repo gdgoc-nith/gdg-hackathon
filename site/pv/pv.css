@@ -9110,7 +9110,7 @@ html.pv-lite .pv-boss-souls {
   justify-content: flex-start;
   align-items: center;
   padding-top: calc(var(--bar) + 4vh);
-  background: #04020a url("../../assets/end-nebula-bg.jpg") center / cover no-repeat;
+  background: #04020a url("../../assets/end-nebula-bg.webp") center / cover no-repeat;
 }
 
 @media (max-aspect-ratio: 4/5),
@@ -11760,7 +11760,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
    skin changes) and the Prizes trophy hold their places while the one live
    3D canvas is loading or showing the other (mobile3d.js adds .is-live). */
 .pv-phone .pv-slot-about:not(.is-live) {
-  background: url("../../assets/about-figure-still.png") center / auto 100% no-repeat;
+  background: url("../../assets/about-figure-still.webp") center / auto 100% no-repeat;
   image-rendering: pixelated;
 }
 

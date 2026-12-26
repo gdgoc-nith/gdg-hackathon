@@ -476,8 +476,7 @@ if __name__ == '__main__':
     builder = build_faq_scene()
     root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     target_paths = [
-        os.path.join(root_dir, 'assets', 'models', 'gdg_faq.glb'),
-        os.path.join(root_dir, 'assets', 'gdg_faq.glb')
+        os.path.join(root_dir, 'assets', 'models', 'gdg_faq.glb')
     ]
     builder.build_glb(target_paths)
 
