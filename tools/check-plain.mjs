@@ -83,7 +83,7 @@ try {
       assert.ok(requests.includes('/assets/models/trophy.bin'));
       assert.ok(requests.includes('/vendor/journal/pageflip.min.js'));
     } else {
-      assert.equal(await page.locator('.pv-journal-list-pages').isVisible(), true);
+      assert.equal(await page.locator('.pv-journal-preview').isVisible(), true, 'The closed cover holds the place of the journal');
       assert.equal(await page.locator('.pv-quest.is-flipped').count(), 4);
     }
     assert.ok(!requests.some(path => path.startsWith('/world/') || [
@@ -131,7 +131,12 @@ try {
       await page.waitForSelector('.pv-slot-about .pv-inline-avatar', { timeout: 10000 });
       assert.equal(await page.locator('.pv-inline-3d').count(), 1, 'At most one inline WebGL canvas active');
       await page.locator('#timeline').scrollIntoViewIfNeeded();
+      const reserved = await page.locator('#timeline').evaluate(el => el.offsetHeight);
       await page.waitForSelector('.pv-journal-frame[role="group"]', { timeout: 10000 });
+      assert.equal(await page.locator('#timeline').evaluate(el => el.offsetHeight), reserved, 'Mounting the journal moves nothing below it');
+      await page.waitForFunction(() => /^Page 1\b/.test(document.querySelector('.pv-journal-position').textContent));
+      await page.getByRole('button', { name: 'Next page', exact: true }).click();
+      await page.waitForFunction(() => /^Page 2\b/.test(document.querySelector('.pv-journal-position').textContent));
       await page.locator('#awards .pv-slot-trophy').scrollIntoViewIfNeeded();
       await page.waitForSelector('.pv-slot-trophy .pv-inline-trophy', { timeout: 10000 });
       assert.equal(await page.locator('.pv-inline-3d').count(), 1, 'Trophy replaces avatar context cleanly');

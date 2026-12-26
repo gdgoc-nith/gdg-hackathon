@@ -1,5 +1,5 @@
 import { enchant } from './enchantment.js';
-import { phone, state } from './scroll.js';
+import { phone, state, whenQuiet } from './scroll.js';
 
 export function initJournal(root) {
   const section = root.querySelector('.pv-journal');
@@ -51,7 +51,7 @@ export function initJournal(root) {
   const desktop = matchMedia('(min-width: 900px) and (min-height: 560px)');
   let yaw = 0, pitch = 0, approach = 0;
   let position = 0, target = 0, animation = 0, previousTime = 0, settleTimer;
-  let foldDirection = 0, topCorner = false;
+  let foldDirection = 0, topCorner = false, posed = '', touched = false;
   const currentStep = () => stops.indexOf(book.getCurrentPageIndex());
   const bounded = value => clamp(value, 0, stops.length - 1);
 
@@ -77,9 +77,12 @@ export function initJournal(root) {
     binding.style.transform = `translate3d(${centre + underneath}%, 0, -1px) scaleX(${1 - Math.abs(underneath) / 50})`;
     const activation = Math.min(1, position / .49) * front;
     const tilt = (desktop.matches ? 23 : 16) - 7 * activation;
-    model.style.setProperty('--pitch', `${pitch + 7 * Math.abs(closed) + 12 * approach}deg`);
-    model.style.setProperty('--yaw', `${yaw - tilt * closed - 9 * approach}deg`);
-    model.style.setProperty('--roll', `${-4 * closed + 2 * activation - 4 * approach}deg`);
+    // Written as a transform, not as custom properties: those are inherited,
+    // so each frame of a turn restyled every element of every page.
+    const transform = `rotateX(${pitch + 7 * Math.abs(closed) + 12 * approach}deg)`
+      + ` rotateY(${yaw - tilt * closed - 9 * approach}deg)`
+      + ` rotateZ(${-4 * closed + 2 * activation - 4 * approach}deg)`;
+    if (transform !== posed) model.style.transform = posed = transform;
     const lift = spread ? 185 * Math.sin(Math.PI * Math.abs(closed)) : 0;
     // Centre the whole volume, including the exposed edge of the page stack.
     const offset = approach * 12 - closed * 2.5;
@@ -155,11 +158,15 @@ export function initJournal(root) {
 
   const extra = reduced.matches ? 0 : .65;
   function scrollPosition(y = scrollY) {
+    if (phone) return target;
     const travel = clamp((y - start) / distance, 0, 1) * (stops.length - 1 + extra);
     return travel < 1 + extra ? travel / (1 + extra) : travel - extra;
   }
 
   function measure() {
+    // On phones the journal is in the page flow and scrolling does not turn
+    // it: swipes, taps and the arrows do. There is nothing to reserve.
+    if (phone) return;
     const pinTop = parseFloat(getComputedStyle(section).getPropertyValue('--bar')) + 35;
     const stageHeight = stage.offsetHeight;
     const pin = stageHeight + pinTop + 6 <= innerHeight;
@@ -185,11 +192,12 @@ export function initJournal(root) {
     // The scroll offset the page's frame loop read this frame (scroll.js).
     // Reading scrollY here, after that loop has written styles, forced a
     // layout of the page on every frame of the scroll.
-    const y = state.y;
-    const onScreen = y < sectionEnd && y + innerHeight > sectionStart;
+    // innerHeight forces the same layout, so the loop's copy is used as well.
+    const { y, vh } = state;
+    const onScreen = y < sectionEnd && y + vh > sectionStart;
     if (!onScreen) manualOffset = 0;
     if (onScreen) heading.style.opacity = clamp((sectionStart - y) / 75, 0, 1);
-    const t = desktop.matches && !reduced.matches ? clamp((start - y) / (innerHeight * .87), 0, 1) : 0;
+    const t = desktop.matches && !reduced.matches ? clamp((start - y) / (vh * .87), 0, 1) : 0;
     const nextApproach = t * t * (3 - 2 * t);
     if (approach !== nextApproach) {
       approach = nextApproach;
@@ -197,7 +205,7 @@ export function initJournal(root) {
     }
     // A manual turn may have opened the book at the very start of the pin.
     // Release that offset progressively on the way back into the intro.
-    const before = clamp((start - y) / (innerHeight * .55), 0, 1);
+    const before = clamp((start - y) / (vh * .55), 0, 1);
     const raw = bounded(scrollPosition(y) + manualOffset * (1 - before));
     if (raw < 1 && !reduced.matches) {
       clearTimeout(settleTimer);
@@ -208,7 +216,8 @@ export function initJournal(root) {
     const whole = Math.floor(raw);
     // Leave space to read each spread. A wheel or finger stopped midway
     // through a curl settles to the nearest page without moving the document.
-    const progress = clamp((raw - whole - .26) / .48, 0, 1);
+    // The still part is kept short: a long one reads as the page hanging.
+    const progress = clamp((raw - whole - .16) / .68, 0, 1);
     clearTimeout(settleTimer);
     if (!foldDirection) topCorner = false;
     turn(whole + progress, !onScreen);
@@ -218,13 +227,17 @@ export function initJournal(root) {
   }
 
   function queueScroll() {
-    if (!scrollFrame) scrollFrame = requestAnimationFrame(syncScroll);
+    if (!phone && !scrollFrame) scrollFrame = requestAnimationFrame(syncScroll);
   }
 
   function queueLayout() {
     if (layoutFrame) return;
     layoutFrame = requestAnimationFrame(() => {
       layoutFrame = 0;
+      // The settling below cancels a turn in progress. Scrolling restarts it on
+      // desktop; on phones it is resumed here. Stop 1 is the first page in both
+      // orientations, so the opening also survives a change between them.
+      const resume = phone && animation && !(orientationChanged && touched) ? target : null;
       const width = frame.clientWidth, height = frame.clientHeight;
       if (width !== frameWidth || height !== frameHeight) {
         turn(orientationChanged ? currentStep() : Math.round(position), true);
@@ -243,11 +256,13 @@ export function initJournal(root) {
         orientationChanged = false;
       }
       pose();
+      if (resume !== null) turn(resume);
       queueScroll();
     });
   }
 
   function manualTurn(value) {
+    touched = true;
     clearTimeout(settleTimer);
     const step = bounded(value);
     manualOffset = step - scrollPosition();
@@ -256,21 +271,27 @@ export function initJournal(root) {
 
   function begin(event) {
     if (!event.isPrimary || event.button !== 0 || event.target.closest('.pv-journal-nav')) return;
-    // Touch hit testing can target the transformed book wrapper even when
-    // the contact point lies on a page. Resolve the visible face before capture.
-    const surface = document.elementFromPoint(event.clientX, event.clientY);
-    const leaf = surface?.closest('.pv-journal-leaf');
-    const rect = leaf?.getBoundingClientRect();
-    const backwards = leaf && (stops === landscape ? leaf.classList.contains('--left') : event.clientX < rect.left + rect.width / 2);
-    const step = Math.round(position);
-    const direction = step === 0 ? 1 : step === stops.length - 1 || backwards ? -1 : 1;
     clearTimeout(settleTimer);
     gesture = {
-      id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch, step, direction,
-      origin: position, page: Boolean(leaf && !event.shiftKey), width: book.getBoundsRect().pageWidth,
+      id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch, shift: event.shiftKey,
+      step: Math.round(position), origin: position,
     };
     stage.setPointerCapture(event.pointerId);
-    if (leaf && !foldDirection) topCorner = event.clientY < rect.top + rect.height / 2;
+  }
+
+  // Finds the page under the point where the gesture began. It needs a layout
+  // and a hit test, so it waits until the gesture is a drag or a tap: a touch
+  // that scrolls the page never pays for it.
+  function aim(g) {
+    // Touch hit testing can target the transformed book wrapper even when
+    // the contact point lies on a page. Resolve the visible face.
+    const leaf = document.elementFromPoint(g.x, g.y)?.closest('.pv-journal-leaf');
+    const rect = leaf?.getBoundingClientRect();
+    const backwards = leaf && (stops === landscape ? leaf.classList.contains('--left') : g.x < rect.left + rect.width / 2);
+    g.direction = g.step === 0 ? 1 : g.step === stops.length - 1 || backwards ? -1 : 1;
+    g.page = Boolean(leaf && !g.shift);
+    g.width = book.getBoundsRect().pageWidth;
+    if (leaf && !foldDirection) topCorner = g.y < rect.top + rect.height / 2;
   }
 
   function move(event) {
@@ -278,7 +299,12 @@ export function initJournal(root) {
     const g = gesture;
     const dx = event.clientX - g.x, dy = event.clientY - g.y;
     if (!stage.dataset.drag) {
-      if (Math.hypot(dx, dy) < 7 || (event.pointerType !== 'mouse' && Math.abs(dx) < Math.abs(dy))) return;
+      // A finger must clearly move sideways; anything else is left to the
+      // browser's own scrolling, without a fold that starts and is cancelled.
+      const mouse = event.pointerType === 'mouse';
+      if (Math.hypot(dx, dy) < (mouse ? 7 : 10) || (!mouse && Math.abs(dx) < Math.abs(dy) * 1.3)) return;
+      touched = true;
+      aim(g);
       stage.dataset.drag = g.page ? 'page' : 'orbit';
     }
     if (!g.page) {
@@ -308,7 +334,8 @@ export function initJournal(root) {
     if (stage.dataset.drag === 'page') {
       const enough = Math.abs(dx) > Math.min(96, g.width * .23);
       manualTurn(!cancelled && enough ? g.step - Math.sign(dx) : g.step);
-    } else if (!cancelled && !stage.dataset.drag && Math.hypot(dx, event.clientY - g.y) < 7) {
+    } else if (!cancelled && !stage.dataset.drag && Math.hypot(dx, event.clientY - g.y) < 10) {
+      aim(g);
       if (g.page) manualTurn(g.step + g.direction);
       else {
         pitch = yaw = 0;
@@ -337,7 +364,8 @@ export function initJournal(root) {
     const resize = new ResizeObserver(queueLayout);
     for (const element of [frame, stage, root]) resize.observe(element);
     addEventListener('resize', queueLayout, { passive: true });
-    addEventListener('scroll', queueScroll, { passive: true });
+    if (!phone) addEventListener('scroll', queueScroll, { passive: true });
+    else if (!reduced.matches) openOnArrival();
 
     prev.addEventListener('click', () => manualTurn(Math.round(target) - 1));
     next.addEventListener('click', () => manualTurn(Math.round(target) + 1));
@@ -354,6 +382,24 @@ export function initJournal(root) {
     resolveReady();
   }
 
+  // Phones: the cover opens by itself, once, when the book is in view and the
+  // page has come to rest, unless the visitor has already turned it.
+  function openOnArrival() {
+    let cancel = null;
+    const io = new IntersectionObserver(([entry]) => {
+      cancel?.();
+      cancel = null;
+      if (touched) io.disconnect();
+      else if (entry.isIntersecting) {
+        cancel = whenQuiet(() => {
+          io.disconnect();
+          if (!touched && !gesture) turn(1);
+        }, { quiet: 300 });
+      }
+    }, { threshold: .6 });
+    io.observe(frame);
+  }
+
   // Reserve the scroll distance before navigation measures its destinations.
   // Loading React while scrolling past the journal must not move later sections.
   function reserve() {
@@ -361,14 +407,19 @@ export function initJournal(root) {
     measure();
   }
   if (phone && 'IntersectionObserver' in window) {
-    // Keep the schedule usable while the phone reader loads on approach.
-    track.hidden = true;
-    fallback.hidden = false;
+    // The closed cover from the markup holds the book's place, so mounting it
+    // changes no heights. Loading and mounting block the main thread for a few
+    // hundred milliseconds on a phone: both wait until the page is at rest.
+    stops = matchMedia('(max-width: 759px)').matches ? portrait : landscape;
+    const arm = () => whenQuiet(() => {
+      if (document.documentElement.classList.contains('pv-loading')) setTimeout(arm, 300);
+      else startBook();
+    });
     const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || document.documentElement.classList.contains('pv-loading')) return;
+      if (!entry.isIntersecting) return;
       io.disconnect();
-      startBook();
-    }, { rootMargin: '420px 0px' });
+      arm();
+    }, { rootMargin: '100% 0px' });
     io.observe(section);
     return Promise.resolve();
   }
@@ -389,6 +440,8 @@ export function initJournal(root) {
 
   async function mountBook() {
     const { createElement, createRoot, HTMLFlipBook } = await import('../../vendor/journal/pageflip.min.js');
+    // The visitor may have started to scroll while the module loaded.
+    if (phone) await new Promise(resolve => whenQuiet(resolve, { quiet: 250 }));
     const pages = sources.map((source, index) => createElement('article', {
       key: index,
       className: source.className,

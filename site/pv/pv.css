@@ -3725,7 +3725,8 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
   inset: 0;
   translate: -2.5% 0 -135px;
   transform-style: preserve-3d;
-  transform: rotateX(var(--pitch, 10deg)) rotateY(var(--yaw, -25deg)) rotateZ(var(--roll, -1.5deg));
+  /* The pose before journal.js takes over; it writes transform directly. */
+  transform: rotateX(10deg) rotateY(var(--yaw, -25deg)) rotateZ(-1.5deg);
 }
 
 .pv-journal-binding,
@@ -4070,6 +4071,13 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
     url("../../assets/journal-grain.svg"), #e6d8bf;
   background-blend-mode: normal, soft-light, normal;
   box-shadow: inset 0 0 0 1px #756a5245, inset 0 -3px #bfae94;
+}
+
+/* The blended grain is composed again on every repaint of a turning page. */
+:is(.pv-phone, .pv-lite) .pv-journal-paper {
+  background:
+    linear-gradient(var(--gutter), #444a446e, #7a797024 3%, #ffffff40 10%, transparent 25%, #bcae9112 95%, #746c5826),
+    #e6d8bf;
 }
 
 .pv-journal-paper.--left {
@@ -8946,6 +8954,12 @@ html.pv-lite .pv-boss-souls {
   display: none;
 }
 
+/* In the page flow on phones, not pinned: no full-screen height to fill. */
+.pv-phone .pv-journal-stage {
+  min-height: 0;
+  padding-block: 20px 28px;
+}
+
 .pv-phone .pv-journal-list-pages {
   margin-top: 12px;
   gap: 16px;
@@ -11475,7 +11489,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 }
 
 .pv-phone #pvMain > #about { contain-intrinsic-size: auto 686px; }
-.pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 592px; }
+.pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 613px; }
 .pv-phone #pvMain > #partners { contain-intrinsic-size: auto 1320px; }
 .pv-phone #pvMain > #awards { contain-intrinsic-size: auto 2310px; }
 .pv-phone #pvMain > #crew { contain-intrinsic-size: auto 1009px; }
