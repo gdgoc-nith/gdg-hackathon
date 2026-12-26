@@ -772,10 +772,6 @@ const CREW_CRESTS = {
   wither: '<img class="pv-crew-crest-img" src="assets/ui/crew-wither.webp" alt="" width="236" height="93" loading="lazy" decoding="async">',
 };
 
-// Extra layers for the wither (boss) card: an aura round the frame and soul
-// sparks rising along its edges. Decorative only; CSS animates them.
-const BOSS_FX = '<span class="pv-boss-aura" aria-hidden="true"></span><span class="pv-boss-souls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
-
 function crewHTML(c) {
   const people = [
     ...TEAM.map(p => ({ ...p })),
@@ -785,25 +781,22 @@ function crewHTML(c) {
   ];
   const card = (p, i) => {
     const rank = p.rank || crewRank(p.role, i);
-    const boss = rank === 'wither';
+    const fx = !p.plain && !p.tba;
     const portrait = p.photo
       ? `<img class="pv-player-photo" draggable="false" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" loading="lazy" decoding="async" width="500" height="500">`
       : p.empty
         ? '<div class="pv-player-slot" aria-hidden="true"></div>'
         : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`;
     return `
-    <figure class="pv-player ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" data-role="${esc(p.role)}" style="--i:${i}">
-      ${boss ? '<span class="pv-boss-halo" aria-hidden="true"></span>' : ''}
+    <figure class="pv-player ${fx ? 'is-fx' : ''} ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" data-role="${esc(p.role)}" style="--i:${i}">
       <div class="pv-player-crest" aria-hidden="true">${CREW_CRESTS[rank]}</div>
       <div class="pv-player-frame">
-        ${boss ? BOSS_FX : ''}
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
         <div class="pv-player-portrait">
           ${portrait}
           ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
         </div>
-        ${boss ? '<span class="pv-boss-bar" aria-hidden="true"><i></i></span>' : ''}
         <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
       </div>
     </figure>`;
@@ -816,7 +809,7 @@ function crewHTML(c) {
     const copies = Math.ceil(widest / (list.length * card1)) + 1;
     const set = list.map(card).join('');
     const copy = set.replace(/<figure /g, '<figure aria-hidden="true" ');
-    return `<div class="pv-film-strip" role="group" aria-label="${label}" data-copies="${copies}"><div class="pv-film-track">${set}${copy.repeat(copies - 1)}</div></div>`;
+    return `<div class="pv-film-strip" role="group" aria-label="${label}" data-copies="${copies}"><div class="pv-film-track">${set}${copy.repeat(copies - 1)}</div><canvas class="pv-strip-fx" aria-hidden="true"></canvas></div>`;
   };
   return `
   <section class="pv-sec pv-crew" id="crew" data-sect="crew">
@@ -1072,6 +1065,10 @@ const BACKER_LOGOS = {
   'Devfolio': { src: 'assets/devfolio-logo.svg', alt: 'DEVFOLIO LOGO', wide: true },
 };
 
+const SHINE_TONES_LEGACY = ['aqua', 'emerald', 'gold'];
+const SHINE_TONES_NUMBERS = ['gold', 'aqua', 'amethyst', 'emerald'];
+const SHINE_FX = '<span class="pv-shine-sheen" aria-hidden="true"></span><span class="pv-shine-sparks" aria-hidden="true"><span></span><span></span><span></span></span>';
+
 // The chapter in numbers, and the partners of past events (two logo rows that drift
 // in opposite directions, pausing on hover so tooltips read cleanly).
 function legacyHTML() {
@@ -1112,7 +1109,8 @@ function legacyHTML() {
       ${head(7, 'Community', 'Our community', 'The chapter over the past year.')}
       <ul class="pv-legacy-stats" data-stagger>
         ${COMMUNITY.map((s, i) => `
-        <li class="pv-card" data-r="up" data-tilt style="--i:${i}">
+        <li class="pv-card pv-shine-card" data-shine="${SHINE_TONES_LEGACY[i % SHINE_TONES_LEGACY.length]}" data-r="up" data-tilt style="--i:${i}">
+          ${SHINE_FX}
           <span class="pv-legacy-icon">${line(s.icon)}</span>
           <span class="pv-legacy-val"><b data-count>${esc(s.val)}</b><small>${esc(s.lbl)}</small></span>
           <i class="pv-legacy-bars" aria-hidden="true">${'<i></i>'.repeat(12)}</i>
@@ -1308,7 +1306,7 @@ function numbersHTML(c) {
     <div class="pv-wrap">
       ${sectionLabel(9, 'PeakHacks in numbers')}
       <ul class="pv-stats" data-stagger>${c.stats.map((s, i) => `
-        <li data-r="up" style="--i:${i}"><b data-count>${esc(s.val)}</b><span>${esc(s.lbl)}</span><i></i></li>`).join('')}
+        <li class="pv-card pv-shine-card" data-shine="${SHINE_TONES_NUMBERS[i % SHINE_TONES_NUMBERS.length]}" data-r="up" data-tilt style="--i:${i}">${SHINE_FX}<b data-count>${esc(s.val)}</b><span>${esc(s.lbl)}</span><i></i></li>`).join('')}
       </ul>
     </div>
   </section>`;
