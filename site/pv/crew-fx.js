@@ -1,7 +1,7 @@
 // Live canvas effects for the Stronghold Guild Hall team stage:
 // twilight arch stars, warm lantern embers near the alcoves, and subtle
 // powered-rail sparks. Pauses off-screen and tears down under lite or reduced motion.
-import { onFrame, onLite, reduced, state } from './scroll.js';
+import { kick, onFrame, onLite, reduced, state } from './scroll.js';
 
 function makeGlowSprite(coreRgb, haloRgb) {
   const c = document.createElement('canvas');
@@ -151,5 +151,125 @@ export function initCrewFx(sec) {
     io.disconnect();
     ro.disconnect();
     canvas.remove();
+  });
+}
+
+// Per-strip card-edge pixel particle effects synced cleanly onto a single
+// canvas layer so every highlighted member frame shows rising sparks on both
+// desktop and mobile with zero compositor layer bloat.
+export function initStripParticles(sec, readers = []) {
+  if (!sec || reduced || !readers.length) return;
+
+  const spriteCache = new Map();
+  const spriteFor = hex => {
+    const k = (hex || '#c084fc').trim().toLowerCase();
+    let c = spriteCache.get(k);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = c.height = 18;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(9, 9, 0.5, 9, 9, 9);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.28, k);
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 18, 18);
+    g.fillStyle = '#ffffff';
+    g.fillRect(7, 7, 4, 4);
+    spriteCache.set(k, c);
+    return c;
+  };
+
+  const SPARKS = [
+    { side: -1, dx: -3, baseY: 0.88, span: 0.82, speed: 0.24, size: 8, phase: 0.0 },
+    { side: 1, dx: 3, baseY: 0.86, span: 0.82, speed: 0.25, size: 8, phase: 0.18 },
+    { side: -1, dx: -6, baseY: 0.68, span: 0.72, speed: 0.21, size: 7, phase: 0.36 },
+    { side: 1, dx: 6, baseY: 0.72, span: 0.74, speed: 0.22, size: 7, phase: 0.54 },
+    { side: -1, dx: 18, baseY: 0.14, span: 0.28, speed: 0.27, size: 7, phase: 0.71 },
+    { side: 1, dx: -18, baseY: 0.14, span: 0.28, speed: 0.26, size: 7, phase: 0.87 },
+  ];
+
+  const strips = readers.map(r => {
+    const canvas = r.strip.querySelector('.pv-strip-fx');
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    let w = 1, h = 1;
+    const resize = () => {
+      const rect = r.strip.getBoundingClientRect();
+      w = Math.max(1, Math.round(rect.width));
+      h = Math.max(1, Math.round(rect.height));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    };
+    resize();
+    new ResizeObserver(resize).observe(r.strip);
+    const cardMeta = r.cards.map(c => ({ el: c, fx: c.classList.contains('is-fx'), sprite: null }));
+    return { r, ctx, resize, getSize: () => [w, h], cardMeta };
+  }).filter(Boolean);
+
+  if (!strips.length) return;
+
+  let secVisible = false, acc = 1 / 20, t = 0;
+  new IntersectionObserver(([e]) => {
+    const r = sec.getBoundingClientRect();
+    secVisible = Boolean(e?.isIntersecting) && r.bottom > -160 && r.top < innerHeight + 160;
+    if (secVisible) { strips.forEach(s => s.resize()); kick(); }
+  }, { rootMargin: '160px 0px' }).observe(sec);
+
+  onFrame(dt => {
+    if (!secVisible || document.hidden || Math.abs(state.vy) > 520) return false;
+    acc += dt;
+    const mobile = state.vw <= 760;
+    if (acc < (mobile ? 1 / 24 : 1 / 30)) return true;
+    t += acc;
+    acc = 0;
+
+    for (const s of strips) {
+      const st = s.r.getState();
+      if (!st.visible) continue;
+      const [w, h] = s.getSize();
+      const ctx = s.ctx;
+      ctx.clearRect(0, 0, w, h);
+      const { x, offs, half, cardW, frameTop, frameBot } = st;
+      const fh = Math.max(80, frameBot - frameTop);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < s.cardMeta.length; i++) {
+        const meta = s.cardMeta[i];
+        if (!meta.fx) continue;
+        if (!meta.sprite) {
+          const hi = getComputedStyle(meta.el).getPropertyValue('--t-hi').trim();
+          meta.sprite = spriteFor(hi);
+        }
+        const cx = x + offs[i];
+        if (cx + cardW < -40 || cx - cardW > w + 40) continue;
+        let sx = cx, sy = frameTop, scale = 1, hw = cardW * 0.5;
+        if (!mobile && half > 1) {
+          const d = Math.max(-1.4, Math.min(1.4, (cx - half) / half));
+          scale = 1100 / (1100 + Math.abs(d) * 70);
+          sx = half + (cx - half) * scale;
+          hw *= Math.cos(Math.abs(d) * 26 * Math.PI / 180) * scale;
+          const midY = h * 0.5;
+          sy = midY + (frameTop - midY) * scale;
+        }
+        const visFh = fh * scale;
+        for (let k = 0; k < SPARKS.length; k++) {
+          const sp = SPARKS[k];
+          const life = (t * sp.speed + sp.phase + i * 0.13) % 1;
+          const alpha = life < 0.15 ? life / 0.15 : life > 0.72 ? (1 - life) / 0.28 : 1;
+          if (alpha <= 0.02) continue;
+          const px = sx + sp.side * hw + sp.dx * scale + Math.sin(t * 2.3 + sp.phase * 6 + i) * 2.2;
+          const py = sy + visFh * (sp.baseY - life * sp.span);
+          const sz = sp.size * (0.75 + 0.35 * scale);
+          ctx.globalAlpha = Math.max(0, Math.min(0.95, alpha * 0.92));
+          ctx.drawImage(meta.sprite, px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+      }
+      ctx.restore();
+    }
+    return true;
   });
 }

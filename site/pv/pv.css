@@ -6599,6 +6599,15 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
   will-change: transform;
 }
 
+.pv-strip-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* Hierarchical Minecraft Mob Themes (no mob names shown in UI) */
 .pv-player[data-rank="r1"] {
   --t-surface: #1b1029;
@@ -7061,6 +7070,24 @@ html.pv-lite .pv-boss-souls {
 .pv-player-frame .pv-mc-corners i {
   background: var(--t-accent);
   opacity: .95;
+}
+
+.pv-player.is-fx .pv-player-frame {
+  box-shadow:
+    inset 3px 3px 0 var(--t-hi),
+    inset -3px -3px 0 var(--t-lo),
+    0 0 0 3px #090b10,
+    0 7px 0 #090b10,
+    0 0 22px 2px color-mix(in srgb, var(--t-hi) 30%, transparent);
+}
+
+.pv-player.is-fx .pv-mc-corners i {
+  box-shadow: 0 0 8px var(--t-hi);
+}
+
+.pv-player.is-fx .pv-player-tag i {
+  background: var(--t-hi);
+  box-shadow: 0 0 8px var(--t-hi);
 }
 
 .pv-player:hover .pv-player-frame {

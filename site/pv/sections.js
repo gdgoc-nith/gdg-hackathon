@@ -1,11 +1,11 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (the past-events rail speed and the void's progress).
-import { track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure, whenQuiet } from './scroll.js';
+import { kick, track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure, whenQuiet } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAbout } from './about.js';
 import { initJournal } from './journal.js';
-import { initCrewFx } from './crew-fx.js';
+import { initCrewFx, initStripParticles } from './crew-fx.js';
 import { initContactFx } from './contact-fx.js';
 import { initCherryPetals } from './CherryPetals.js';
 
@@ -402,7 +402,8 @@ function crew(root) {
       track(sec, p => media.style.setProperty('--crew-p', p.toFixed(4)), { viewport: true });
     }
   }
-  $$('.pv-film-strip', root).forEach((strip, i) => filmStrip(strip, i === 0));
+  const readers = $$('.pv-film-strip', root).map((strip, i) => filmStrip(strip, i === 0));
+  if (sec && !reduced) initStripParticles(sec, readers);
 }
 
 // `runner`: the mascot runs on this strip, so it follows the strip's speed.
@@ -422,17 +423,34 @@ function filmStrip(strip, runner) {
     c.replaceWith(img); // an image needs no layer of its own; a canvas does
   }
   let x = null, drag = null, vx = 0, skew = 0, visible = false;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(strip);
+  new IntersectionObserver(([e]) => {
+    const r = strip.getBoundingClientRect();
+    visible = Boolean(e?.isIntersecting) && r.bottom > 0 && r.top < innerHeight;
+    if (visible) kick();
+  }).observe(strip);
   const trackW = widthOf(trackEl);
   const loopW = () => trackW() / copies;
   // Cards curve round like a rolling drum: each turns and recedes by its
   // distance from the middle of the strip (positions cached, no layout reads).
   const cards = $$('.pv-player', trackEl);
   const lead = cards.findIndex(card => card.dataset.role === 'Lead');
-  let offs = [], half = 1;
+  let offs = [], half = 1, cardW = 222, frameTop = 58, frameBot = 360;
   const clampedCard = cards.map(() => false);
-  const cache = () => { offs = cards.map(c => c.offsetLeft + c.offsetWidth / 2); half = strip.clientWidth / 2; };
+  const cache = () => {
+    offs = cards.map(c => c.offsetLeft + c.offsetWidth / 2);
+    half = strip.clientWidth / 2;
+    const sample = cards[0];
+    if (sample) {
+      cardW = sample.offsetWidth || 222;
+      const frame = sample.querySelector('.pv-player-frame');
+      if (frame) {
+        frameTop = sample.offsetTop + frame.offsetTop;
+        frameBot = frameTop + frame.offsetHeight;
+      }
+    }
+  };
   cache();
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(cache).observe(strip);
   addEventListener('resize', cache);
   addEventListener('load', cache);
   const curve = () => {
@@ -477,6 +495,7 @@ function filmStrip(strip, runner) {
   const end = () => { if (!drag) return; drag = null; strip.classList.remove('is-drag'); };
   strip.addEventListener('pointerup', end);
   strip.addEventListener('pointercancel', end);
+  return { strip, cards, getState: () => ({ x: x ?? 0, offs, half, cardW, frameTop, frameBot, visible }) };
 }
 
 // ---------- Past events: vertical scroll drives a horizontal rail (wide screens) ----------

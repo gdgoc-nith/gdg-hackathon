@@ -772,10 +772,6 @@ const CREW_CRESTS = {
   wither: '<img class="pv-crew-crest-img" src="assets/ui/crew-wither.webp" alt="" width="236" height="93" loading="lazy" decoding="async">',
 };
 
-// Extra layers for the wither (boss) card: an aura round the frame and soul
-// sparks rising along its edges. Decorative only; CSS animates them.
-const BOSS_FX = '<span class="pv-boss-aura" aria-hidden="true"></span><span class="pv-boss-souls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
-
 function crewHTML(c) {
   const people = [
     ...TEAM.map(p => ({ ...p })),
@@ -785,25 +781,22 @@ function crewHTML(c) {
   ];
   const card = (p, i) => {
     const rank = p.rank || crewRank(p.role, i);
-    const boss = rank === 'wither';
+    const fx = !p.plain && !p.tba;
     const portrait = p.photo
       ? `<img class="pv-player-photo" draggable="false" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" loading="lazy" decoding="async" width="500" height="500">`
       : p.empty
         ? '<div class="pv-player-slot" aria-hidden="true"></div>'
         : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`;
     return `
-    <figure class="pv-player ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" data-role="${esc(p.role)}" style="--i:${i}">
-      ${boss ? '<span class="pv-boss-halo" aria-hidden="true"></span>' : ''}
+    <figure class="pv-player ${fx ? 'is-fx' : ''} ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" data-role="${esc(p.role)}" style="--i:${i}">
       <div class="pv-player-crest" aria-hidden="true">${CREW_CRESTS[rank]}</div>
       <div class="pv-player-frame">
-        ${boss ? BOSS_FX : ''}
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
         <div class="pv-player-portrait">
           ${portrait}
           ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
         </div>
-        ${boss ? '<span class="pv-boss-bar" aria-hidden="true"><i></i></span>' : ''}
         <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
       </div>
     </figure>`;
@@ -812,7 +805,7 @@ function crewHTML(c) {
   const strip = (list, label, copies) => {
     const set = list.map(card).join('');
     const copy = set.replace(/<figure /g, '<figure aria-hidden="true" ');
-    return `<div class="pv-film-strip" role="list" aria-label="${label}" data-copies="${copies}"><div class="pv-film-track">${set}${copy.repeat(copies - 1)}</div></div>`;
+    return `<div class="pv-film-strip" role="list" aria-label="${label}" data-copies="${copies}"><div class="pv-film-track">${set}${copy.repeat(copies - 1)}</div><canvas class="pv-strip-fx" aria-hidden="true"></canvas></div>`;
   };
   return `
   <section class="pv-sec pv-crew" id="crew" data-sect="crew">

@@ -17,7 +17,7 @@ export const TEAM = [
   { name: 'Daksh', role: 'Co-Lead', photo: cloud('v1798129646/daksh.webp') },
   { name: 'Saurabh Chauhan', role: 'Web Dev Lead', photo: cloud('v1798128855/team/year-3/saurabh.jpg') },
   { name: 'Atul Koundal', role: 'Operations Lead', photo: cloud('v1798128895/team/year-3/atul-koundal.jpg') },
-  { name: 'Pradyuman Sharma', role: 'Open Source Lead', rank: 'wither', photo: cloud('v1798129646/pradyuman-sharma.webp') },
+  { name: 'Pradyuman Sharma', role: 'Open Source Lead', plain: true, photo: cloud('v1798129646/pradyuman-sharma.webp') },
 ];
 
 // Second-year members, shown in their own strip below the team.
