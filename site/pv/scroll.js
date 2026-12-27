@@ -216,13 +216,42 @@ export function whenQuiet(fn, { after = 0, quiet = 450 } = {}) {
   return () => { done = true; };
 }
 
-// Smooth scroll to an element or the top; native smooth scrolling, offset for the bar.
-export function goTo(target, { instant = false } = {}) {
+// Smooth scroll to an element or the top; native smooth scrolling, offset for
+// the bar unless the caller says how far below the screen's top edge it stops.
+export function goTo(target, { instant = false, offset } = {}) {
   const el = typeof target === 'string' ? document.getElementById(target) : target;
-  const dest = () => Math.max(0, !el || el.id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - (el.dataset.offset ? +el.dataset.offset : 72));
+  const toTop = !el || (el.id === 'top' && offset === undefined);
+  const gap = offset ?? (el?.dataset.offset ? +el.dataset.offset : 72);
+  const dest = () => Math.max(0, toTop ? 0 : el.getBoundingClientRect().top + scrollY - gap);
   const top = dest(), from = scrollY;
   scrollTo({ top, behavior: instant || reduced ? 'auto' : 'smooth' });
-  if (el && el.id !== 'top') settleOn(dest, top, from);
+  if (!toTop) settleOn(dest, top, from);
+}
+
+// Where the visitor leaves the page: the section at the top of the screen and
+// its distance from that edge. Page heights change between visits, so a plain
+// scroll position would not lead back to the same spot.
+const PLACE = 'peakhacks-place';
+export function keepPlace() {
+  const save = () => {
+    const at = [...document.querySelectorAll('#pv [data-sect]')]
+      .map(el => [el.id, Math.round(el.getBoundingClientRect().top)])
+      .filter(([, top]) => top <= 72).pop();
+    try { sessionStorage.setItem(PLACE, JSON.stringify([location.href, ...at])); } catch {}
+  };
+  addEventListener('pagehide', save);
+  // A phone short of memory drops a page in the background without a pagehide.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+}
+
+// Goes back to that place; false if this page has none.
+export function returnToPlace() {
+  try {
+    const [href, id, offset] = JSON.parse(sessionStorage.getItem(PLACE));
+    if (href !== location.href || !document.getElementById(id)) return false;
+    goTo(id, { instant: true, offset });
+    return true;
+  } catch { return false; }
 }
 
 // On phones, sections off screen hold an estimated height until they are first

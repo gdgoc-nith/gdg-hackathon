@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, onceMoved, phone, reduced, rehearse, resetGovernor, whenQuiet } from './pv/scroll.js';
+import { keepPlace, measure, onceMoved, phone, reduced, rehearse, resetGovernor, returnToPlace, whenQuiet } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 function createLoader() {
@@ -94,22 +94,33 @@ async function finishLoader(setLoader, land, { fontWait = Infinity } = {}) {
   resetGovernor(1800);
   document.documentElement.classList.remove('pv-loading', 'pv-warm');
   // Restore the intended position only after fonts and pinned stages have
-  // settled. Never reset a visitor returning via browser history.
+  // settled. A visitor returning via browser history gets their place back.
   const resetTop = () => {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  if (location.hash) land?.();
+  const returned = navType === 'back_forward' && returnToPlace();
+  if (location.hash && !returned) land?.();
   else if (loader && navType !== 'back_forward') {
     resetTop();
     // Mobile browsers can apply deferred scroll restoration or dynamic-toolbar
     // reflow one frame after overflow:hidden is lifted.
-    requestAnimationFrame(() => { if (!location.hash && window.scrollY > 0) resetTop(); });
-    addEventListener('pageshow', e => {
-      if (!e.persisted && !location.hash && window.scrollY > 0) resetTop();
-    }, { once: true });
+    requestAnimationFrame(() => {
+      if (!location.hash && window.scrollY > 0) resetTop();
+      if (document.readyState === 'complete') return;
+      // On a slow network the load event, and a restored position with it, comes
+      // long after the page opened. A visitor who has scrolled by then stays put.
+      let moved = false;
+      const onScroll = () => { if (window.scrollY > 0) moved = true; };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('pageshow', e => {
+        removeEventListener('scroll', onScroll);
+        if (!moved && !e.persisted && !location.hash && window.scrollY > 0) resetTop();
+      }, { once: true });
+    });
   }
+  keepPlace();
   measure();
   loader?.classList.add('done');
   if (loader) setTimeout(() => loader.remove(), reduced ? 0 : 240);
