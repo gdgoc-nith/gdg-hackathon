@@ -11383,7 +11383,9 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
    has been drawn once, it holds the height it has on a 390 px phone (less
    its padding, which is added to it); after
    that the browser remembers its real height (auto). goTo() in scroll.js
-   settles on its target if a section on the way turns out taller or shorter. */
+   settles on its target if a section on the way turns out taller or shorter.
+   A menu tap overshoots by the difference first, so correct the number here
+   when the content of a section changes its height. */
 .pv-phone #pvMain > .pv-sec {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
@@ -11392,13 +11394,33 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 .pv-phone #pvMain > #about { contain-intrinsic-size: auto 686px; }
 .pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 613px; }
 .pv-phone #pvMain > #partners { contain-intrinsic-size: auto 1320px; }
-.pv-phone #pvMain > #awards { contain-intrinsic-size: auto 2310px; }
-.pv-phone #pvMain > #crew { contain-intrinsic-size: auto 1009px; }
+.pv-phone #pvMain > #awards { contain-intrinsic-size: auto 1771px; }
+.pv-phone #pvMain > #crew { contain-intrinsic-size: auto 941px; }
 .pv-phone #pvMain > #past { contain-intrinsic-size: auto 595px; }
 .pv-phone #pvMain > #legacy { contain-intrinsic-size: auto 749px; }
 .pv-phone #pvMain > #quests { contain-intrinsic-size: auto 1630px; }
-.pv-phone #pvMain > #numbers { contain-intrinsic-size: auto 302px; }
-.pv-phone #pvMain > #contact { contain-intrinsic-size: auto 2371px; }
+.pv-phone #pvMain > #numbers { contain-intrinsic-size: auto 262px; }
+.pv-phone #pvMain > #contact { contain-intrinsic-size: auto 2379px; }
+
+/* The same for a phone held sideways, up to 760 px wide and above. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 552px; }
+  .pv-phone #pvMain > #partners { contain-intrinsic-size: auto 1200px; }
+  .pv-phone #pvMain > #awards { contain-intrinsic-size: auto 1795px; }
+  .pv-phone #pvMain > #crew { contain-intrinsic-size: auto 910px; }
+  .pv-phone #pvMain > #past { contain-intrinsic-size: auto 440px; }
+  .pv-phone #pvMain > #legacy { contain-intrinsic-size: auto 717px; }
+  .pv-phone #pvMain > #quests { contain-intrinsic-size: auto 880px; }
+  .pv-phone #pvMain > #contact { contain-intrinsic-size: auto 2040px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 761px) {
+  .pv-phone #pvMain > #timeline { contain-intrinsic-size: auto 618px; }
+  .pv-phone #pvMain > #awards { contain-intrinsic-size: auto 1337px; }
+  .pv-phone #pvMain > #crew { contain-intrinsic-size: auto 1018px; }
+  .pv-phone #pvMain > #legacy { contain-intrinsic-size: auto 745px; }
+  .pv-phone #pvMain > #contact { contain-intrinsic-size: auto 1250px; }
+}
 
 /* Drawn once, kept drawn (sections.js pauseOffscreen). */
 .pv-phone #pvMain > .pv-sec.pv-drawn {
