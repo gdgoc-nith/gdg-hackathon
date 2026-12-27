@@ -182,7 +182,7 @@ function bar(root) {
   return land;
 }
 
-// ---------- Prizes: scroll-unlocked podium, XP bar & Loot Chest ----------
+// ---------- Prizes: scroll-unlocked podium & XP bar ----------
 function awards(root) {
   const sec = $('.pv-awards', root);
   if (!sec) return;
@@ -262,133 +262,6 @@ function awards(root) {
   }
   updateLayout();
   compact.addEventListener('change', updateLayout);
-
-  // Gentle 8-bit chiptune feedback only on explicit user clicks.
-  let audioCtx = null;
-  const playChime = kind => {
-    try {
-      if (window.__home?.sound && !window.__home.sound.on) return;
-      if (localStorage.getItem('terryhome-sound') === 'off') return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const notes = kind === 'open' ? [523.25, 659.25, 783.99, 1046.5] : [587.33];
-      const now = audioCtx.currentTime;
-      notes.forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = kind === 'open' ? 'triangle' : 'square';
-        osc.frequency.setValueAtTime(freq, now + i * 0.055);
-        gain.gain.setValueAtTime(0.035, now + i * 0.055);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.14);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.055);
-        osc.stop(now + i * 0.055 + 0.15);
-      });
-    } catch {}
-  };
-
-  // Loot chest: viewport scroll wiggle + auto-open on view + click to toggle + hotbar slot inspector.
-  const lootZone = $('.pv-loot-zone', sec);
-  if (lootZone) {
-    const chestBtn = $('.pv-chest-btn', lootZone);
-    if (chestBtn) track(lootZone, p => chestBtn.style.setProperty('--chest-p', p.toFixed(3)), { viewport: true });
-    const chestPanel = $('#pvChestPanel', lootZone);
-    const sparksBox = $('.pv-chest-sparks', lootZone);
-    const slotBtns = $$('.pv-slot-btn', lootZone);
-    const tipBox = $('.pv-mc-tooltip', lootZone);
-    const tipName = $('.pv-mc-tip-name', lootZone);
-    const tipRarity = $('.pv-mc-tip-rarity', lootZone);
-    const tipStat = $('.pv-mc-tip-stat', lootZone);
-    const tipDesc = $('.pv-mc-tip-desc', lootZone);
-    let userToggled = false;
-
-    const burstSparks = () => {
-      if (reduced || !sparksBox) return;
-      const colors = ['#ffd166', '#4fd1c5', '#b388ff', '#2ecc71', '#ff9f43'];
-      for (let i = 0; i < 14; i++) {
-        const sp = document.createElement('i');
-        const ang = -Math.PI * (0.15 + Math.random() * 0.7);
-        const dist = 42 + Math.random() * 68;
-        sp.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
-        sp.style.setProperty('--dy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
-        sp.style.setProperty('--sc', colors[i % colors.length]);
-        sp.style.setProperty('--sd', `${(i * 18)}ms`);
-        sparksBox.append(sp);
-        sp.addEventListener('animationend', () => sp.remove(), { once: true });
-      }
-    };
-
-    const setChestOpen = (open, { sparks = true } = {}) => {
-      lootZone.classList.toggle('is-open', open);
-      chestBtn?.setAttribute('aria-expanded', String(open));
-      if (chestPanel) chestPanel.hidden = !open;
-      if (open && sparks) burstSparks();
-    };
-
-    // Keep loot chest layout pre-expanded so scrolling into Prizes triggers zero mid-scroll reflow.
-    setChestOpen(true, { sparks: false });
-
-    const autoIo = new IntersectionObserver(entries => {
-      if (!entries[0]?.isIntersecting) return;
-      autoIo.disconnect();
-      if (!userToggled) burstSparks();
-    }, { threshold: 0.35 });
-    autoIo.observe(lootZone);
-
-    const selectSlot = (idx, { sound = true } = {}) => {
-      const btn = slotBtns[idx];
-      if (!btn) return;
-      slotBtns.forEach((b, i) => {
-        const on = i === idx;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-selected', String(on));
-        b.tabIndex = on ? 0 : -1;
-      });
-      if (tipBox) {
-        if (btn.id) tipBox.setAttribute('aria-labelledby', btn.id);
-        tipBox.style.setProperty('--tone', btn.dataset.tone || '#b388ff');
-        if (tipName) setText(tipName, btn.dataset.name || '');
-        if (tipRarity) setText(tipRarity, btn.dataset.rarity || '');
-        if (tipStat) setText(tipStat, btn.dataset.stat || '');
-        if (tipDesc) setText(tipDesc, btn.dataset.desc || '');
-        tipBox.classList.remove('is-pop');
-        void tipBox.offsetWidth;
-        tipBox.classList.add('is-pop');
-      }
-      if (!lootZone.classList.contains('is-open')) setChestOpen(true);
-      if (sound) playChime('slot');
-    };
-
-    const toggleChest = () => {
-      userToggled = true;
-      const next = !lootZone.classList.contains('is-open');
-      setChestOpen(next);
-      playChime(next ? 'open' : 'slot');
-    };
-
-    chestBtn?.addEventListener('click', toggleChest);
-    slotBtns.forEach((b, i) => {
-      b.addEventListener('click', () => { userToggled = true; selectSlot(i); });
-      b.addEventListener('keydown', e => {
-        if (!/Arrow(Left|Right)/.test(e.key)) return;
-        e.preventDefault();
-        const n = (i + (e.key === 'ArrowRight' ? 1 : slotBtns.length - 1)) % slotBtns.length;
-        userToggled = true;
-        slotBtns[n].focus();
-        selectSlot(n);
-      });
-    });
-    lootZone.addEventListener('keydown', e => {
-      const maxKey = String(Math.min(9, slotBtns.length));
-      if (e.key >= '1' && e.key <= maxKey) {
-        const idx = Number(e.key) - 1;
-        if (slotBtns[idx]) { e.preventDefault(); userToggled = true; slotBtns[idx].focus(); selectSlot(idx); }
-      }
-    });
-  }
 }
 
 // ---------- Team: film strips that drift, speed up with scrolling, and drag ----------
