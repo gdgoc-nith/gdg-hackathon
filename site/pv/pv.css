@@ -98,12 +98,29 @@ body.pv-on.pv-fallback #pages {
   color: #20252b;
 }
 
+body.pv-on.pv-fallback .pv-hero .pv-intro {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
 html.pv-lock {
   overflow: hidden;
 }
 
 /* The 3D view's layers stay in the DOM but are not part of the page view. */
-body.pv-on :is(#siteBar, #hero, #pages, #siteTags, #siteHint, #world, #hud, #corner, #minimap, #dock, #panel, #startupNotice) {
+body.pv-on #siteBar,
+body.pv-on #hero,
+body.pv-on #pages,
+body.pv-on #siteTags,
+body.pv-on #siteHint,
+body.pv-on #world,
+body.pv-on #hud,
+body.pv-on #corner,
+body.pv-on #minimap,
+body.pv-on #dock,
+body.pv-on #panel,
+body.pv-on #startupNotice {
   display: none !important;
 }
 
@@ -111,7 +128,8 @@ html:not(.pv-loading) body.pv-on #loading:not(.done) {
   display: none !important;
 }
 
-body.pv-on :is(#agentChat, #agentChatPanel) {
+body.pv-on #agentChat,
+body.pv-on #agentChatPanel {
   display: none !important;
 }
 

@@ -67,7 +67,7 @@ export function pixelArt(rows, pal, scale = 1) {
   rows.forEach((row, y) => {
     for (let x = 0, n; x < row.length; x += n) {
       for (n = 1; row[x + n] === row[x]; n++);
-      if (row[x] !== '.') (runs[row[x]] ??= []).push(`M${x} ${y}h${n}v1h-${n}z`);
+      if (row[x] !== '.') (runs[row[x]] || (runs[row[x]] = [])).push(`M${x} ${y}h${n}v1h-${n}z`);
     }
   });
   const w = rows[0].length, h = rows.length;
@@ -109,7 +109,8 @@ function parse(d) {
     else if (cmd === 'V') y = +t[i++];
     else { x = +t[i++]; y = +t[i++]; }
     if (cmd === 'M') cmd = 'L';
-    (cur ??= []).push([x, y + DY]);
+    if (!cur) cur = [];
+    cur.push([x, y + DY]);
   }
   if (cur) subs.push(cur);
   return subs;
@@ -203,7 +204,7 @@ export function initLogo(hero) {
     letterAt, rect, toClient, hover, hold, crack, emit, spawn, down: null,
     canSparkle: () => true,
     busy: () => !!(tilt.stop || stopP),
-    on(name, fn) { (listeners[name] ??= new Set()).add(fn); return () => listeners[name].delete(fn); },
+    on(name, fn) { (listeners[name] || (listeners[name] = new Set())).add(fn); return () => listeners[name].delete(fn); },
   };
 
   function toClient(x, y, r = h1.getBoundingClientRect()) {
@@ -488,7 +489,7 @@ export function initLogo(hero) {
   // Prepare mining with the lettering behind the loader.
   let mine = null;
   function loadMine() {
-    mine ??= import('./mine.js').then(m => m.initMine(api, hero)).catch(() => { mine = null; });
+    if (!mine) mine = import('./mine.js').then(m => m.initMine(api, hero)).catch(() => { mine = null; });
   }
   wake();
   api.interactive = api.ready.then(logo => {
@@ -524,7 +525,7 @@ export function initLogo(hero) {
     if (reduced) return null;
     ensureCanvas();
     if (count >= cap) return null;
-    const p = pool[count] ??= {};
+    const p = pool[count] || (pool[count] = {});
     count++;
     p.x = o.x; p.y = o.y; p.vx = o.vx || 0; p.vy = o.vy || 0; p.g = o.g || 0;
     p.life = o.life || 1; p.age = 0; p.s = o.s || 2; p.k = KIND[o.kind] || 0;
@@ -614,6 +615,6 @@ export function initLogo(hero) {
     if (canvas) size();
   });
 
-  (window.__pv ??= {}).logo = api;
+  (window.__pv || (window.__pv = {})).logo = api;
   return api;
 }

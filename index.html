@@ -42,7 +42,13 @@
       background: #091524;
     }
 
-    html.pv-boot body:not(.pv-on) :is(#siteBar, #hero, #pages, #world, #hud, #startupNotice, #agentChat) {
+    html.pv-boot body:not(.pv-on) #siteBar,
+    html.pv-boot body:not(.pv-on) #hero,
+    html.pv-boot body:not(.pv-on) #pages,
+    html.pv-boot body:not(.pv-on) #world,
+    html.pv-boot body:not(.pv-on) #hud,
+    html.pv-boot body:not(.pv-on) #startupNotice,
+    html.pv-boot body:not(.pv-on) #agentChat {
       display: none !important;
     }
 
@@ -287,32 +293,38 @@
   <script>
     // Dynamic styles let the loader paint while the active view downloads.
     function loadStyles(href) {
-      return new Promise(resolve => {
-        const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
-        link.onload = link.onerror = resolve;
-        document.head.append(link);
+      return new Promise(function (resolve) {
+        var done = false, link = document.createElement('link');
+        var finish = function () { if (done) return; done = true; clearTimeout(t); resolve(); };
+        var t = setTimeout(finish, 4000);
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.onload = link.onerror = finish;
+        document.head.appendChild(link);
       });
     }
-    const worldStyles = () => Promise.all(['engine/style.css', 'site/site.css'].map(loadStyles));
+    var worldStyles = function () { return Promise.all(['engine/style.css', 'site/site.css'].map(loadStyles)); };
     // The single-page site (page view) is the default landing page at "/" with no ?plain query param;
     // the 3D world opens with ?3d ("Explore our world").
-    const siteStyles = (function () {
-      const params = new URLSearchParams(location.search);
+    var siteStyles = (function () {
+      var params = new URLSearchParams(location.search);
       if (params.has('plain')) {
         params.delete('plain');
-        const search = params.toString().replace(/=(?=&|$)/g, '');
+        var search = params.toString().replace(/=(?=&|$)/g, '');
         history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
       }
-      const form = loadStyles('site/register.css');
+      var form = loadStyles('site/register.css');
       loadStyles('site/achievement.css');
-      const preload = href => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
+      var preload = function (href) { document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: href })); };
       if (!params.has('3d') && location.protocol !== 'file:') {
         document.documentElement.classList.add('pv-boot', 'pv-loading');
         // A reload at the base URL starts at the summit. Preserve history navigation and deep links.
-        if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        var navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+        var navEntry = navEntries && navEntries[0];
+        if (!location.hash && (!navEntry || navEntry.type !== 'back_forward')) {
           history.scrollRestoration = 'manual';
         }
-        const styles = loadStyles('site/pv/pv.css');
+        var styles = loadStyles('site/pv/pv.css');
         // The hero scene's depth layers & title artwork first; page-view modules follow the import map below.
         // Tablet and phone shapes show one picture in place of the planes (see .pv-scene in site/pv/pv.css).
         const frame = matchMedia('(max-aspect-ratio: 13/15)').matches ? 'mobile' : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'tab' : '';
@@ -1063,7 +1075,8 @@
       note.id = 'startupNotice';
       note.innerHTML = '<h2>Open it through a local server</h2><p>Browsers don’t load the 3D world from a double-clicked file. In this folder, run <code>python tools/serve.py</code>. It picks a free port and opens the page. The address is also printed in the terminal.</p>';
       document.getElementById('pages').before(note);
-      document.getElementById('loading')?.remove();
+      var el = document.getElementById('loading');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
       document.body.classList.add('plain');
     }
   </script>
@@ -1130,27 +1143,58 @@
     })();
   </script>
   <script type="module">
-    if (document.documentElement.classList.contains('pv-boot')) {
-      const loader = document.getElementById('loading');
-      try {
-        const [{ initPageView }] = await Promise.all([import('./site/page.js'), siteStyles]);
-        await initPageView();
-      } catch (err) {
-        // Keep the hero links and expose the original cards if a module fails.
-        console.error('Page view:', err);
-        await worldStyles();
-        document.documentElement.classList.remove('pv-loading');
-        loader?.remove();
-        document.body.classList.add('pv-fallback');
-        document.querySelector('.pv-cue').href = '#welcome';
-        const apply = document.querySelector('.pv-devfolio-fallback');
-        document.querySelector('#register form')?.replaceWith(apply.cloneNode(true));
+    window.__pvModBoot = true;
+    (async function () {
+      if (document.documentElement.classList.contains('pv-boot')) {
+        var loader = document.getElementById('loading');
+        try {
+          var loaded = await Promise.all([import('./site/page.js'), siteStyles]);
+          await loaded[0].initPageView();
+        } catch (err) {
+          // Keep the hero links and expose the original cards if a module fails.
+          console.error('Page view:', err);
+          await Promise.race([worldStyles(), new Promise(function (r) { setTimeout(r, 2000); })]);
+          document.documentElement.classList.remove('pv-loading', 'pv-warm');
+          if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+          document.body.classList.add('pv-fallback');
+          var cue = document.querySelector('.pv-cue');
+          if (cue) cue.href = '#welcome';
+          var apply = document.querySelector('.pv-devfolio-fallback');
+          var regForm = document.querySelector('#register form');
+          if (apply && regForm && regForm.parentNode) regForm.parentNode.replaceChild(apply.cloneNode(true), regForm);
+        }
+      } else if (location.protocol !== 'file:') {
+        await siteStyles;
+        try { await import('./engine/main.js'); } catch (err) { console.error('3D engine failed to load:', err); }
+        await import('./site/site.js');
       }
-    } else if (location.protocol !== 'file:') {
-      await siteStyles;
-      try { await import('./engine/main.js'); } catch (err) { console.error('3D engine failed to load:', err); }
-      await import('./site/site.js');
-    }
+    })();
+  </script>
+  <script>
+    // Watchdog for older Smart TVs or browsers that fail to parse ES modules cleanly,
+    // ensuring they never stay stuck on the 10% loading screen.
+    (function () {
+      if (!document.documentElement.classList.contains('pv-boot')) return;
+      function openFallback() {
+        if (!document.documentElement.classList.contains('pv-loading')) return;
+        loadStyles('engine/style.css');
+        loadStyles('site/site.css');
+        document.documentElement.classList.remove('pv-loading', 'pv-warm');
+        var loader = document.getElementById('loading');
+        if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+        document.body.classList.add('pv-fallback');
+        var cue = document.querySelector('.pv-cue');
+        if (cue) cue.href = '#welcome';
+        var apply = document.querySelector('.pv-devfolio-fallback');
+        var regForm = document.querySelector('#register form');
+        if (apply && regForm && regForm.parentNode) regForm.parentNode.replaceChild(apply.cloneNode(true), regForm);
+      }
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+          if (!window.__pvModBoot) openFallback();
+        }, 2500);
+      });
+    })();
   </script>
 </body>
 

@@ -18,11 +18,11 @@ let visibleSlots = new Map();
 let slotRegistry = null;
 
 function loadThree() {
-  return (threePromise ??= import('three'));
+  return threePromise || (threePromise = import('../../vendor/three/three.module.min.js'));
 }
 
 function loadAvatarMod() {
-  return (avatarPromise ??= import('@engine/world/avatar.js'));
+  return avatarPromise || (avatarPromise = import('../../engine/world/avatar.js'));
 }
 
 // Download the renderer, the avatar code, the skin and the trophy model without
@@ -45,7 +45,7 @@ function markLive() {
 }
 
 function loadTrophyBytes() {
-  return (trophyBytesPromise ??= fetch('assets/models/trophy.bin').then(r => {
+  return trophyBytesPromise || (trophyBytesPromise = fetch('assets/models/trophy.bin').then(r => {
     if (!r.ok) throw new Error('Trophy HTTP ' + r.status);
     return r.arrayBuffer();
   }));

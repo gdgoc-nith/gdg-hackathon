@@ -1,6 +1,5 @@
-// The site's settings: home.config.js (mapped as `@config` in index.html)
-// over these defaults. Every field is optional.
-import user from '@config';
+// The site's settings: home.config.js over these defaults. Every field is optional.
+import user from '../home.config.js';
 
 const DEFAULTS = {
   // The owner's name, shown on the phone's account cards.
@@ -31,5 +30,5 @@ const DEFAULTS = {
 };
 
 const merged = { ...DEFAULTS, ...user };
-for (const key of ['start', 'mailbox', 'portal']) merged[key] = { ...DEFAULTS[key], ...(user?.[key] || {}) };
+for (const key of ['start', 'mailbox', 'portal']) merged[key] = { ...DEFAULTS[key], ...((user && user[key]) || {}) };
 export const config = merged;

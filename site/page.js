@@ -1,7 +1,7 @@
 // Page view (?plain, the default landing page, or when the 3D world can't
 // start). site/pv/ builds a separate single-page site from the cards in
 // #pages; the 3D view's markup is left as it is. See site/pv/build.js.
-import { config } from '@engine/config.js';
+import { config } from '../engine/config.js';
 import { buildLanding, buildSections } from './pv/build.js';
 import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
@@ -21,7 +21,8 @@ function createLoader() {
     strip.textContent = [...chars].join('\n');
     return strip;
   });
-  counter.replaceChildren(...digits);
+  counter.innerHTML = '';
+  for (const d of digits) counter.appendChild(d);
 
   let value = 10, target = 10, from = 10, start = 0, frame = 0;
   function draw() {
@@ -72,7 +73,10 @@ const PHONE_LOADER_CAP = 4000;
 async function finishLoader(setLoader, land, { fontWait = Infinity } = {}) {
   const loader = document.querySelector('html.pv-boot #loading');
   // Fonts swap in when they arrive (font-display: swap); a slow network need not hold the page.
-  await (fontWait === Infinity ? document.fonts.ready : Promise.race([document.fonts.ready, wait(fontWait)]));
+  const maxFontWait = Math.min(fontWait, 5000);
+  if (document.fonts && document.fonts.ready) {
+    await Promise.race([document.fonts.ready, wait(maxFontWait)]);
+  }
   await setLoader(1, 'Opening PeakHacks…');
   if (!location.hash) scrollTo(0, 0);
   // Rasterize #pv and compile GPU pipelines behind opaque #loading before
@@ -124,11 +128,11 @@ async function prepareRunner(root) {
   try {
     const [m] = await Promise.all([
       import('./pv/mascot.js'),
-      import('@engine/world/avatar.js').then(({ preloadSkin }) => preloadSkin(config.skin)),
+      import('../engine/world/avatar.js').then(({ preloadSkin }) => preloadSkin(config.skin)),
     ]);
     await yieldTask();
     const api = await m.initMascot(root, { skin: config.skin });
-    (window.__pv ??= {}).mascot = api;
+    (window.__pv || (window.__pv = {})).mascot = api;
     if (!api) root.classList.add('no-mascot');
     await api?.ready;
   } catch (err) {
@@ -160,7 +164,7 @@ export async function initPageView() {
     ripple(root);
     await yieldTask();
     const sections = await initSections(root, { skin: config.skin, pause: yieldTask });
-    new ResizeObserver(measure).observe(root);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(root);
     await Promise.race([hero.ready, wait(PHONE_LOADER_CAP)]);
     setLoader(0.94, 'Opening PeakHacks…');
     await finishLoader(setLoader, sections.land, { fontWait: 1200 });
@@ -170,7 +174,7 @@ export async function initPageView() {
     // slots show stills (pv.css).
     if (!reduced) onceMoved(() => import('./pv/mobile3d.js').then(m => {
       m.warmMobile3D(config.skin);
-      whenQuiet(() => { (window.__pv ??= {}).mobile3d = m.initMobile3D(root, { skin: config.skin }); });
+      whenQuiet(() => { (window.__pv || (window.__pv = {})).mobile3d = m.initMobile3D(root, { skin: config.skin }); });
     }).catch(err => console.warn('Mobile 3D:', err)));
     return;
   }
@@ -234,12 +238,17 @@ async function preloadPageAssets(root, setLoader) {
   let done = 0;
   await Promise.all(images.map(async img => {
     // Wait for the selected <picture> source, including after a resize.
-    try { await img.decode(); } catch {
-      if (!img.complete) await new Promise(resolve => {
-        img.addEventListener('load', resolve, { once: true });
-        img.addEventListener('error', resolve, { once: true });
-      });
-    }
+    // Cap external CDN fetches so an unreachable/slow CDN never hangs the loader forever.
+    const external = /^https?:\/\//i.test(img.getAttribute('src') || '');
+    const settle = (async () => {
+      try { await img.decode(); } catch {
+        if (!img.complete) await new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }
+    })();
+    await (external ? Promise.race([settle, wait(30000)]) : settle);
     setLoader(.32 + .52 * ++done / images.length, 'Loading artwork & skins…');
   }));
 }

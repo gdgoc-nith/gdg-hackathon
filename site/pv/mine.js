@@ -122,7 +122,7 @@ function setup(logo, hero) {
     if (e.pointerType === 'touch') lastTouch = performance.now();
     // The toast and the hotbar label use a pixel font the page has not loaded
     // yet: fetch it now, not in the middle of the toast's slide.
-    fontReq ??= document.fonts?.load('700 11px Silkscreen').catch(() => {}) || 1;
+    if (!fontReq) fontReq = document.fonts?.load('700 11px Silkscreen').catch(() => {}) || 1;
     const L = letters[i];
     L.state.mine = 'hold';
     logo.hold(i, true);
@@ -400,6 +400,6 @@ function setup(logo, hero) {
     },
     ending,
   };
-  (window.__pv ??= {}).mine = api;
+  (window.__pv || (window.__pv = {})).mine = api;
   return api;
 }

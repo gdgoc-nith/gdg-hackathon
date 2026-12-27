@@ -33,7 +33,7 @@ export function initJournal(root) {
     frame.dataset.orientation = book.getOrientation();
     frame.dataset.view = current === 0 ? 'front' : current === last ? 'back' : 'open';
     prev.disabled = current === 0;
-    next.disabled = current === stops.at(-1);
+    next.disabled = current === stops[stops.length - 1];
     const pageTotal = sources.length - 2;
     const lastVisible = Math.min(current + Number(wide), pageTotal);
     const label = current === 0 ? 'Front cover' : current === last ? 'Back cover'

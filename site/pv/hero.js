@@ -281,12 +281,11 @@ function initSnow(hero) {
     if (flakes.length > targetCount) flakes.length = targetCount;
   }
 
-  const ro = new ResizeObserver(resize);
-  ro.observe(bg);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(bg);
 
   // The secret ending (ending.js) holds the snow still while it plays.
   let still = false;
-  (window.__pv ??= {}).snow = { pause(on) { still = !!on; if (!still) kick(); } };
+  (window.__pv || (window.__pv = {})).snow = { pause(on) { still = !!on; if (!still) kick(); } };
   let elapsed = 0, snowTime = 0;
   const stop = onFrame(dt => {
     if (still || document.hidden || state.y > h + 80) return false;
@@ -544,7 +543,7 @@ function initPiles(hero) {
         // Whole pixels with a little hysteresis, so a bin hovering at a
         // boundary does not flicker (or redraw) every frame.
         const v = hgt[i], q = shown[i];
-        if (v > q + 0.8 || v < q - 0.5) { shown[i] = v + 0.35 | 0; tDirty[t] ||= 1; }
+        if (v > q + 0.8 || v < q - 0.5) { shown[i] = v + 0.35 | 0; tDirty[t] = tDirty[t] || 1; }
       }
     }
   }
