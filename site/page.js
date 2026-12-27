@@ -69,6 +69,9 @@ const yieldTask = () => window.scheduler?.yield?.() ?? new Promise(resolve => se
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 // The longest a phone waits for the hero picture before the page opens anyway.
 const PHONE_LOADER_CAP = 4000;
+// The longest the loader waits for pictures from another host (the team photos).
+// They sit far down the page and fill in when they arrive.
+const EXTERNAL_IMAGE_CAP = 5000;
 
 async function finishLoader(setLoader, land, { fontWait = Infinity } = {}) {
   const loader = document.querySelector('html.pv-boot #loading');
@@ -263,7 +266,7 @@ async function preloadPageAssets(root, setLoader) {
         });
       }
     })();
-    await (external ? Promise.race([settle, wait(30000)]) : settle);
+    await (external ? Promise.race([settle, wait(EXTERNAL_IMAGE_CAP)]) : settle);
     setLoader(.32 + .52 * ++done / images.length, 'Loading artwork & skins…');
   }));
 }

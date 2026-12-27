@@ -107,6 +107,8 @@ try {
         assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
       }
     }
+    // The page opens without waiting long for the team photos, which come from another host.
+    if (width >= 500) await page.waitForFunction(() => [...document.querySelectorAll('#pv img[src]')].every(img => img.complete));
     const domAudit = await page.evaluate(isMobile => {
       const vw = innerWidth;
       const badImgs = [...document.querySelectorAll('#pv img[src]')]
