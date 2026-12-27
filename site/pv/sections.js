@@ -1,6 +1,6 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (the past-events rail speed and the void's progress).
-import { kick, track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure, whenQuiet } from './scroll.js';
+import { kick, track, onFrame, onRead, onLite, state, phone, reduced, goTo, showOnFocus, measure, whenQuiet } from './scroll.js';
 import { signals } from './signals.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
@@ -168,6 +168,12 @@ function bar(root) {
     e.preventDefault();
     if (menu.classList.contains('open')) setMenu(false);
     goTo(id);
+    // From the keyboard, Tab goes on from the section, as after a plain #link.
+    const to = e.detail ? null : document.getElementById(id);
+    if (to) {
+      if (to.tabIndex < 0) to.tabIndex = -1;
+      to.focus({ preventScroll: true });
+    }
     history.replaceState(null, '', id === 'top' ? location.pathname + location.search : `#${id}`);
   });
 
@@ -555,6 +561,11 @@ function quests(root) {
   if (phone) lay(0);
   track(sec, lay);
   addEventListener('resize', () => lay(signals.questP));
+  // Tab: all cards of the fan lie face up near its end; the deck deals them one by one.
+  if (!phone && !reduced) showOnFocus(sec, el => {
+    const i = cards.indexOf(el.closest('.pv-quest'));
+    return i < 0 || flatNow ? null : wideNow ? 0.85 : (i + 0.6) / (n - 0.1);
+  });
 }
 
 // ---------- Contact: tabs, scroll parallax & live Nether Portal FX ----------
@@ -721,6 +732,7 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     want = p > 0.44 || reduced;
     syncShow();
   });
+  if (!reduced) showOnFocus(voidPin, el => (el.closest('.pv-void-copy') ? 1 : null));
 
   return ready;
 }

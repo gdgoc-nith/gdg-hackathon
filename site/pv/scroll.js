@@ -228,6 +228,21 @@ export function goTo(target, { instant = false, offset } = {}) {
   if (!toTop) settleOn(dest, top, from);
 }
 
+// Tab reaches items that a pinned section shows only later in its scroll (cards
+// face down, copy still hidden). Moves the page on to the progress, 0 to 1,
+// that `at(item)` gives.
+export function showOnFocus(pin, at) {
+  pin?.addEventListener('focusin', e => {
+    const p = e.target.matches(':focus-visible') ? at(e.target) : null;
+    if (p === null) return;
+    // In the next frame: the browser first scrolls the item into view itself.
+    requestAnimationFrame(() => scrollTo({
+      top: pin.getBoundingClientRect().top + scrollY + p * Math.max(0, pin.offsetHeight - state.vh),
+      behavior: 'smooth',
+    }));
+  });
+}
+
 // Where the visitor leaves the page: the section at the top of the screen and
 // its distance from that edge. Page heights change between visits, so a plain
 // scroll position would not lead back to the same spot.

@@ -167,6 +167,12 @@ html.pv-phone body.pv-on {
   border-radius: 6px;
 }
 
+/* A section that a menu link moved the keyboard to; Tab goes on inside it. */
+#pv [data-sect]:focus-visible {
+  outline: none;
+  border-radius: 0;
+}
+
 #pv .sr {
   position: absolute;
   width: 1px;
