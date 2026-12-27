@@ -38,7 +38,7 @@
 
 PeakHacks is a free, 24-hour hackathon at the National Institute of Technology Hamirpur, organised by Google Developer Groups on Campus, NIT Hamirpur. Over 300 students build a project from scratch in one of four tracks, then demo it to a judging panel.
 
-Students from any college, branch or year can take part, including first-time hackers. Meals, snacks and swag are covered for the whole event.
+Students from any college, branch or year can take part, including first-time hackers. Meals and snacks are covered for the whole event.
 
 ## Key details
 
@@ -49,7 +49,7 @@ Students from any college, branch or year can take part, including first-time ha
 | **Format** | In person, 24 hours of hacking |
 | **Teams** | 2 to 4 members |
 | **Fee** | Free |
-| **Prize pool** | ₹85,000+, plus sponsor perks and swag |
+| **Prize pool** | ₹85,000+, plus sponsor perks |
 | **Registration** | [peakhacks-2027.devfolio.co](https://peakhacks-2027.devfolio.co/) |
 
 ## Tracks
@@ -73,7 +73,7 @@ Students from any college, branch or year can take part, including first-time ha
 | 🛠️ Best Hardware Hack | ₹5,000 | For the best project using hardware or physical computing |
 | 🏛️ NITH Campus Challenge | ₹5,000 | For the best solution to a campus or student-life problem at NIT Hamirpur |
 
-Every attendee gets a PeakHacks T-shirt and a holographic sticker pack. More prizes will be added as sponsors are announced.
+More prizes will be added as sponsors are announced.
 
 ## Schedule
 
@@ -104,7 +104,7 @@ All times are IST.
 <details>
 <summary><b>Is there a registration fee?</b></summary>
 
-No. PeakHacks is free. Meals, snacks and swag during the event are covered.
+No. PeakHacks is free. Meals and snacks during the event are covered.
 </details>
 
 <details>

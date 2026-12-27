@@ -40,7 +40,6 @@ export const HACKATHON_CONTEXT = `
 - ⚡ Best All-Girls Team: ₹5,000 — top-performing all-women hacker team.
 - 🛠️ Best Hardware Hack: ₹5,000 — most innovative project integrating hardware or physical computing.
 - 🏛️ NITH Campus Challenge: ₹5,000 — best solution solving campus or student life challenges at NIT Hamirpur.
-- Every attendee receives: a limited-edition PeakHacks T-Shirt and holographic sticker pack.
 - Judging criteria: innovation, technical complexity, design and usability, and impact. Teams demo live to the
   judging panel at the end.
 
@@ -57,7 +56,7 @@ export const HACKATHON_CONTEXT = `
 - PR and outreach lead: Omanshi Rajpurohit.
 
 ## FAQ & rules
-- Registration fee: none. PeakHacks is completely free; meals, snacks, and swag are covered.
+- Registration fee: none. PeakHacks is completely free; meals and snacks are covered.
 - Team size: 2 to 4 members. Each team names one team leader when registering.
 - Who can participate: any college student with a valid student ID, any branch/year, first-time hackers welcome.
 - No team yet: register solo; organisers help you find teammates before hacking starts.
@@ -66,7 +65,7 @@ export const HACKATHON_CONTEXT = `
 - What to bring: laptop, charger, student ID, any hardware you plan to use, a water bottle, and a blanket if
   you plan to rest overnight.
 - Food & venue hours: meals and snacks are provided throughout; the venue stays open overnight for hacking.
-- Judging: see "Prizes & swag" above.
+- Judging: see "Prizes" above.
 
 ## Venue & travel
 - Address: New Lecture Hall, National Institute of Technology Hamirpur, Hamirpur, Himachal Pradesh 177005.

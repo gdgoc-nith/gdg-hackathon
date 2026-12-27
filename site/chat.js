@@ -38,7 +38,7 @@ const QUICK = [
 // first matching topic wins, so the more specific ones come first.
 const TOPICS = [
   ['register', 'Register', /regist|\bsign ?up\b|\bapply\b|\benrol/i],
-  ['prizes', 'Prizes', /prize|reward|\b(win|wins|winning|winners?|won)\b|\bcash\b|\bswag\b|troph/i],
+  ['prizes', 'Prizes', /prize|reward|\b(win|wins|winning|winners?|won)\b|\bcash\b|troph/i],
   ['tracks', 'Tracks', /\btracks?\b|\btheme|\bdomains?\b|problem statement|categor/i],
   ['sponsors', 'Sponsors', /sponsor|\bpartners?\b/i],
   ['team', 'Team', /organi[sz]er|coordinator|core team|\bcontact\b/i],

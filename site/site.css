@@ -379,7 +379,7 @@ dialog#panel[data-station="schedule"] {
 dialog#panel[data-station="prizes"] {
   --st-color: #d4af37;
   --st-icon: "🏆";
-  --st-label: "Loot Chest · Prizes & Swag";
+  --st-label: "Loot Chest · Prizes";
 }
 
 dialog#panel[data-station="sponsors"] {
@@ -433,7 +433,7 @@ dialog#panel[data-station="schedule"] {
 dialog#panel[data-station="prizes"] {
   --st-color: #d4af37;
   --st-icon: "🏆";
-  --st-label: "Loot Chest · Prizes & Swag";
+  --st-label: "Loot Chest · Prizes";
 }
 
 dialog#panel[data-station="sponsors"] {
