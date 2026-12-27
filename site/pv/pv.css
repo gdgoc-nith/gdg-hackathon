@@ -6973,6 +6973,7 @@ html.pv-lite .pv-boss-souls {
 
 .pv-past-rail {
   position: relative;
+  display: grid; /* the street below is as long as the row, also where the row is swiped */
   flex: none;
   overflow: hidden;
   padding: 16px 0 22px;
@@ -6982,6 +6983,7 @@ html.pv-lite .pv-boss-souls {
 .pv-past-rail::before {
   content: "";
   position: absolute;
+  grid-column: 1 / 2;
   left: 0;
   right: 0;
   bottom: 4px;
@@ -10570,6 +10572,7 @@ html.pv-lite .pv-boss-souls {
 .pv-awards-pin.is-static .pv-stage {
   position: relative;
   height: auto;
+  min-height: 0; /* no empty screen below the podium */
 }
 
 .pv-awards-pin.is-static .pv-podium {
@@ -10692,6 +10695,13 @@ body.pv-on .counted {
     position: relative;
     height: auto;
     min-height: 100vh;
+  }
+
+  /* The page scroll does not move the past events here: their row scrolls by itself. */
+  .pv-past-rail {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(192, 132, 252, .55) transparent;
   }
 }
 

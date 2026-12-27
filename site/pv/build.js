@@ -983,10 +983,15 @@ function legacyHTML() {
     return `<span class="pv-backer" data-name="${esc(n)}" title="${esc(n)}" ${attrs}>${img}</span>`;
   };
   const half = Math.ceil(BACKERS.length / 2);
-  const rowA = BACKERS.slice(0, half).map(n => chip(n, false)).join('');
-  const rowAClone = BACKERS.slice(0, half).map(n => chip(n, true)).join('');
-  const rowB = BACKERS.slice(half).map(n => chip(n, false)).join('');
-  const rowBClone = BACKERS.slice(half).map(n => chip(n, true)).join('');
+  // Rows loop like the crew strips: one copy has to fill the widest screen (a
+  // phone may be turned) while another wraps round. A logo and its gap take up at least 92 px.
+  const widest = Math.max(innerWidth, screen.width || 0, screen.height || 0);
+  const row = (names, attrs) => {
+    const copies = Math.ceil(widest / (names.length * 92)) + 1;
+    const set = names.map(n => chip(n)).join('');
+    const copy = names.map(n => chip(n, true)).join('');
+    return `<div class="pv-marquee" ${attrs} data-copies="${copies}"><div class="pv-marquee-track">${set}${copy.repeat(copies - 1)}</div></div>`;
+  };
   return `
   <section class="pv-sec pv-legacy" id="legacy" data-sect="legacy">
     <div class="pv-legacy-wrap-bg pv-scene-fade" aria-hidden="true">
@@ -1024,8 +1029,8 @@ function legacyHTML() {
         <p class="pv-sub" data-r="up">Sponsors and partners of our past events.</p>
       </div>
     </div>
-    <div class="pv-marquee" data-dir="-1" aria-label="Past partners"><div class="pv-marquee-track">${rowA}${rowAClone}${rowAClone}</div></div>
-    <div class="pv-marquee" data-dir="1"><div class="pv-marquee-track">${rowB}${rowBClone}${rowBClone}</div></div>
+    ${row(BACKERS.slice(0, half), 'data-dir="-1" aria-label="Past partners"')}
+    ${row(BACKERS.slice(half), 'data-dir="1"')}
   </section>`;
 }
 
