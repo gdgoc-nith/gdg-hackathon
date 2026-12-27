@@ -3,7 +3,7 @@
 // clipped cleanly at the swirling portal surface with purple portal rim illumination.
 import * as THREE from './three.js';
 import { paintSkin, boxRegions } from '../../../engine/world/skin.js';
-import { makeCanvas } from './textures.js';
+import { makeCanvas, CPU_CANVAS } from './textures.js';
 
 // The player body as engine/world/avatar.js builds it (8-px head with a hat
 // layer, 12-px limbs, 32 px tall), without its walking, swimming and phone
@@ -59,7 +59,7 @@ function buildPlayer(material) {
 // are not 64x64, paintSkin() runs once as a fallback.
 function skinTexture(skinUrl, { skinBitmap = null, onSkin } = {}) {
   const canvas = makeCanvas(64, 64);
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', CPU_CANVAS);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = THREE.NearestFilter;

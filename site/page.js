@@ -159,6 +159,10 @@ export async function initPageView() {
   setLoader(0.2, 'Building sections…');
   document.body.classList.add('pv-on');
   document.documentElement.classList.add('pv-page');
+  // Chrome paints a canvas that has lost its WebGL context (a driver reset, a
+  // phone back from the background) as a white box: hide it until it is restored.
+  document.addEventListener('webglcontextlost', e => { e.target.style.display = 'none'; }, true);
+  document.addEventListener('webglcontextrestored', e => { e.target.style.display = ''; }, true);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08111b');
   const root = buildLanding();
   if (reduced) root.classList.add('no-mascot');

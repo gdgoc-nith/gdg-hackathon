@@ -1,7 +1,7 @@
 // Animated 3D End Crystal with counter-rotating wireframe glass cages,
 // glowing magenta-white octahedral core, and ambient glow halo.
 import * as THREE from './three.js';
-import { makeCanvas } from './textures.js';
+import { makeCanvas, CPU_CANVAS } from './textures.js';
 
 export function createEndCrystal({
   position = [0, 0, 0],
@@ -60,7 +60,7 @@ export function createEndCrystal({
 
   // Additive radial halo plane facing camera so the crystal shines clearly in atmospheric haze.
   const haloCanvas = makeCanvas(64, 64);
-  const hctx = haloCanvas.getContext('2d');
+  const hctx = haloCanvas.getContext('2d', CPU_CANVAS);
   const grad = hctx.createRadialGradient(32, 32, 2, 32, 32, 31);
   grad.addColorStop(0, 'rgba(255, 224, 255, 0.92)');
   grad.addColorStop(0.35, 'rgba(217, 70, 239, 0.48)');
