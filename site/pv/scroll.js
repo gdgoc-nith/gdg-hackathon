@@ -276,13 +276,18 @@ export function returnToPlace() {
 // other scroll that took the page off the way from where it was to the aim,
 // or back against it. Safari can stop a long smooth scroll partway when
 // sections on the way grow; that stop is on the way, so the page still lands.
+// The checks run in frames. Between frames scrollY can stand still while the
+// page is still moving (new pictures hold the next frame up), and a correction
+// during a smooth scroll sends the page far past its target.
 let settling = null;
 function settleOn(dest, aim, from) {
   settling?.();
   const until = performance.now() + 3000;
-  let lastY = NaN, still = 0, tries = 0, timer = 0, prevY = from;
+  let lastY = NaN, still = 0, tries = 0, timer = 0, frame = 0, prevY = from;
+  const later = () => { timer = setTimeout(() => { frame = requestAnimationFrame(check); }, 60); };
   const stop = () => {
     clearTimeout(timer);
+    cancelAnimationFrame(frame);
     for (const type of ['touchstart', 'wheel', 'keydown']) removeEventListener(type, stop, true);
     if (settling === stop) settling = null;
   };
@@ -292,7 +297,7 @@ function settleOn(dest, aim, from) {
     prevY = y;
     if (y !== lastY) { lastY = y; still = 0; } else still++;
     if (still < 3) {
-      if (performance.now() > until) stop(); else timer = setTimeout(check, 60);
+      if (performance.now() > until) stop(); else later();
       return;
     }
     const max = document.documentElement.scrollHeight - innerHeight;
@@ -303,11 +308,11 @@ function settleOn(dest, aim, from) {
     from = prevY = y; aim = want;
     scrollTo({ top: want, behavior: 'auto' });
     lastY = NaN; still = 0;
-    timer = setTimeout(check, 60);
+    later();
   };
   for (const type of ['touchstart', 'wheel', 'keydown']) addEventListener(type, stop, { capture: true, passive: true });
   settling = stop;
-  timer = setTimeout(check, 60);
+  later();
 }
 
 // Runs fn at the visitor's first scroll or touch, for work that nobody needs
