@@ -24,7 +24,7 @@ export function enchant(model, light) {
     link.style.width = `calc(${100 * length}% + 1px)`;
     link.style.backgroundPositionX = `${-100 * length * index}cqi`;
   });
-  links.at(-1).classList.add('j-tip');
+  if (links.length) links[links.length - 1].classList.add('j-tip');
 
   let last = -1;
   return progress => {

@@ -67,7 +67,7 @@ const swirl = () => bitmap(48, 48, g => {
 let running = false, css = null, art = null;
 
 function loadCSS() {
-  css ??= new Promise(done => {
+  if (!css) css = new Promise(done => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = new URL('./ending.css', import.meta.url).href;
@@ -213,7 +213,7 @@ function play({ logo, hero, h1, reduced, relics, inventory, href }) {
   if (reduced) { showCard(); return; }
 
   // ---------- Setup ----------
-  art ??= makeArt();
+  if (!art) art = makeArt();
   const r = h1.getBoundingClientRect();
   const w = h1.offsetWidth, h = h1.offsetHeight, s = r.width / w || 1;
   const local = (cx, cy) => ({ x: (cx - r.left) / s, y: (cy - r.top) / s });

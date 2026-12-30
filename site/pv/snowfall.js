@@ -142,7 +142,7 @@ export function startSnowfall(hero, pose, piles, signal) {
   });
   view.observe(layer);
   document.addEventListener('visibilitychange', sync, { signal });
-  (window.__pv ??= {}).snow = { pause(on) { paused = on; sync(); } };
+  (window.__pv || (window.__pv = {})).snow = { pause(on) { paused = on; sync(); } };
   signal.addEventListener('abort', () => {
     unwatch?.();
     resize.disconnect();
@@ -160,7 +160,7 @@ function canvasSnow(canvas, sprites, lite, pose, piles) {
   let width = 0, height = 0, scale = 1, count = 0;
   let elapsed = 0, budget = 0;
   let wind = 4, target = 9, gust = 0, fade = 0;
-  lite ||= document.documentElement.classList.contains('pv-lite');
+  lite = lite || document.documentElement.classList.contains('pv-lite');
 
   function seed(f, index, initial) {
     shape(f, index);
@@ -260,7 +260,7 @@ function canvasSnow(canvas, sprites, lite, pose, piles) {
     size,
     play(on) {
       if (on) {
-        stop ??= onFrame(draw, { ambient: true });
+        if (!stop) stop = onFrame(draw, { ambient: true });
       } else {
         stop?.();
         stop = null;

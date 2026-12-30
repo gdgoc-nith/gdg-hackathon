@@ -658,7 +658,7 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
           lastActive = next;
           endScene.setPortalActive(next);
         };
-        (window.__pv ??= {}).endScene = endScene;
+        (window.__pv || (window.__pv = {})).endScene = endScene;
       } else {
         doneReady();
       }

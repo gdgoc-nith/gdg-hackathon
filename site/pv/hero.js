@@ -195,6 +195,8 @@ const pose = { x: 0, y: 0, s: 1, ty: 0, alpha: 1, moving: false, gone: false };
 // Scheduled after the loader. Motion changes also release the backing stores
 // and listeners, while a page in the back/forward cache keeps its exact pose.
 function initSnow(hero) {
+  if (typeof ResizeObserver === 'undefined' || typeof IntersectionObserver === 'undefined' ||
+      typeof AbortController === 'undefined' || !hero.querySelector('.pv-hero-bg')) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let session, cancel;
   function reset() {
@@ -219,10 +221,12 @@ function initSnow(hero) {
     if (event.persisted) return;
     cancel?.();
     session.abort();
-    motion.removeEventListener('change', reset);
+    if (motion.removeEventListener) motion.removeEventListener('change', reset);
+    else motion.removeListener(reset);
     removeEventListener('pagehide', dispose);
   }
-  motion.addEventListener('change', reset);
+  if (motion.addEventListener) motion.addEventListener('change', reset);
+  else motion.addListener(reset);
   addEventListener('pagehide', dispose);
   reset();
 }
@@ -433,7 +437,7 @@ function initPiles(hero, signal, reduced) {
         // Whole pixels with a little hysteresis, so a bin hovering at a
         // boundary does not flicker (or redraw) every frame.
         const v = hgt[i], q = shown[i];
-        if (v > q + 0.8 || v < q - 0.5) { shown[i] = v + 0.35 | 0; tDirty[t] ||= 1; }
+        if (v > q + 0.8 || v < q - 0.5) { shown[i] = v + 0.35 | 0; tDirty[t] = tDirty[t] || 1; }
       }
     }
   }

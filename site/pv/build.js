@@ -155,7 +155,7 @@ function aboutHTML(c) {
 function timelineHTML(c) {
   const pages = [];
   for (const entry of c.schedule) {
-    const page = pages.at(-1);
+    const page = pages[pages.length - 1];
     if (!page || page.day !== entry.day || page.events.length === 3) {
       pages.push({ day: entry.day, events: [entry] });
     } else {
