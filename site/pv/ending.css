@@ -12,20 +12,13 @@
   visibility: hidden;
 }
 
-/* The snow stops: the backdrop's canvas fades (hero.js stops drawing it) and the
-   flakes on the mountain hold still as they fade. */
-.pv-hero-snow,
-.pv-snowfall {
+/* Fade the backdrop before pausing the snowfall. */
+.pv-hero-snow {
   transition: opacity .9s;
 }
 
-.pv-hero.pv-ending .pv-hero-snow,
-.pv-ending .pv-snowfall {
+.pv-hero.pv-ending .pv-hero-snow {
   opacity: 0;
-}
-
-.pv-ending .pv-flake {
-  animation-play-state: paused;
 }
 
 /* The glows, bands and the swirl are bitmaps that ending.js draws once and sets

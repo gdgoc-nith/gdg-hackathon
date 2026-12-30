@@ -164,6 +164,7 @@ export async function initPageView() {
     await Promise.race([hero.ready, wait(PHONE_LOADER_CAP)]);
     setLoader(0.94, 'Opening PeakHacks…');
     await finishLoader(setLoader, sections.land, { fontWait: 1200 });
+    hero.startSnow?.();
     // The inline 3D (the About figure and the trophy) is some 170 KB of script
     // and a few hundred milliseconds of work. It starts with the visitor's first
     // scroll or touch, and is built while the page is at rest. Until then the
@@ -198,6 +199,7 @@ export async function initPageView() {
   setLoader(0.94, 'Preparing the expedition…');
   await sections.ready;
   await finishLoader(setLoader, sections.land);
+  hero.startSnow?.();
   // After the loader: the rehearsal behind it must not use up the one-time reveals.
   reveal(root);
 }

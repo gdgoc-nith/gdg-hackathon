@@ -34,7 +34,7 @@ if command -v npx >/dev/null; then
     (cd "$out" && npx --yes esbuild@0.25.10 "$entry" --outfile="$entry" \
       --bundle --packages=external --format=esm --minify --charset=utf8 \
       '--external:./vendor/*' --external:./site/register.js --external:./site/achievement.js \
-      --external:./site/pv/scroll.js --external:./site/pv/signals.js --external:./site/pv/ending.js \
+      --external:./site/pv/scroll.js --external:./site/pv/signals.js --external:./site/pv/ending.js --external:./site/pv/snowfall.js \
       --external:./site/pv/mascot.js --external:./site/pv/trophy.js --external:./site/pv/mobile3d.js --external:./site/pv/end/EndDimensionScene.js \
       --target=chrome89,edge89,firefox108,safari16.4,ios16.4 \
       --allow-overwrite --log-level=warning)

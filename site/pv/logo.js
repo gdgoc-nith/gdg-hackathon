@@ -1,7 +1,7 @@
 // The Living Mountain: the PeakHacks wordmark as a small world.
 //
-// Idle (CSS only, nothing runs per frame): the island levitates, snow drifts
-// off the mountain, vines sway and an aurora moves behind the peak. Every so often a diamond sparkle shows inside one letter; a
+// Idle (CSS only, nothing runs per frame): the island levitates,
+// vines sway and an aurora moves behind the peak. Every so often a diamond sparkle shows inside one letter; a
 // setTimeout schedules it, and it stops while the logo is off screen or the
 // tab is hidden. The decorations are added once the hero intro has settled.
 // Pointer near the logo (fine pointers): the island leans towards it in 3D
@@ -14,7 +14,7 @@
 // down; touches never block scrolling.
 //
 // Structure (index.html, inside h1.pv-wordmark): .pv-float (levitation) >
-// .pv-tilt (lean) > .pv-island (socket svg, base image, snow, vines) and
+// .pv-tilt (lean) > .pv-island (socket svg, base image, vines) and
 // .pv-front (the nine .pv-glyph letters). Each .pv-glyph sits on its letter's
 // box; its .pv-glyph-face shows the same image clipped to the letter (polygon,
 // evenodd for the counters in P and A). The base image has the letter faces
@@ -86,8 +86,7 @@ const PICKAXE = [
 const VINE = ['..d..', '..g..', '.lg..', 'lLg..', '.dgl.', '..gLl', '..g..', '.lg..',
   'lLd..', '..gl.', '..gLl', '..d..', '.lg..', 'lLg..', '..gl.', '..L..'];
 const SPARK = ['...a...', '...b...', '..bcb..', 'abcwcba', '..bcb..', '...b...', '...a...'];
-// Snow drifting off the slopes and tree tops, and vines hanging from the lip (% of the box).
-const FLAKES = [[46.6, 12], [53.4, 14], [42, 19], [57.6, 23], [50, 6], [38, 27], [61.5, 29], [24.5, 22], [77.5, 24]];
+// Vines hanging from the lip (% of the box).
 const VINES = [[8.7, 79, 1], [71, 79.5, .8], [95, 78.5, .9], [21, 78, .7]];
 const STONE = ['#a19ca6', '#85808c', '#bdb6bd', '#6f6a76'];
 const DEBRIS = [...STONE, '#5e7d3c', '#6d5a49'];
@@ -306,11 +305,6 @@ export function initLogo(hero) {
     const aurora = make('pv-aurora', h1, '<i></i><i></i><i></i>');
     aurora.setAttribute('aria-hidden', 'true');
     h1.insertBefore(aurora, float);
-    const snow = make('pv-snowfall', island);
-    FLAKES.slice(0, small ? 5 : FLAKES.length).forEach(([x, y], k) => {
-      const f = make(k % 2 ? 'pv-flake b' : 'pv-flake', snow);
-      f.style.cssText = `left:${x}%;top:${y}%;animation-duration:${(5.4 + (k * 1.7) % 2.6).toFixed(2)}s;animation-delay:${(-k * 1.35).toFixed(2)}s`;
-    });
     const vines = make('pv-vines', island), art = pixelArt(VINE, { g: '#3f7526', d: '#264d19', l: '#64a131', L: '#8fc443' });
     VINES.slice(0, small ? 3 : VINES.length).forEach(([x, y, len], k) => {
       const v = make('pv-vine', vines);

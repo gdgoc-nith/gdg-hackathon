@@ -58,6 +58,7 @@ try {
       await page.evaluate(() => scrollTo(0, innerHeight));
       assert.equal(await page.locator('.pv-hero').isVisible(), false);
       assert.equal(await page.locator('#loading').isVisible(), true);
+      assert.ok(!requests.includes('/site/pv/snowfall.js'), 'Snow waits for the landing page to open');
     } finally {
       releaseSection();
       releaseModules();
@@ -94,6 +95,15 @@ try {
     ].includes(path)), 'World resources must stay out of page view');
 
     const hero = page.locator('.pv-hero');
+    const snow = hero.locator('.pv-hero-snow');
+    await snow.waitFor();
+    assert.equal(await snow.getAttribute('aria-hidden'), 'true');
+    assert.equal(await snow.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await snow.waitFor({ state: 'detached' });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await snow.waitFor();
+    assert.equal(await snow.count(), 1);
     await hero.locator('[data-3d]').click({ trial: true, timeout: 5000 });
     await hero.locator('.pv-devfolio-fallback').click({ trial: true, timeout: 5000 });
     assert.equal(await hero.getByRole('heading', { name: 'PeakHacks' }).isVisible(), true);

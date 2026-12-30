@@ -1,6 +1,6 @@
 // Page-view countdown, the winter scene's depth (pointer, tilt and scroll),
 // snow, the hero's scroll fade and the living wordmark (logo.js).
-import { onFrame, onLite, phone, reduced, state, kick } from './scroll.js';
+import { onFrame, phone, reduced, state, kick, whenQuiet } from './scroll.js';
 import { setText } from './fx.js';
 import { initLogo } from './logo.js';
 
@@ -41,16 +41,14 @@ export function initHero(root) {
   countdown(hero.querySelector('.pv-count'));
   const ready = initScene(hero);
   initParallax(hero);
-  // Phones show the scene as one still picture (pv.css "Phone tier"): no
-  // depth planes to move, no snow canvases redrawn on every frame.
-  if (!phone) {
-    initDepth(hero);
-    initSnow(hero);
-  }
+  if (!phone) initDepth(hero);
   const logo = initLogo(hero);
   // Phones open on the picture and the lettering. Mining the letters
   // (logo.interactive) loads behind it.
-  return { ready: Promise.all([ready, phone ? logo?.ready : logo?.interactive]) };
+  return {
+    ready: Promise.all([ready, phone ? logo?.ready : logo?.interactive]),
+    startSnow: () => initSnow(hero),
+  };
 }
 
 // The pictures the winter scene shows on this screen. Wide screens get the
@@ -171,6 +169,8 @@ function initDepth(hero) {
     if (posed || dirty) {
       shownX = x; shownY = y;
       const px = -x * DEPTH_X * sw, py = -y * DEPTH_Y * sh;
+      pose.x = px;
+      pose.y = py;
       for (let i = 0; i < n; i++) {
         if (!depth[i]) continue;
         planes[i].style.transform = `translate3d(${(px * depth[i]).toFixed(2)}px, ${(py * depth[i]).toFixed(2)}px, 0)`;
@@ -188,161 +188,43 @@ function initDepth(hero) {
   });
 }
 
-function makeFlakeSprite(rgb) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 24;
-  const g = c.getContext('2d');
-  const grad = g.createRadialGradient(12, 12, 0.5, 12, 12, 11.5);
-  grad.addColorStop(0, `rgba(${rgb}, 1)`);
-  grad.addColorStop(0.38, `rgba(${rgb}, 0.72)`);
-  grad.addColorStop(0.75, `rgba(${rgb}, 0.18)`);
-  grad.addColorStop(1, `rgba(${rgb}, 0)`);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 24, 24);
-  return c;
-}
-
-// The parallax pose of .pv-hero-inner as initParallax last wrote it. The
-// settled snow maps falling flakes into the inner's own coordinates with it,
+// Snow shares the scene's pointer offset and the inner's scroll transform,
 // so it never reads the moving boxes back from the layout.
-const pose = { s: 1, ty: 0, alpha: 1, moving: false };
+const pose = { x: 0, y: 0, s: 1, ty: 0, alpha: 1, moving: false, gone: false };
 
+// Scheduled after the loader. Motion changes also release the backing stores
+// and listeners, while a page in the back/forward cache keeps its exact pose.
 function initSnow(hero) {
-  const bg = hero.querySelector('.pv-hero-bg');
-  if (!bg) return;
-  const piles = initPiles(hero);
-  if (reduced) return;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'pv-hero-snow';
-  canvas.setAttribute('aria-hidden', 'true');
-  // Sibling outside .pv-hero-bg so per-frame snow draws never re-apply .pv-hero-bg's CSS mask.
-  bg.after(canvas);
-
-  const ctx = canvas.getContext('2d');
-  const sprites = [
-    makeFlakeSprite('246, 250, 255'),
-    makeFlakeSprite('214, 240, 255'),
-    makeFlakeSprite('209, 250, 229'),
-  ];
-  let w = 0, h = 0, dpr = 1, lite = false;
-
-  // Flakes fall under gravity G against linear air drag. Drag pulls a flake's
-  // velocity towards the air's; at rest relative to the air the two balance at
-  // the flake's terminal speed vt, so drag = G / vt and a flake takes about
-  // vt / G seconds (0.1–0.4 s) to catch up with a gust. Nearer (bigger) flakes
-  // fall faster, as before.
-  const G = 140;
-  const flakes = [];
-  const mobile = matchMedia('(max-width: 760px)').matches;
-  function spawn(f, randomPos = false) {
-    const depth = 0.32 + Math.random() * 0.68;
-    f.depth = depth;
-    f.size = (mobile ? 2.8 : 3.2) + depth * (mobile ? 5.2 : 6.4);
-    f.vt = 18 + depth * 32;
-    f.drag = G / f.vt;
-    f.phase = Math.random() * Math.PI * 2;
-    f.freq = 0.7 + Math.random() * 1.35;
-    f.sway = 10 + (1 - depth) * 14 + Math.random() * 10;
-    f.alpha = 0.28 + depth * 0.62;
-    f.sprite = sprites[Math.random() < 0.18 ? 2 : Math.random() < 0.45 ? 1 : 0];
-    // Only the nearer flakes share the boxes' plane and settle on them; the
-    // far ones keep falling behind.
-    f.lands = depth > 0.6;
-    f.vx = 40 * (0.42 + depth * 0.85);
-    f.vy = f.vt;
-    if (randomPos) {
-      f.x = Math.random() * (w + 80) - 40;
-      f.y = Math.random() * (h + 40) - 20;
-    } else if (Math.random() < 0.38) {
-      // Enter from the windward left edge for continuous sideways drift.
-      f.x = -f.size - Math.random() * 40;
-      f.y = Math.random() * h * 0.88;
-    } else {
-      f.x = Math.random() * (w + 60) - 40;
-      f.y = -f.size - Math.random() * 24;
-    }
-    return f;
-  }
-
-  function resize() {
-    const rect = bg.getBoundingClientRect();
-    w = Math.max(1, Math.round(rect.width));
-    h = Math.max(1, Math.round(rect.height));
-    // Soft glowing dots stay crisp at 1x resolution with 2.25x fewer fill pixels than 1.5x.
-    dpr = 1;
-    canvas.width = w;
-    canvas.height = h;
-    let targetCount = mobile
-      ? Math.min(28, Math.max(16, Math.round((w * h) / 18000)))
-      : Math.min(82, Math.max(46, Math.round((w * h) / 19000)));
-    // Lite mode keeps the snow (and the piles) with half the flakes.
-    if (lite) targetCount = Math.round(targetCount / 2);
-    while (flakes.length < targetCount) flakes.push(spawn({}, true));
-    if (flakes.length > targetCount) flakes.length = targetCount;
-  }
-
-  const ro = new ResizeObserver(resize);
-  ro.observe(bg);
-
-  // The secret ending (ending.js) holds the snow still while it plays.
-  let still = false;
-  (window.__pv ??= {}).snow = { pause(on) { still = !!on; if (!still) kick(); } };
-  let elapsed = 0, snowTime = 0;
-  const stop = onFrame(dt => {
-    if (still || document.hidden || state.y > h + 80) return false;
-    // The snow and the piles hold still while the page moves (initParallax), and
-    // stay off once the scene has faded out under About.
-    if (pose.moving || (!phone && state.y > state.vh * 0.85)) { snowTime = 0; return false; }
-    // Pause hero snow redraws during fast flicks and pace mobile/lite smoothly at ~30 fps.
-    if ((mobile || lite || phone) && Math.abs(state.vy) > 650) { snowTime = 0; return true; }
-    snowTime += dt;
-    if ((mobile || lite || phone) && snowTime < 1 / 30 - .001) return true;
-    dt = snowTime;
-    snowTime = 0;
-    elapsed += dt;
-    // Smooth, organic mountain wind gusts blowing left-to-right with gentle swirl.
-    const gust = 46 + Math.sin(elapsed * 0.42) * 26 + Math.sin(elapsed * 1.12) * 11;
-    const scrollLift = state.vy * 0.04;
-    const catching = piles.catching();
-
-    ctx.clearRect(0, 0, w, h);
-    const fadeStart = h * 0.7;
-    const fadeSpan = Math.max(1, h - fadeStart);
-    for (let i = 0; i < flakes.length; i++) {
-      const f = flakes[i];
-      // The air a flake falls through: the gust (scaled with depth for
-      // parallax) plus its own flutter, sideways and a little up and down.
-      const airX = gust * (0.42 + f.depth * 0.85) + Math.sin(elapsed * f.freq + f.phase) * f.sway;
-      const airY = Math.cos(elapsed * (f.freq * 0.8) + f.phase) * 7;
-      const e = Math.min(1, f.drag * dt);
-      f.vx += (airX - f.vx) * e;
-      f.vy += (airY + f.vt - f.vy) * e;
-      const py = f.y;
-      f.x += f.vx * dt;
-      f.y += (f.vy - scrollLift * f.depth) * dt;
-
-      if (f.y > h + f.size || f.x > w + f.size + 40 || f.x < -f.size - 80 || f.y < -f.size - 60) {
-        spawn(f, false);
-        continue;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let session, cancel;
+  function reset() {
+    cancel?.();
+    session?.abort();
+    session = new AbortController();
+    const { signal } = session;
+    cancel = whenQuiet(async () => {
+      if (motion.matches) {
+        if (!phone) initPiles(hero, signal, true);
+        return;
       }
-      if (catching && f.lands && piles.land(f.x, py, f.y, f.size)) {
-        spawn(f, false);
-        continue;
-      }
-
-      const twinkle = 0.78 + Math.sin(elapsed * 2.1 + f.phase) * 0.22;
-      const edgeFade = f.y > fadeStart ? Math.max(0, 1 - (f.y - fadeStart) / fadeSpan) : 1;
-      ctx.globalAlpha = f.alpha * twinkle * edgeFade;
-      const half = f.size * 0.5;
-      ctx.drawImage(f.sprite, f.x - half, f.y - half, f.size, f.size);
-    }
-    ctx.globalAlpha = 1;
-    piles.frame(dt, gust);
-    return true;
-  });
-
-  // Only the flake count changes: measuring here would lay the page out in the middle of a scroll.
-  onLite(() => { lite = true; flakes.length = Math.ceil(flakes.length / 2); });
+      try {
+        const { startSnowfall } = await import('./snowfall.js');
+        if (signal.aborted || !hero.isConnected) return;
+        const piles = phone ? null : initPiles(hero, signal, false);
+        startSnowfall(hero, pose, piles, signal);
+      } catch (err) { console.warn('Hero snow unavailable', err); }
+    });
+  }
+  function dispose(event) {
+    if (event.persisted) return;
+    cancel?.();
+    session.abort();
+    motion.removeEventListener('change', reset);
+    removeEventListener('pagehide', dispose);
+  }
+  motion.addEventListener('change', reset);
+  addEventListener('pagehide', dispose);
+  reset();
 }
 
 // ---------- Settled snow ----------
@@ -369,11 +251,11 @@ const SPILL = 10;       // px·bins that slide off an end before a chunk drops
 const FALL = 84;        // canvas room below the lowest box for chunks to fall through
 const CHUNK_G = 600, CHUNK_VT = 300;
 
-function initPiles(hero) {
+function initPiles(hero, signal, reduced) {
   const inner = hero.querySelector('.pv-hero-inner');
   const count = hero.querySelector('.pv-count');
   const cta = hero.querySelector('.pv-hero-cta');
-  if (!inner || !count) return { catching: () => false, land: () => false, frame() {} };
+  if (!inner || !count) return null;
   const canvas = document.createElement('canvas');
   canvas.className = 'pv-hero-pile';
   canvas.setAttribute('aria-hidden', 'true');
@@ -462,21 +344,28 @@ function initPiles(hero) {
     drawAll();
   }
 
-  let pending = false;
+  let pending = 0;
   const schedule = () => {
     if (pending) return;
-    pending = true;
-    requestAnimationFrame(() => { pending = false; measure(); });
+    pending = requestAnimationFrame(() => { pending = 0; measure(); });
   };
   const ro = new ResizeObserver(schedule);
   for (const el of [hero, inner, count, cta, ghost, wrap, wrap?.querySelector('.pv-devfolio-fallback'), wrap?.querySelector('.apply-button')]) {
     if (el) ro.observe(el);
   }
-  addEventListener('resize', schedule);
+  addEventListener('resize', schedule, { signal });
   // The countdown turns into a "live" note; the Devfolio SDK swaps its button in.
   const mo = new MutationObserver(schedule);
   mo.observe(count, { childList: true });
   if (wrap) mo.observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  signal.addEventListener('abort', () => {
+    ro.disconnect();
+    mo.disconnect();
+    cancelAnimationFrame(pending);
+    canvas.remove();
+    canvas.width = canvas.height = 0;
+  });
 
   // Reduced motion: small still caps, shaped like a settled pile.
   function settle() {
@@ -549,8 +438,7 @@ function initPiles(hero) {
     }
   }
 
-  // Chunks follow the flakes' model with a much higher terminal speed. One that
-  // falls onto another box's pile joins it.
+  // Chunks fall under gravity and air drag and can land on another pile.
   function stepChunks(dt, gust) {
     const e = Math.min(1, (CHUNK_G / CHUNK_VT) * dt), air = gust * 0.3;
     const floor = bandY + canvasH;
@@ -616,13 +504,13 @@ function initPiles(hero) {
     for (const host of [wrap, ghost]) {
       if (!host) continue;
       // Hover with a mouse, or a tap. Neither cancels the event, so the link still opens.
-      host.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hit(host, e.clientX, Infinity); });
+      host.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hit(host, e.clientX, Infinity); }, { signal });
       host.addEventListener('pointerleave', e => {
         if (e.pointerType !== 'mouse') return;
         if (hoverHost === host) hoverHost = null;
         for (let t = 0; t < nT; t++) if (host.contains(els[t])) tHold[t] = 0.8;
-      });
-      host.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') hit(host, e.clientX, 1.5); }, { passive: true });
+      }, { signal });
+      host.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') hit(host, e.clientX, 1.5); }, { passive: true, signal });
     }
     if (wrap) {
       // A click or tap inside the cross-origin iframe focuses it and blurs the window.
@@ -631,7 +519,7 @@ function initPiles(hero) {
           const r = wrap.getBoundingClientRect();
           hit(wrap, r.left + r.width * 0.5, 1.5);
         }
-      });
+      }, { signal });
     }
   }
 
@@ -781,7 +669,7 @@ function initParallax(hero) {
   // frame, which nobody can follow mid-scroll. They go on from the same point
   // when it stops. Once the lettering has faded out, and the sky has left the
   // screen, their layers are not drawn at all.
-  let rest = 1, faded = false, gone = false;
+  let rest = 1, faded = false;
   if (!phone) onFrame(dt => {
     const far = state.y > heroH * 1.5;
     rest = Math.abs(state.vy) > 30 && state.y > 1 ? 0 : rest + dt;
@@ -790,7 +678,7 @@ function initParallax(hero) {
     const f = pose.alpha <= 0;
     if (f !== faded) { faded = f; inner.style.visibility = f ? 'hidden' : ''; }
     const g = state.y > heroH * 0.85;
-    if (g !== gone) { gone = g; hero.classList.toggle('is-gone', g); }
+    if (g !== pose.gone) { pose.gone = g; hero.classList.toggle('is-gone', g); }
     return moving;
   });
   new ResizeObserver(() => { heroH = hero.offsetHeight; }).observe(hero);

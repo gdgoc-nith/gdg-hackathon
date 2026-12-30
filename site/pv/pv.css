@@ -2073,7 +2073,7 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
 /* hero.js: the loops hold still while the page moves. The planes themselves
    are left out: their animation is the scroll. */
 .pv-hero.is-moving :is(.pv-aur, .pv-aur i, .pv-aur-glow, .pv-fog i, .pv-lamp, .pv-fall i,
-  .pv-float, .pv-aurora i, .pv-flake, .pv-vine, .pv-mouse i, .pv-wordmark::before) {
+  .pv-float, .pv-aurora i, .pv-vine, .pv-mouse i, .pv-wordmark::before) {
   animation-play-state: paused !important;
 }
 
@@ -2093,12 +2093,19 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
 
 .pv-hero-snow {
   position: absolute;
+  overflow: hidden;
   top: 0;
   left: 0;
   width: 100%;
-  height: calc(100% + 200px);
+  height: 100%;
   z-index: 0;
   pointer-events: none;
+}
+
+.pv-hero-snow > i {
+  position: absolute;
+  top: 0;
+  background: center / contain no-repeat;
 }
 
 .pv-hero-shade::after {
@@ -2492,14 +2499,6 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
   background: radial-gradient(closest-side, rgba(167, 139, 250, .5), rgba(56, 189, 248, .18) 60%, transparent);
 }
 
-.pv-flake {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  background: #f2fbff;
-  opacity: 0;
-}
-
 .pv-vine {
   position: absolute;
   width: 1.8%;
@@ -2528,14 +2527,6 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
     animation-direction: alternate-reverse;
   }
 
-  .pv-alive .pv-flake {
-    animation: pv-flake 6s linear infinite;
-  }
-
-  .pv-alive .pv-flake.b {
-    animation-name: pv-flake-b;
-  }
-
   .pv-alive .pv-vine {
     animation: pv-sway 4.4s ease-in-out infinite alternate;
   }
@@ -2552,12 +2543,6 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
   .pv-glyph.is-hot {
     transform: translateY(-8px);
     transition-duration: .24s;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pv-flake {
-    display: none;
   }
 }
 
@@ -2596,46 +2581,6 @@ html:not(.pv-phone) :is(.pv-hero-dim, .pv-cue) {
   to {
     transform: translateX(18%) skewX(10deg) scaleY(1);
     opacity: 1;
-  }
-}
-
-@keyframes pv-flake {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-
-  15% {
-    opacity: .95;
-  }
-
-  80% {
-    opacity: .7;
-  }
-
-  100% {
-    transform: translate(9px, 46px);
-    opacity: 0;
-  }
-}
-
-@keyframes pv-flake-b {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-
-  20% {
-    opacity: .85;
-  }
-
-  85% {
-    opacity: .6;
-  }
-
-  100% {
-    transform: translate(-7px, 38px);
-    opacity: 0;
   }
 }
 
@@ -8481,7 +8426,6 @@ html.pv-lite .pv-boss-souls {
 .pv-off .pv-wordmark::before,
 .pv-off .pv-float,
 .pv-off .pv-aurora i,
-.pv-off .pv-flake,
 .pv-off .pv-vine,
 .pv-off .pv-glyph-face::after,
 .pv-off .pv-fin-aurora>span,
@@ -10735,13 +10679,9 @@ html.pv-lite .pv-cursor {
   display: none;
 }
 
-/* Hold the aurora still and drop most snow. */
+/* Hold the aurora still. */
 html.pv-lite .pv-aurora i {
   animation: none;
-}
-
-html.pv-lite .pv-flake:nth-child(n+4) {
-  display: none;
 }
 
 html.pv-lite .pv-void-copy,
@@ -11261,7 +11201,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
   will-change: auto;
 }
 
-.pv-phone :is(.pv-aur, .pv-fog, .pv-hero-snow, .pv-hero-pile, .pv-snowfall) {
+.pv-phone :is(.pv-aur, .pv-fog, .pv-hero-pile) {
   display: none !important;
 }
 
@@ -11449,8 +11389,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
    A few slow loops over the still picture, each on transform or opacity only,
    so the compositor plays them without repainting and without script: the
    picture leans in, the aurora glow breathes, the lantern flickers, light runs
-   down the icefall (pv-lamp and pv-fall above) and snow falls as one tiled
-   layer sliding down by a tile. They start when the loader lifts and pause
+   down the icefall (pv-lamp and pv-fall above). They start at reveal and pause
    when the hero is off screen (.pv-off, sections.js). */
 @media (prefers-reduced-motion: no-preference) {
   html.pv-phone:not(.pv-loading) .pv-hero .pv-scene {
@@ -11461,33 +11400,7 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
     animation: pv-aur-glow 6.5s ease-in-out infinite alternate;
   }
 
-  .pv-phone .pv-hero-media::after {
-    content: "";
-    position: absolute;
-    inset: -220px 0 0;
-    z-index: 1;
-    pointer-events: none;
-    background-image:
-      radial-gradient(circle at 8% 12%, rgba(246, 250, 255, .9) 0 1.6px, transparent 2.4px),
-      radial-gradient(circle at 31% 64%, rgba(214, 240, 255, .7) 0 1.1px, transparent 1.9px),
-      radial-gradient(circle at 54% 27%, rgba(246, 250, 255, .85) 0 2px, transparent 2.8px),
-      radial-gradient(circle at 77% 81%, rgba(246, 250, 255, .6) 0 1.2px, transparent 2px),
-      radial-gradient(circle at 92% 44%, rgba(214, 240, 255, .8) 0 1.5px, transparent 2.3px),
-      radial-gradient(circle at 19% 88%, rgba(246, 250, 255, .55) 0 1px, transparent 1.8px),
-      radial-gradient(circle at 66% 6%, rgba(209, 250, 229, .6) 0 1.3px, transparent 2.1px),
-      radial-gradient(circle at 42% 95%, rgba(246, 250, 255, .75) 0 1.8px, transparent 2.6px);
-    background-size: 220px 220px;
-    opacity: 0;
-  }
-
-  html.pv-phone:not(.pv-loading) .pv-hero-media::after {
-    opacity: .85;
-    transition: opacity 1.2s ease-out;
-    animation: pv-phone-snow 11s linear infinite, pv-phone-sway 5s ease-in-out infinite alternate;
-  }
-
-  .pv-phone .pv-hero.pv-off :is(.pv-scene, .pv-aur-glow, .pv-lamp, .pv-fall i),
-  .pv-phone .pv-hero.pv-off .pv-hero-media::after {
+  .pv-phone .pv-hero.pv-off :is(.pv-scene, .pv-aur-glow, .pv-lamp, .pv-fall i) {
     animation-play-state: paused !important;
   }
 }
@@ -11495,15 +11408,6 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 @keyframes pv-phone-lean {
   from { scale: 1.02; }
   to { scale: 1.07; }
-}
-
-@keyframes pv-phone-snow {
-  to { translate: 0 220px; }
-}
-
-@keyframes pv-phone-sway {
-  from { transform: translateX(-10px); }
-  to { transform: translateX(10px); }
 }
 
 /* ---------- Desktop: fewer compositor layers ----------
@@ -11515,7 +11419,6 @@ html.pv-lite:not(.pv-phone) body.pv-on [data-r="scale"].in {
 html:not(.pv-phone) .pv-off .pv-wordmark::before,
 html:not(.pv-phone) .pv-off .pv-float,
 html:not(.pv-phone) .pv-off .pv-aurora i,
-html:not(.pv-phone) .pv-off .pv-flake,
 html:not(.pv-phone) .pv-off .pv-vine,
 html:not(.pv-phone) .pv-off .pv-glyph-face::after,
 html:not(.pv-phone) .pv-off .pv-fin-aurora>span,

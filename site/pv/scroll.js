@@ -14,7 +14,7 @@
 
 const state = { y: 0, vy: 0, vh: innerHeight, vw: innerWidth, dir: 0 };
 const tracks = [];
-const frames = new Set(), reads = new Set();
+const frames = new Set(), reads = new Set(), ambient = new Set();
 let last = performance.now(), lastY = scrollY, running = false, idle = 0;
 
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,7 +45,13 @@ export function track(el, cb, { margin = 1, viewport = false } = {}) {
   return t;
 }
 
-export function onFrame(cb) { frames.add(cb); kick(); return () => frames.delete(cb); }
+// Ambient effects can continue after the scroll tracks and layout reads settle.
+export function onFrame(cb, { ambient: independent = false } = {}) {
+  const callbacks = independent ? ambient : frames;
+  callbacks.add(cb);
+  kick();
+  return () => callbacks.delete(cb);
+}
 // onRead(cb): cb(state) at the start of every frame, after the scroll position
 // is read and before tracks and onFrame callbacks write styles. Layout reads
 // belong here: the previous frame's writes are already laid out, so they cost
@@ -96,9 +102,10 @@ function tick(now) {
   govern(now, now - last);
   const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
   last = now;
-  const busy = step(dt);
-  idle = busy ? 0 : idle + dt;
-  if (idle < 0.5) requestAnimationFrame(tick); else running = false;
+  if (idle < 0.5) idle = step(dt) ? 0 : idle + dt;
+  let animate = false;
+  for (const f of ambient) if (f(dt, state) === true) animate = true;
+  if (idle < 0.5 || animate) requestAnimationFrame(tick); else running = false;
 }
 
 function step(dt) {
@@ -171,6 +178,7 @@ export async function rehearse(positions, budget = 1500) {
 }
 
 function kick() {
+  idle = 0;
   // The loader has its own animation. Start the scene loop at reveal.
   if (running || document.hidden || document.documentElement.classList.contains('pv-loading')) return;
   running = true; last = performance.now();
