@@ -152,6 +152,8 @@ function buildAvatarScene(THREE, createAvatar, skin, onLoaded, onTap) {
 async function ensureShared(skin) {
   if (shared && !shared.lost) return shared;
   if (buildPromise) return buildPromise;
+  // The phone took the context away and has not given it back: start afresh.
+  if (shared) { shared.dispose(); avatarDrawn = false; }
 
   const myGen = generation;
   buildPromise = (async () => {
@@ -276,10 +278,12 @@ async function ensureShared(skin) {
     const onVis = () => { if (document.hidden) stop(); else kick(); };
     document.addEventListener('visibilitychange', onVis);
 
-    const onLost = e => { e.preventDefault(); if (shared) shared.lost = true; stop(); };
+    // The canvas is hidden without its context (page.js), so the slot shows its still again.
+    const onLost = e => { e.preventDefault(); if (shared) shared.lost = true; stop(); markLive(); };
     const onRestored = () => {
       if (shared) shared.lost = false;
       renderNow();
+      markLive();
       kick();
     };
     canvas.addEventListener('webglcontextlost', onLost);

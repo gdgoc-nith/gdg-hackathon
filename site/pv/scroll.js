@@ -224,13 +224,57 @@ export function whenQuiet(fn, { after = 0, quiet = 450 } = {}) {
   return () => { done = true; };
 }
 
-// Smooth scroll to an element or the top; native smooth scrolling, offset for the bar.
-export function goTo(target, { instant = false } = {}) {
+// Smooth scroll to an element or the top; native smooth scrolling, offset for
+// the bar unless the caller says how far below the screen's top edge it stops.
+export function goTo(target, { instant = false, offset } = {}) {
   const el = typeof target === 'string' ? document.getElementById(target) : target;
-  const dest = () => Math.max(0, !el || el.id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - (el.dataset.offset ? +el.dataset.offset : 72));
+  const toTop = !el || (el.id === 'top' && offset === undefined);
+  const gap = offset ?? (el?.dataset.offset ? +el.dataset.offset : 72);
+  const dest = () => Math.max(0, toTop ? 0 : el.getBoundingClientRect().top + scrollY - gap);
   const top = dest(), from = scrollY;
   scrollTo({ top, behavior: instant || reduced ? 'auto' : 'smooth' });
-  if (el && el.id !== 'top') settleOn(dest, top, from);
+  if (!toTop) settleOn(dest, top, from);
+}
+
+// Tab reaches items that a pinned section shows only later in its scroll (cards
+// face down, copy still hidden). Moves the page on to the progress, 0 to 1,
+// that `at(item)` gives.
+export function showOnFocus(pin, at) {
+  pin?.addEventListener('focusin', e => {
+    const p = e.target.matches(':focus-visible') ? at(e.target) : null;
+    if (p === null) return;
+    // In the next frame: the browser first scrolls the item into view itself.
+    requestAnimationFrame(() => scrollTo({
+      top: pin.getBoundingClientRect().top + scrollY + p * Math.max(0, pin.offsetHeight - state.vh),
+      behavior: 'smooth',
+    }));
+  });
+}
+
+// Where the visitor leaves the page: the section at the top of the screen and
+// its distance from that edge. Page heights change between visits, so a plain
+// scroll position would not lead back to the same spot.
+const PLACE = 'peakhacks-place';
+export function keepPlace() {
+  const save = () => {
+    const at = [...document.querySelectorAll('#pv [data-sect]')]
+      .map(el => [el.id, Math.round(el.getBoundingClientRect().top)])
+      .filter(([, top]) => top <= 72).pop();
+    try { sessionStorage.setItem(PLACE, JSON.stringify([location.href, ...at])); } catch {}
+  };
+  addEventListener('pagehide', save);
+  // A phone short of memory drops a page in the background without a pagehide.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+}
+
+// Goes back to that place; false if this page has none.
+export function returnToPlace() {
+  try {
+    const [href, id, offset] = JSON.parse(sessionStorage.getItem(PLACE));
+    if (href !== location.href || !document.getElementById(id)) return false;
+    goTo(id, { instant: true, offset });
+    return true;
+  } catch { return false; }
 }
 
 // On phones, sections off screen hold an estimated height until they are first
@@ -240,13 +284,18 @@ export function goTo(target, { instant = false } = {}) {
 // other scroll that took the page off the way from where it was to the aim,
 // or back against it. Safari can stop a long smooth scroll partway when
 // sections on the way grow; that stop is on the way, so the page still lands.
+// The checks run in frames. Between frames scrollY can stand still while the
+// page is still moving (new pictures hold the next frame up), and a correction
+// during a smooth scroll sends the page far past its target.
 let settling = null;
 function settleOn(dest, aim, from) {
   settling?.();
   const until = performance.now() + 3000;
-  let lastY = NaN, still = 0, tries = 0, timer = 0, prevY = from;
+  let lastY = NaN, still = 0, tries = 0, timer = 0, frame = 0, prevY = from;
+  const later = () => { timer = setTimeout(() => { frame = requestAnimationFrame(check); }, 60); };
   const stop = () => {
     clearTimeout(timer);
+    cancelAnimationFrame(frame);
     for (const type of ['touchstart', 'wheel', 'keydown']) removeEventListener(type, stop, true);
     if (settling === stop) settling = null;
   };
@@ -256,7 +305,7 @@ function settleOn(dest, aim, from) {
     prevY = y;
     if (y !== lastY) { lastY = y; still = 0; } else still++;
     if (still < 3) {
-      if (performance.now() > until) stop(); else timer = setTimeout(check, 60);
+      if (performance.now() > until) stop(); else later();
       return;
     }
     const max = document.documentElement.scrollHeight - innerHeight;
@@ -267,11 +316,11 @@ function settleOn(dest, aim, from) {
     from = prevY = y; aim = want;
     scrollTo({ top: want, behavior: 'auto' });
     lastY = NaN; still = 0;
-    timer = setTimeout(check, 60);
+    later();
   };
   for (const type of ['touchstart', 'wheel', 'keydown']) addEventListener(type, stop, { capture: true, passive: true });
   settling = stop;
-  timer = setTimeout(check, 60);
+  later();
 }
 
 // Runs fn at the visitor's first scroll or touch, for work that nobody needs

@@ -1,6 +1,6 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (the past-events rail speed and the void's progress).
-import { kick, track, onFrame, onRead, onLite, state, phone, reduced, goTo, measure, whenQuiet } from './scroll.js';
+import { kick, track, onFrame, onRead, onLite, state, phone, reduced, goTo, showOnFocus, measure, whenQuiet } from './scroll.js';
 import { signals } from './signals.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
@@ -168,6 +168,12 @@ function bar(root) {
     e.preventDefault();
     if (menu.classList.contains('open')) setMenu(false);
     goTo(id);
+    // From the keyboard, Tab goes on from the section, as after a plain #link.
+    const to = e.detail ? null : document.getElementById(id);
+    if (to) {
+      if (to.tabIndex < 0) to.tabIndex = -1;
+      to.focus({ preventScroll: true });
+    }
     history.replaceState(null, '', id === 'top' ? location.pathname + location.search : `#${id}`);
   });
 
@@ -358,6 +364,7 @@ function filmStrip(strip, runner) {
     return true;
   });
   strip.addEventListener('pointerdown', e => {
+    if (e.button) return; // the right button opens a menu, which can swallow its release
     drag = { x0: e.clientX, start: x, t: performance.now() };
     strip.setPointerCapture(e.pointerId);
     strip.classList.add('is-drag');
@@ -401,6 +408,8 @@ function past(root) {
     if (arts[i].num) arts[i].num.style.translate = '';
     if (arts[i].sign) arts[i].sign.style.translate = '';
   });
+  // The card a swiped rail has reached.
+  const railCard = () => clamp(Math.round(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth) * (cards.length - 1)), 0, cards.length - 1);
   let railOn = false;
   new IntersectionObserver(([e]) => { railOn = e.isIntersecting; }).observe(sec);
   const size = () => {
@@ -410,6 +419,7 @@ function past(root) {
     const cap = state.vw < 760 ? 114 : 158;
     const native = flat() || reduced || phone;
     const stageHeight = stage.offsetHeight;
+    const swiped = rail.scrollLeft, idx = native ? railCard() : 0;
     dist = native ? 0 : Math.max(0, list.scrollWidth - rail.clientWidth);
     if (!native) {
       const lr = list.getBoundingClientRect();
@@ -418,7 +428,8 @@ function past(root) {
     }
     runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 72, cap))}px`);
     sec.style.height = native ? '' : `${stageHeight + dist * 1.15}px`;
-    if (native) { list.style.transform = ''; tx = 0; unturn(); syncActive(0); }
+    if (native) { list.style.transform = ''; tx = 0; unturn(); syncActive(idx); }
+    else if (swiped) rail.scrollLeft = 0; // swiped in a short window, before it grew
     measure();
   };
   const railSize = new ResizeObserver(size);
@@ -458,10 +469,7 @@ function past(root) {
     signals.railV += (v - signals.railV) * Math.min(1, dt * 8);
     return railOn && Math.abs(signals.railV) >= 0.5;
   });
-  rail.addEventListener('scroll', () => {
-    const i = Math.round(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth) * (cards.length - 1));
-    syncActive(Math.min(cards.length - 1, Math.max(0, i)));
-  }, { passive: true });
+  rail.addEventListener('scroll', () => { if (!dist) syncActive(railCard()); }, { passive: true });
 
   // Phones: the rail is a native swipe row (pv.css), with no pinned stage.
   // While the section crosses the screen, the page scroll also walks it from
@@ -555,6 +563,11 @@ function quests(root) {
   if (phone) lay(0);
   track(sec, lay);
   addEventListener('resize', () => lay(signals.questP));
+  // Tab: all cards of the fan lie face up near its end; the deck deals them one by one.
+  if (!phone && !reduced) showOnFocus(sec, el => {
+    const i = cards.indexOf(el.closest('.pv-quest'));
+    return i < 0 || flatNow ? null : wideNow ? 0.85 : (i + 0.6) / (n - 0.1);
+  });
 }
 
 // ---------- Contact: tabs, scroll parallax & live Nether Portal FX ----------
@@ -721,6 +734,7 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     want = p > 0.44 || reduced;
     syncShow();
   });
+  if (!reduced) showOnFocus(voidPin, el => (el.closest('.pv-void-copy') ? 1 : null));
 
   return ready;
 }
@@ -777,20 +791,32 @@ function marquees(root) {
   if (reduced) return;
   for (const row of $$('.pv-marquee', root)) {
     const trackEl = $('.pv-marquee-track', row);
-    const dir = +row.dataset.dir || -1;
-    let x = dir > 0 ? -1 : 0, v = 34, visible = false, hover = false;
+    const dir = +row.dataset.dir || -1, copies = Number(row.dataset.copies);
+    let x = 0, v = 34, visible = false, hover = false, held = false;
     const rowW = widthOf(trackEl);
+    const place = () => {
+      const w = rowW() / copies;
+      if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; }
+      trackEl.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    };
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(row);
     row.addEventListener('pointerenter', () => { hover = true; });
     row.addEventListener('pointerleave', () => { hover = false; });
+    // A logo reached with Tab: the row stops with that logo on the screen.
+    row.addEventListener('focusin', e => {
+      held = e.target.matches(':focus-visible');
+      if (!held) return;
+      const r = e.target.getBoundingClientRect(), edge = innerWidth * 0.1;
+      if (r.left < edge || r.right > innerWidth - edge) x = Math.min(0, x + (innerWidth - r.left - r.right) / 2);
+      v = 0;
+      place();
+    });
+    row.addEventListener('focusout', () => { held = false; });
     onFrame(dt => {
       if (!visible || document.hidden) return false;
-      const w = rowW() / 3;
-      if (x === -1) x = -w;
-      v += (((hover ? 0 : 34) + Math.min(520, Math.abs(state.vy) * 0.45)) - v) * Math.min(1, dt * 6);
+      v += ((held ? 0 : (hover ? 0 : 34) + Math.min(520, Math.abs(state.vy) * 0.45)) - v) * Math.min(1, dt * 6);
       x += dir * v * dt;
-      if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; }
-      trackEl.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+      place();
       return true;
     });
   }

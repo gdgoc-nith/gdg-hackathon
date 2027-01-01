@@ -14,6 +14,10 @@ function clampByte(n) {
   return Math.max(0, Math.min(255, n | 0));
 }
 
+// The scene's textures are painted once, on 2D canvases kept in main memory: one
+// in GPU memory is wiped with the WebGL context, and the scene came back black.
+export const CPU_CANVAS = { willReadFrequently: true };
+
 // A 2D canvas, on the page or in the worker that draws the scene.
 export function makeCanvas(w, h) {
   if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h);
@@ -22,7 +26,7 @@ export function makeCanvas(w, h) {
 
 function makePixelCanvas(w, h, drawFn) {
   const canvas = makeCanvas(w, h);
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', CPU_CANVAS);
   drawFn(ctx, w, h);
   return canvas;
 }

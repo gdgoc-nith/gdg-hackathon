@@ -117,6 +117,8 @@ try {
         assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
       }
     }
+    // The page opens without waiting long for the team photos, which come from another host.
+    if (width >= 500) await page.waitForFunction(() => [...document.querySelectorAll('#pv img[src]')].every(img => img.complete));
     const domAudit = await page.evaluate(isMobile => {
       const vw = innerWidth;
       const badImgs = [...document.querySelectorAll('#pv img[src]')]
@@ -223,6 +225,14 @@ try {
       assert.equal(await page.locator('#quests.is-fan').count(), 1);
     } else {
       assert.equal(await page.locator('#quests:not(.is-fan):not(.is-deck)').count(), 1);
+      // Back to a page the browser has dropped opens where the visitor left it.
+      await page.locator('#crew').evaluate(el => scrollTo({ top: el.getBoundingClientRect().top + scrollY + 200, behavior: 'instant' }));
+      await page.waitForTimeout(500);
+      const left = await page.locator('#crew').evaluate(el => el.getBoundingClientRect().top);
+      await page.goto('about:blank');
+      await page.goBack({ waitUntil: 'commit' });
+      await page.waitForFunction(left => !document.documentElement.classList.contains('pv-loading')
+        && Math.abs(document.querySelector('#crew')?.getBoundingClientRect().top - left) < 12, left);
     }
     assert.deepEqual(errors, []);
     console.log(`PASS plain view at ${width}px: end-to-end loading gate, responsive sections, runner, expedition journal, tracks and forms`);
